@@ -33,13 +33,16 @@
         {
           "id": "three-reports",
           "name": "Three reports",
+          "screen": "summit",
+          "title": "Summit night at BCC",
           "line": "Three reports from one summit night.",
           "rate": 1,
-          "hold": false
+          "hold": true
         },
         {
           "id": "one-chief",
-          "name": "One chief, four agents",
+          "name": "The chief and the agents",
+          "screen": "summit",
           "line": "We follow the first: the bins.",
           "rate": 1,
           "hold": true
@@ -72,9 +75,53 @@
       },
       "steps": [
         {
-          "id": "signals",
-          "name": "One report, {{SIGNALS_N}} signals",
+          "id": "signals-report",
+          "name": "The report, its picture and its place",
+          "screen": "signals",
+          "title": "Each report becomes signals",
           "line": "Claude reads it. The city adds context.",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "signals-read",
+          "name": "Where, when, what",
+          "screen": "signals",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "signals-recent",
+          "name": "Recent reports",
+          "screen": "signals",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "signals-time",
+          "name": "Time",
+          "screen": "signals",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "signals-weather",
+          "name": "Weather",
+          "screen": "signals",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "signals-calendar",
+          "name": "Calendar",
+          "screen": "signals",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "signals-now",
+          "name": "Right now",
+          "screen": "signals",
           "rate": 1,
           "hold": true
         }
@@ -117,9 +164,32 @@
       },
       "steps": [
         {
-          "id": "history",
-          "name": "Six months of reports",
+          "id": "history-rows",
+          "name": "Two example rows",
+          "screen": "history",
+          "title": "Six months of Indore, simulated",
           "line": "One row, one report.",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "history-more",
+          "name": "One more",
+          "screen": "history",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "history-length",
+          "name": "The table's length",
+          "screen": "history",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "history-tonight",
+          "name": "Tonight's row",
+          "screen": "history",
           "rate": 1,
           "hold": true
         }
@@ -160,17 +230,76 @@
       },
       "steps": [
         {
-          "id": "one-tree",
-          "name": "One tree, read",
-          "line": "One tree checks tonight's counts.",
+          "id": "tree-q1",
+          "name": "The tree, question 1",
+          "screen": "tree",
+          "title": "Decision trees learn the patterns",
+          "line": "A tree asks plain questions about tonight.",
           "rate": 1,
           "hold": true
         },
         {
-          "id": "climb",
-          "name": "The climb",
+          "id": "tree-q2",
+          "name": "Question 2",
+          "screen": "tree",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "tree-q3",
+          "name": "Question 3",
+          "screen": "tree",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "tree-q4",
+          "name": "Question 4",
+          "screen": "tree",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "tree-q5",
+          "name": "Question 5",
+          "screen": "tree",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "tree-answer",
+          "name": "The answer",
+          "screen": "tree",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "list-arrive",
+          "name": "0.203 arrives",
+          "screen": "list",
           "title": "The forecast moves the chief's list",
           "line": "",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "list-severity",
+          "name": "The severity branch",
+          "screen": "list",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "list-priority",
+          "name": "Open here, and the priority",
+          "screen": "list",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "list-climb",
+          "name": "The climb",
+          "screen": "list",
           "rate": 1,
           "hold": true
         }
@@ -205,17 +334,55 @@
       },
       "steps": [
         {
-          "id": "answers",
-          "name": "The answer",
+          "id": "answers-reports",
+          "name": "Reports tonight",
+          "screen": "answers",
           "title": "Two answers for every place tonight",
           "line": "Each department's model answers both questions.",
           "rate": 1,
           "hold": true
         },
         {
-          "id": "crews",
-          "name": "The crews",
+          "id": "answers-fix",
+          "name": "Hours to fix",
+          "screen": "answers",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "answers-priority",
+          "name": "Priority",
+          "screen": "answers",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "answers-sort",
+          "name": "The sort, then the red",
+          "screen": "answers",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "crews-room",
+          "name": "The list makes room for the city",
+          "screen": "crews",
+          "title": "Crews go out before the complaints",
           "line": "Most severe first.",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "crews-ahead",
+          "name": "Three crews placed ahead",
+          "screen": "crews",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "crews-citizen",
+          "name": "The citizen's crew",
+          "screen": "crews",
           "rate": 1,
           "hold": true
         }
@@ -292,26 +459,99 @@
       },
       "steps": [
         {
-          "id": "closes",
-          "name": "The loop closes",
+          "id": "loop-report",
+          "name": "Report",
+          "screen": "loop",
           "title": "The loop closes",
           "line": "",
           "rate": 1,
           "hold": true
         },
         {
-          "id": "result",
-          "name": "What it achieved",
-          "title": "What it achieved",
+          "id": "loop-signals",
+          "name": "Signals",
+          "screen": "loop",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "loop-history",
+          "name": "History",
+          "screen": "loop",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "loop-models",
+          "name": "Models",
+          "screen": "loop",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "loop-forecast",
+          "name": "Forecast",
+          "screen": "loop",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "loop-closed",
+          "name": "The loop closes",
+          "screen": "loop",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "econ-figure",
+          "name": "The figure",
+          "screen": "economics",
+          "title": "The economics of the model",
           "line": "",
           "rate": 1,
           "hold": true
         },
         {
-          "id": "aim",
-          "name": "By 2036",
+          "id": "econ-hears",
+          "name": "Hears",
+          "screen": "economics",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "econ-thinks",
+          "name": "Understands and replies",
+          "screen": "economics",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "econ-speaks",
+          "name": "Speaks",
+          "screen": "economics",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "aim-1",
+          "name": "Our aim",
+          "screen": "aim",
           "title": "By 2036",
           "line": "",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "aim-2",
+          "name": "The second pair",
+          "screen": "aim",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "aim-3",
+          "name": "The third pair",
+          "screen": "aim",
           "rate": 1,
           "hold": true
         }
@@ -357,5 +597,15 @@
   },
   "signals_show": "all",
   "pace": 1,
-  "_note_pace": "B16: `pace` multiplies every step's rate on stage (0.85 plays the whole chapter 15% slower). One number for the founder."
+  "_note_pace": "B16: `pace` multiplies every step's rate on stage (0.85 plays the whole chapter 15% slower). One number for the founder.",
+  "bcc_rows": "model_top",
+  "severity_show": "all",
+  "footer": "history",
+  "_note_b18": "B18 (13 Dec 2026): one step a block, one press each (R99). `screen` groups a screen's blocks: they share its title and line (the band's dots are that screen's blocks). Switches: bcc_rows model_top|three_queries (C100), severity_show all|public (C103), footer history|all|none (C99). `stage`: the rail's and the phone's words (STAGE).",
+  "stage": {
+    "reset": "Reset",
+    "recorded": "Recorded run",
+    "recorded_tag": "Recorded",
+    "stall": "Slow connection. Shift+F plays the recorded run."
+  }
 }
