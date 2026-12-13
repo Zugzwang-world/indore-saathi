@@ -64,3 +64,12 @@ None of these steps live in STAGE's files, so nothing was changed there; for the
 - **Shift+F a second time did not go back (gate U's walk)**: by hand on the live-path preview, Shift+F went there and back three times in a row. Made sturdier anyway (`fc35e7d`): the shortcuts listen in the capture phase and answer whatever else handled the key; after a switch the page lands on its chapter again at 1.5 s and 3.5 s unless he has moved it.
 - **The note that never pinned**: the chat ignores a new turn until the previous one's stream ends (its `done`, which comes after the reply's voice is made, a few seconds after the typing dots go). The file input drops an upload silently in that window; the mic button is disabled in it, so a presenter who presses and speaks then records nothing. After `done` he can speak over a reply still playing (it is cut short). Not changed tonight.
 - On the live-path preview's current build (mock=1): chapter 6 three presses then Shift+R back at the arrival on chapter 6 (pass); a rail jump 3 to 6 posts nothing to `/api/ops` and opens no chief chat (pass); Shift+F there and back three times (pass); the smoke, 11 routes at both sizes (pass).
+
+## Live walk on the live-path preview after the fixes (23:56 to 23:58, real AI, 8 turns)
+
+The preview served the new JS (checked: the tour chunk holds `chatreset`); `/api/health` ok, store ok, not capped. 1440x900, chapter 3, waiting for the mic button between notes.
+
+- `demo` (one note, Reset, one note): chat only the greeting after Reset (pass); the map no old pin (pass: 53 pins before, the room's seeded background with his, 0 after: `seed=none` empties the whole room); the new note a new pin, count 1, with its own reply (pass); chapter unchanged (pass). Chat cleared 72 ms after the press; button busy 306 ms.
+- A `t-*` room (three notes, Reset, the same three): chat only the greeting (pass); the map no old pin (pass); three new pins, each count 1, each with its own AI reply (pass); chapter unchanged (pass). Chat cleared at 72 ms; button busy 696 ms.
+- The first live note took 18.6 to 18.8 s to its pin in both rooms (a cold function); the others 3.1 to 7.8 s. Over 12 s the stall line shows on that first note.
+- Frames: `live-demo-1.png`, `live-demo-2-reset.png`, `live-demo-3-again.png`, `live-troom-1.png`, `live-troom-2-reset.png`, `live-troom-3-again.png` in `$OUT5/stage/`.
