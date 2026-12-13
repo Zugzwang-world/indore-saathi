@@ -20,7 +20,7 @@ import { enqueue, stopAll, unlockAudio } from '../lib/audio'
 import { pickFiller } from '../lib/content'
 import { DOING_AFTER } from '../lib/look'
 import { pollVisible } from '../lib/poll'
-import { recordedRun, STAGE_WORDS, useStalled } from '../lib/tour'
+import { chatWasReset, recordedRun, STAGE_WORDS, useStalled } from '../lib/tour'
 import { Link, useRoom, withRoom } from '../lib/router'
 import { getUserId, loadChat, loadLastHeard, loadSpeaker, saveChat, saveLastHeard, saveSpeaker, saveTurn, useTurns, type StoredTurn } from '../lib/store'
 import { Icon, Mark } from '../components/bits'
@@ -324,7 +324,8 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
       threadFirst.current = false
       setItems((cur) => {
         const have = new Set(cur.map((i) => i.id))
-        const takeAll = first && r.source === 'live' && cur.length === 0
+        // B18: never after the story's Reset emptied this chat (lib/tour.ts chatWasReset).
+        const takeAll = first && r.source === 'live' && cur.length === 0 && !chatWasReset(room, user)
         const fresh = r.data.messages.filter((m) => !have.has(m.id) && (takeAll || m.from === 'official' || m.kind === 'notice'))
         return fresh.length ? [...cur, ...fresh.map(fromMessage)] : cur
       })
