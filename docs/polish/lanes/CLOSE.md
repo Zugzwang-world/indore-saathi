@@ -23,6 +23,30 @@ Checks (dev page 5708): `pace.mjs --steps 6.1..6.6` pass (each block ends 0 to 5
 Gone (U2): the bars 23 to 222 "of 560", "More history, better forecasts", "trouble spots named ahead", the street behind,
 the cast in the middle, the opening where slips fly into and out of the loop.
 
+## Round 2 (the lead's list of 23:27), done 23:40 IST
+
+- 1. Forecast rows each carry their department (`round5.rows[i].dept`) on a second line under the place, plain; the place
+  stays bold. Ours (Sanitation at the food court) is amber on both lines, as the list screen writes ours, with "food court"
+  after its bar on the department's line (C114's part, one line).
+- 2. One grid: five cards of one size, 510 x 340 units; each side column two cards with a 35-unit gap, the same 35 between
+  the Report card and the side cards; the ring moved down (centre y 580) to sit between the columns. Every word on the
+  screen is 30 units or more (PT.min); the report's words and the History rows are a size up.
+- 3. The Forecast bars are thin lines (12 units) after the department word, on one scale from one origin, a faint track
+  showing the scale's full length; red for the centre's rows (C112), light cream for the others. The track is cut away
+  behind ours's "food court".
+- 4. The only grey (quiet) labels are "Sample report" (Report card) and "Sample reports" (History card), both 30 units.
+  "food court" is no longer quiet.
+- [D] Leaders meet a card's edge level with the station where they can, else clamped clear of its rounded corners (Signals
+  and Forecast now meet their cards a little above the station's level).
+- [D] The cards are opaque (their face is the surface colour over the night), so the knockout behind "food court" matches.
+- Fixed: the current card's amber edge did not draw (an rgba colour fed to mixLab); it is now an amber edge laid over the
+  card's own, so the station on stage has its card edged in amber, as its heading.
+- Checks (23:50): pace.mjs 6.1 to 6.6 pass; check.mjs b6-s1..s6: numbers from the data, no banned word; check.mjs
+  --words: within budget on all six (the Forecast block lands 2, and 16 in table rows).
+
+Checks: pace.mjs 6.1 to 6.6 pass (unchanged timings, 7.5 s of motion); check.mjs and check.mjs --words on b6-s1..s6 (see
+the hand-back); build clean. Frames: `$OUT5/close/r2/b6s{1..6}-{1920,1280}-end.png`.
+
 ## Calls
 
 - [D] The ring is drawn in the scene (flat, centred, five stations 72 degrees apart, Report at the top, clockwise), not the

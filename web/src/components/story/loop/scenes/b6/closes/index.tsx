@@ -45,15 +45,17 @@ const RED = C.kind.emergency
 
 // ---- the layout (stage units, 1600x900) --------------------------------------------------------------------------------
 
-const CX = 800, CY = 495, RAD = 180, NODE = 40
-const CW = 540, CH = 250, PAD = 24
+// One grid (the lead's round 2): five cards of one size; the side columns two cards each with one gap, the same gap as
+// between the Report card and its neighbours; the Report card above the ring; the ring between the columns.
+const CX = 800, CY = 580, RAD = 180, NODE = 40
+const CW = 510, CH = 340, PAD = 24, GAP_C = 35
 /** Each station's card (top-left corner), by station: Report above, Signals and History right, Models and Forecast left. */
 const CARD: { x: number; y: number }[] = [
-  { x: CX - CW / 2, y: 4 },
-  { x: 1600 - CW, y: 290 },
-  { x: 1600 - CW, y: 580 },
-  { x: 0, y: 580 },
-  { x: 0, y: 290 },
+  { x: CX - CW / 2, y: 0 },
+  { x: 1600 - CW, y: 900 - 2 * CH - GAP_C },
+  { x: 1600 - CW, y: 900 - CH },
+  { x: 0, y: 900 - CH },
+  { x: 0, y: 900 - 2 * CH - GAP_C },
 ]
 const rad = (d: number) => (d * Math.PI) / 180
 const onRing = (deg: number, r = RAD) => ({ x: CX + r * Math.cos(rad(deg)), y: CY + r * Math.sin(rad(deg)) })
@@ -63,7 +65,9 @@ function leader(i: number): { x1: number; y1: number; x2: number; y2: number } {
   const s = stopAt(i), c = CARD[i]
   if (i === 0) return { x1: s.x, y1: s.y - NODE, x2: s.x, y2: c.y + CH }
   const right = c.x > CX
-  return { x1: s.x + (right ? NODE : -NODE), y1: s.y, x2: right ? c.x : c.x + CW, y2: s.y }
+  // level with the station where the card's edge is straight; clamped clear of its rounded corners otherwise
+  const y2 = Math.max(c.y + 40, Math.min(c.y + CH - 40, s.y))
+  return { x1: s.x + (right ? NODE : -NODE), y1: s.y, x2: right ? c.x : c.x + CW, y2 }
 }
 /** The half-gap a node leaves in the track, in degrees. */
 const GAP = (Math.asin(NODE / RAD) * 180) / Math.PI
@@ -163,6 +167,8 @@ function Station({ i, t }: { i: number; t: number }): ReactElement | null {
 
 // ---- the five cards -----------------------------------------------------------------------------------------------------
 
+/** The card's face as it shows over the night (its fill is a little see-through). */
+const CARD_FILL = mixLab(C.surface, NIGHT, 0.1)
 function CardFrame({ i, t, children }: { i: number; t: number; children: ReactElement }): ReactElement | null {
   const land = phase(t, T.card[i].at, T.card[i].dur, 'out')
   if (land <= 0) return null
@@ -176,7 +182,9 @@ function CardFrame({ i, t, children }: { i: number; t: number; children: ReactEl
       <line x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke={mixLab(C.fg, C.accent, cur)} strokeOpacity={0.35 + 0.4 * cur} strokeWidth={2.5}
         strokeDasharray={`${len} ${len}`} strokeDashoffset={len * (1 - land)} />
       <g transform={dx || dy ? `translate(${dx.toFixed(1)} ${dy.toFixed(1)})` : undefined}>
-        <rect x={c.x} y={c.y} width={CW} height={CH} rx={16} fill={alpha(C.surface, 0.9)} stroke={cur > 0.01 ? mixLab(RULE_HEAD, C.accent, cur) : RULE_HEAD} strokeWidth={2 + cur} />
+        <rect x={c.x} y={c.y} width={CW} height={CH} rx={16} fill={CARD_FILL} stroke={RULE_HEAD} strokeWidth={2} />
+        {/* the current card's edge in amber (RULE_HEAD is a see-through colour, so the two are laid over, not mixed) */}
+        {cur > 0.01 && <rect x={c.x} y={c.y} width={CW} height={CH} rx={16} fill="none" stroke={C.accent} strokeOpacity={0.75 * cur} strokeWidth={3} />}
         <Words x={c.x + PAD} y={c.y + 46} text={W.stop[i]} size={PT.head} weight={WEIGHT.head} tone="plain" />
         {cur > 0.01 && <Words x={c.x + PAD} y={c.y + 46} text={W.stop[i]} size={PT.head} weight={WEIGHT.head} tone="bright" o={cur} />}
         {children}
@@ -187,15 +195,15 @@ function CardFrame({ i, t, children }: { i: number; t: number; children: ReactEl
 
 function ReportCard({ t }: { t: number }): ReactElement {
   const c = CARD[0]
-  const lines = wrap(R.report.words, CW - PAD * 2 - 28, PT.body)
+  const lines = wrap(R.report.words, CW - PAD * 2 - 28, PT.head)
   return (
     <CardFrame i={0} t={t}>
       <g>
         <Words x={c.x + CW - PAD} y={c.y + 46} text={W.sample} size={PT.min} tone="quiet" anchor="end" pace="off" />
         {/* the report's card, small: its department's band, its time, its own words */}
-        <rect x={c.x + PAD} y={c.y + 76} width={8} height={148} rx={4} fill={C.kind.garbage} />
-        <Words x={c.x + PAD + 28} y={c.y + 110} text={R.report.time} size={PT.body} weight={WEIGHT.head} tone="bright" />
-        {lines.slice(0, 2).map((ln, j) => <Words key={j} x={c.x + PAD + 28} y={c.y + 158 + j * 44} text={ln} size={PT.body} tone="plain" pace="off" />)}
+        <rect x={c.x + PAD} y={c.y + 96} width={8} height={196} rx={4} fill={C.kind.garbage} />
+        <Words x={c.x + PAD + 28} y={c.y + 136} text={R.report.time} size={PT.head} weight={WEIGHT.head} tone="bright" />
+        {lines.slice(0, 3).map((ln, j) => <Words key={j} x={c.x + PAD + 28} y={c.y + 196 + j * 50} text={ln} size={PT.head} tone="plain" pace="off" />)}
       </g>
     </CardFrame>
   )
@@ -209,8 +217,8 @@ function SignalsCard({ t }: { t: number }): ReactElement {
       <g>
         {rows.map(([k, v], j) => (
           <g key={k}>
-            <Words x={c.x + PAD} y={c.y + 108 + j * 52} text={k} size={PT.min} tone="plain" />
-            <Words x={c.x + PAD + 112} y={c.y + 108 + j * 52} text={v} size={PT.min} weight={WEIGHT.head} tone="bright" />
+            <Words x={c.x + PAD} y={c.y + 136 + j * 66} text={k} size={PT.min} tone="plain" />
+            <Words x={c.x + PAD + 108} y={c.y + 136 + j * 66} text={v} size={PT.min} weight={WEIGHT.head} tone="bright" />
           </g>
         ))}
       </g>
@@ -225,11 +233,11 @@ function HistoryCard({ t }: { t: number }): ReactElement {
     <CardFrame i={2} t={t}>
       <g>
         <Words x={c.x + CW - PAD} y={c.y + 46} text={W.samples} size={PT.min} tone="quiet" anchor="end" pace="off" />
-        <Words x={c.x + PAD} y={c.y + 98} text={W.fixed} size={PT.min} weight={WEIGHT.head} tone="plain" />
+        <Words x={c.x + PAD} y={c.y + 120} text={W.fixed} size={PT.body} weight={WEIGHT.head} tone="plain" />
         {R.history.map((h, j) => (
           <g key={h}>
-            <Tick x={c.x + PAD + 22} y={c.y + 132 + j * 42} s={0.8} t={t} at={at + 120 + j * 90} dur={260} />
-            <Words x={c.x + PAD + 62} y={c.y + 142 + j * 42} text={h} size={PT.min} tone="plain" pace="off" />
+            <Tick x={c.x + PAD + 22} y={c.y + 172 + j * 54} s={0.85} t={t} at={at + 120 + j * 90} dur={260} />
+            <Words x={c.x + PAD + 64} y={c.y + 183 + j * 54} text={h} size={PT.body} tone="plain" pace="off" />
           </g>
         ))}
       </g>
@@ -263,7 +271,7 @@ const TREE_ROWS = Math.max(1, ...[...TREE.values()].map((p) => p.y))
 
 function ModelsCard({ t }: { t: number }): ReactElement {
   const c = CARD[3]
-  const box = { x: c.x + PAD + 6, y: c.y + 78, w: 190, h: 148 }
+  const box = { x: c.x + PAD + 6, y: c.y + 96, w: 184, h: 200 }
   const P = (id: number) => { const p = TREE.get(id) ?? { x: 0, y: 0 }; return { x: box.x + (box.w * p.x) / TREE_COLS, y: box.y + (box.h * p.y) / TREE_ROWS } }
   const onPath = new Set(PATH)
   const pathK = phase(t, T.card[3].at + 150, 400, 'inOut')
@@ -276,40 +284,46 @@ function ModelsCard({ t }: { t: number }): ReactElement {
     }
   })
   const lit = PATH.slice(0, Math.max(1, Math.round(1 + (PATH.length - 1) * pathK)))
-  const lines = wrap(W.expected, CW - PAD - 236, PT.min)
+  const lines = wrap(W.expected, CW - PAD - 240, PT.min)
   return (
     <CardFrame i={3} t={t}>
       <g>
         {edges}
         {lit.slice(1).map((id, j) => { const a = P(lit[j]), b = P(id); return <line key={`p${id}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={C.accent} strokeWidth={4.5} strokeLinecap="round" /> })}
         {NODES.map((n) => { const p = P(n.id); const on = onPath.has(n.id) && lit.includes(n.id); return <circle key={n.id} cx={p.x} cy={p.y} r={on ? 6.5 : 4.5} fill={on ? C.accent : alpha(C.fg, 0.5)} /> })}
-        <Words x={c.x + 250} y={c.y + 140} text={R.models} size={64} weight={900} tone="bright" />
-        {lines.map((ln, j) => <Words key={j} x={c.x + 250} y={c.y + 186 + j * 36} text={ln} size={PT.min} tone="plain" />)}
+        <Words x={c.x + 240} y={c.y + 190} text={R.models} size={72} weight={900} tone="bright" />
+        {lines.map((ln, j) => <Words key={j} x={c.x + 240} y={c.y + 240 + j * 38} text={ln} size={PT.min} tone="plain" />)}
       </g>
     </CardFrame>
   )
 }
 
-const DEPT_COLOR = new Map(round5.severity.map((s) => [s.agent, s.color]))
+/** The bars' origin on each row's second line, after its department word, and their full length (one scale). */
+const BAR_AT = 170
 function ForecastCard({ t }: { t: number }): ReactElement {
   const c = CARD[4]
   const pmax = Math.max(...FORECAST.map((r) => r.p), 0.0001)
-  const full = CW - PAD * 2
+  const full = CW - PAD * 2 - BAR_AT
   return (
     <CardFrame i={4} t={t}>
       <g>
         {FORECAST.map((r, j) => {
-          const y = c.y + 86 + j * 38
+          // each row: the place (bold), then its department with its priority's bar after it, on one scale; ours in amber,
+          // as the list screen writes it; a centre row's bar red (C112), its part after the bar (C114)
+          const y1 = c.y + 88 + j * 66, y2 = y1 + 30
           const grow = phase(t, T.card[4].at + 100 + j * 60, 350, 'out')
-          const w = Math.max(10, full * (r.p / pmax)) * grow
-          const col = r.centre ? RED : DEPT_COLOR.get(r.agent) ?? C.fg
+          const w = Math.max(6, full * (r.p / pmax)) * grow
+          const bx = c.x + PAD + BAR_AT
+          const tone = r.ours ? 'bright' : 'plain'
           return (
             <g key={r.key}>
-              {/* the scale: every bar on the same full width, so a short one reads as low, not as missing */}
-              <rect x={c.x + PAD} y={y - 25} width={full} height={32} rx={6} fill={alpha(C.fg, 0.06)} />
-              <rect x={c.x + PAD} y={y - 25} width={w} height={32} rx={6} fill={alpha(col, r.centre ? 0.5 : 0.26)} stroke={r.centre ? RED : 'none'} strokeWidth={2} />
-              <Words x={c.x + PAD + 12} y={y} text={r.place} size={PT.min} weight={WEIGHT.head} tone="plain" pace="row" />
-              {r.part && <Words x={c.x + PAD + 12} y={y + 32} text={r.part} size={PT.min} tone="quiet" pace="row" />}
+              <Words x={c.x + PAD} y={y1} text={r.place} size={PT.min} weight={WEIGHT.head} tone={tone} pace="row" />
+              <Words x={c.x + PAD} y={y2} text={r.dept} size={PT.min} tone={tone} pace="row" />
+              <rect x={bx} y={y2 - 17} width={full} height={12} rx={6} fill={alpha(C.fg, 0.08)} />
+              <rect x={bx} y={y2 - 17} width={w} height={12} rx={6} fill={r.centre ? RED : alpha(C.fg, 0.62)} />
+              {/* the part after its bar, the scale's track cut away behind it so the words sit on the card */}
+              {r.part && <rect x={bx + w + 6} y={y2 - 26} width={est(r.part, PT.min) + 16} height={34} fill={CARD_FILL} />}
+              {r.part && <Words x={bx + w + 14} y={y2} text={r.part} size={PT.min} tone={tone} pace="row" o={grow} />}
             </g>
           )
         })}
