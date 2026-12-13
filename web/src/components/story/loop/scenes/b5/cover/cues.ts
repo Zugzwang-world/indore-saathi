@@ -15,9 +15,14 @@
 import type { Block } from '../../../engine/parts'
 import { round5 } from '../../../data'
 
-/** Block 1: the fold (answers away, priority slides left) and the city's arrival. */
-export const FOLD = { at: 0, dur: 1100 }
-export const MAP_IN = { at: 500, dur: 800 }
+/** Block 1, in two moves so nothing passes over text (the press read): the two answers, the sums' factors, the questions,
+ *  the formula and Emergency fade in place (FADE_OUT); only then the priority slides left and the list narrows (FOLD). The
+ *  city of lights comes in on the right meanwhile. */
+export const FADE_OUT = { at: 0, dur: 400 }
+export const FOLD = { at: FADE_OUT.at + FADE_OUT.dur, dur: 750 }
+/** The city comes in once the sliding priorities have cleared its side (about two thirds into the slide), so nothing of the
+ *  list passes over it. */
+export const MAP_IN = { at: FOLD.at + Math.round(FOLD.dur * 0.7), dur: 700 }
 export const C1 = Math.max(FOLD.at + FOLD.dur, MAP_IN.at + MAP_IN.dur) + 200
 
 /** A crew travels from the chief to its place (TRAVEL), then its row's tick and words land (LAND); the route fades (FADE). */
