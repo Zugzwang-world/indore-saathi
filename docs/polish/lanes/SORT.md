@@ -53,3 +53,14 @@ Checks: `pace.mjs --steps 5.1..5.7` all pass (motion 1.5, 1.2, 1.5, 2.4, 1.3, 2.
 - Final round 2 checks (23:45): `pace.mjs --steps 5.1..5.7` all pass (motion 1.5, 1.2, 1.5, 2.4, 1.3, 2.4, 1.5 s). `check.mjs`: b5-s1 to s7, every number from its own data, no banned word. `check.mjs --words`: all within budget (table rows counted apart). The seam, after the last change: below the band, AE 0.12 (identical).
 - Also: the sum's product sits a little further from "=" (real Nunito runs wider than `est`), and the formula's spacing closed up after the chip left.
 - Frames: `$OUT5/sort/r2/b5s{1..7}-{1920,1280}-end.png`, the sort `b5s4-1280-sheet-dense.png`, the seam `seam-answers-end.png`, `seam-crews-0ms.png`, `seam-crews-100ms.png`.
+
+## Round 3 (the lead's lists of 23:43 and 23:49; hand-back about 00:10 IST)
+
+1. A key to the red: a swatch cut from a red row (its band and its red edge) and loop.json's `red_key` in the same red, at 30 units, in the head's free corner over the department and place columns (y of the column heads). It lands with the red in block 4 (same 450 ms) and stays through the crews screen; the Table draws it, so the seam holds (AE 0.12 below the band). [D] Not under the last row: on the crews screen the citizen's gap pushes the last row to about 1,000 of 1,080, and on the answers screen "Officials only" fills the place column's foot. Until FIGS's `red_key` lands, the key reads the centre rows' own place name ("Brilliant Convention Centre", from round5), so no sentence is typed in a scene file.
+2. "Looks real" stays: the brief names it under this screen's "Stays" (R96: "'Looks real' on our row").
+3. Each crew's name under its figure on the map, at 30 units in its line's ink (green placed ahead, amber the citizen's), on a dark plate so the routes do not cut it; it fades in as the crew lands. [D] The name is round5's `unit` ("marshal", "volunteers", "sweeper"), which matches the figures drawn (one marshal, two volunteers); a `short` field from FIGS would take its place. Two crews at the centre now stand 84 units either side of it, so their names read apart.
+4. "The chief" (beat 1's word, `labels.chief`) under the chief at 30 units in the chief's green; "Crews simulated" moved over the map's top right.
+5. The back-row read: each Priority cell's sum ("0.203 × 2 × 1.2 =") is now plain cream at 32 units (was the soft grey at 30); the column has the room (the product ends by 1,450 of 1,580).
+
+Checks (00:05): `pace.mjs --steps 5.1..5.7` all pass (motion 1.5, 1.2, 1.5, 2.4, 1.3, 2.4, 1.5 s; tails 100 to 200 ms). `check.mjs`: b5-s1 to s7, every number from its own data, no banned word. `--words`: all within budget (crews-ahead lands 2, crews-citizen 3, the rest 0; table rows apart). The seam: AE 0.12 at 0 ms below the band.
+Frames: `$OUT5/sort/r3/b5s{1..7}-{1920,1280}-end.png`, the seam `seam-answers-end.png`, `seam-crews-0ms.png`, `seam-crews-100ms.png`.
