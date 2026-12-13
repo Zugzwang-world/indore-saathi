@@ -77,3 +77,18 @@ Built from `docs/briefs/B18-final-polish.md` ("The one thing in his notes the mo
 
 - build 0. `figs.py --check`: current. `check.mjs`: sums pass; b18 static pass. `check.mjs --words`: static pass.
 - `check.mjs --words` on the dev page (5703): one fail, econ-speaks (29 words). That is the old round 4 cost stub (₹1.22, × 1,00,000), which ECON is replacing.
+
+## Round 3 (23:42 to 23:47)
+
+### Done
+
+- History's tonight row now agrees with the tree. Its "Reports, last 7 days" cell shows 1 (it showed 0). The tree's question 1 shows "Tonight: 1". Both read c7 with the report (the cell's x; live.ts counts the report itself). figs.py writes `week` from `cell["c7"]["x"]` and its own check expects the same. The sample rows are unchanged [D, the lead, 23:42].
+- `h_week` is "Reports, last 7 days" [D, the lead].
+- Beat 1.2's line is "We follow one: the bins." [D, the lead].
+- Beat 4 (trees) has the new key `note_up` "up {places_up} places", for LIST. Fill it with sayWith(4, 'note_up', { places_up }) [D, the lead for LIST].
+- Beat 5 (forecast/answers) has the new key `red_key` "Red: Brilliant Convention Centre" (C114's name), for SORT to land with the red in block 4. The answers line is unchanged, per the lead's 23:43 correction [D, the lead].
+
+### Results (23:47)
+
+- build 0, tsc -p api 0. `figs.py --check`: pass and current. `check.mjs`: sums 28/28, b18 static pass. `check.mjs --words`: static pass.
+- On the dev page (5703), `check.mjs URL` passes with exit 0, and `check.mjs --words URL` passes with exit 0 (one-chief 14, history-tonight 6).
