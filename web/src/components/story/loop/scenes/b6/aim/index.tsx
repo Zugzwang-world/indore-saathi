@@ -62,7 +62,7 @@ function Scene({ t, view, uid, fig, say, summit }: SceneArgs): ReactElement {
       <line x1={PANEL.x + 60} x2={PANEL.x + PANEL.w - 60} y1={HEAD_Y + 36} y2={HEAD_Y + 36} stroke={alpha(C.fg, 0.2)} strokeWidth={2} opacity={write(t, years, OPEN.yearsDur)} />
       {PAIRS.map(([a, b], i) => {
         const at = PAIR_AT[i]
-        if (t < at) return null
+        if (t <= at) return null // nothing of the next pair at its own block's start (the block before ends at rest)
         const y = ROW_Y[i]
         const wb = est(b, SIZE, WEIGHT.head)
         return (
