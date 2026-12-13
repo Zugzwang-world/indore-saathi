@@ -277,6 +277,26 @@ export function Table({ s, fold = 0, right = GEOM.right, dy, extra, emO = 1 }: {
         )
       })}
       <Aside o={s.em * emO} />
+      <RedKey o={s.red} />
+    </g>
+  )
+}
+
+/** The key to the red (the round 1 reads: "Why are some rows red?"): a swatch of the rows' red and loop.json's `red_key`
+ *  ("Red: Brilliant Convention Centre"); until FIGS's word lands, the centre rows' own place name. It lands with the red
+ *  and stays on the crews screen, in the head's free corner over the department and place columns. */
+const CENTRE_NAME = ROWS.find((r) => r.centre)?.place ?? ''
+export function RedKey({ o = 1 }: { o?: number }): ReactElement | null {
+  if (o <= 0) return null
+  const text = w5('red_key') || CENTRE_NAME
+  if (!text) return null
+  const y = GEOM.head.y2
+  return (
+    <g opacity={o}>
+      {/* the swatch is a piece of a red row: its band and its edge */}
+      <rect x={COL.dept - 12} y={y - 27} width={46} height={34} rx={6} fill={alpha(RED, 0.2)} />
+      <rect x={COL.dept - 12} y={y - 27} width={6} height={34} rx={3} fill={RED} />
+      <Words x={COL.dept + 48} y={y} text={text} size={PT.min} weight={WEIGHT.head} fill={RED} pace="off" />
     </g>
   )
 }
