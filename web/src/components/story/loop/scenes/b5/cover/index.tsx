@@ -13,7 +13,7 @@ import type { AgentId } from '../../../../../../../shared/types'
 import type { Part } from '../../../engine/parts'
 import type { SceneArgs } from '../../../engine/types'
 import { C } from '../../../engine/kit'
-import { CHIEF, LAMP, STAGE, GroundPool, alpha } from '../../../art'
+import { CHIEF, LAMP, GroundPool, alpha } from '../../../art'
 import { Chief, SanitationCrew, TrafficPolice, Volunteer, Patrol, Electrician, chiefPlace, type PersonProps } from '../../../cast'
 import { Glow, phase } from '../../../kit'
 import { CITY_ANCHORS } from '../../../sets'
@@ -29,10 +29,10 @@ import { AHEAD, BLOCKS, CITIZEN, CREW_T, FADE, FOLD, LAND, LEN, MAP_IN, TRAVEL }
 // ---- the layout (safe-area units) ----------------------------------------------------------------------------------------
 
 /** The list's right edge once folded; the crews' column (tick, then the task over "time · hours to fix"). */
-const RIGHT = 1300
-const CREW = { mark: 930, text: 958 }
+const RIGHT = 1326
+const CREW = { mark: 942, text: 968 }
 /** The map's box on the right; the chief stands under it. */
-const MAP = { x0: 1345, x1: 1585, y0: 150, y1: 560, clip: 1310 }
+const MAP = { x0: 1375, x1: 1590, y0: 150, y1: 560, clip: 1336 }
 const CHIEF_AT = { x: 1462, y: 850, s: 0.46 }
 
 const CREWS = round5.crews
@@ -71,6 +71,8 @@ const PIECE: Partial<Record<AgentId, (p: PersonProps) => ReactElement | null>> =
 const LIT = { k: 0.8, side: 1, color: CHIEF, rim: 0.9 }
 /** The crew's second line: its start time and its hours to fix ("18:00 · 2.1 h to fix"). */
 const lineTwo = (c: R5Crew) => `${c.from} · ${c.fix} h ${w5('fix_tag')}`
+/** How many people the crew is (round5's `crew`, one or two drawn). */
+const nOf = (c: R5Crew) => Math.max(1, Math.min(2, (c as R5Crew & { crew?: number }).crew ?? 1))
 const inkOf = (c: R5Crew) => (c.citizen ? C.accent : CHIEF)
 
 // ---- the pieces ------------------------------------------------------------------------------------------------------------
@@ -127,9 +129,9 @@ const CityLayer = memo(function CityLayer({ uid }: { uid: string }) {
 /** The chief under the map, and each crew: from him along an arc to its place (TRAVEL ms), set down there. */
 function Crews({ t, life, o }: { t: number; life: number; o: number }) {
   if (o <= 0) return null
-  const sent = CREW_T.map((c, j) => ({ c, j })).filter(({ c }) => t >= c.at - 200).sort((a, b) => a.c.at - b.c.at)
+  const sent = CREW_T.map((c, j) => ({ c, j })).filter(({ c }) => t >= c.at).sort((a, b) => a.c.at - b.c.at)
   const now = sent[sent.length - 1]
-  const act = now ? chiefPlace(t, now.c.at - 200, CHIEF_AT, STAND[now.j], TRAVEL) : null
+  const act = now ? chiefPlace(t, now.c.at, CHIEF_AT, STAND[now.j], TRAVEL) : null
   const head = { x: CHIEF_AT.x, y: CHIEF_AT.y - 230 * CHIEF_AT.s }
   return (
     <g opacity={o}>
@@ -152,7 +154,7 @@ function Crews({ t, life, o }: { t: number; life: number; o: number }) {
           <g key={j}>
             {fade > 0 && <path d={route} fill="none" stroke={inkOf(crew)} strokeWidth={3} strokeLinecap="round" opacity={0.6 * fade} />}
             <Glow x={p.x} y={p.y - 30 * s} r={60} color={landed ? LAMP.warm : CHIEF} k={landed ? 0.35 + 0.35 * fade : 0.7} />
-            {[0, 1].map((i) => <Piece key={i} x={p.x + (i - 0.5) * 20} y={p.y} s={s} light={LIT} life={life} seed={j * 3 + i} />)}
+            {Array.from({ length: nOf(crew) }, (_, i) => <Piece key={i} x={p.x + (i - (nOf(crew) - 1) / 2) * 20} y={p.y} s={s} light={LIT} life={life} seed={j * 3 + i} />)}
           </g>
         )
       })}
@@ -207,22 +209,19 @@ function Scene(a: SceneArgs): ReactElement {
         <Table s={END} fold={kc} right={right} dy={dy} emO={1 - kc}
           extra={(_, i, y) => (CREW_OF[i] !== undefined ? <CrewCell j={CREW_OF[i]} y={y} t={t} /> : null)} />
       </g>
-      <g opacity={1 - kc} />
-      {yOf(0) >= 0 && null}
 
       {/* "Placed ahead": over the crews' column, a bracket down the crews placed ahead */}
       {kAhead > 0 && LAST_AHEAD_POS >= 0 && (
         <g opacity={kAhead}>
           <Words x={CREW.text} y={GEOM.head.y2} text={w5('ahead')} size={PT.body} weight={WEIGHT.head} fill={CHIEF} />
-          <path d={`M${CREW.mark - 28} ${GEOM.head.rule + 8} V${rowTop(LAST_AHEAD_POS + 1) - 8} H${CREW.mark - 16}`} fill="none" stroke={alpha(CHIEF, 0.9)} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-          <path d={`M${CREW.mark - 16} ${GEOM.head.rule + 8} H${CREW.mark - 28}`} fill="none" stroke={alpha(CHIEF, 0.9)} strokeWidth={3} strokeLinecap="round" />
+          <path d={`M${CREW.mark - 26} ${GEOM.head.rule + 8} V${rowTop(LAST_AHEAD_POS + 1) - 8} H${CREW.mark - 14}`} fill="none" stroke={alpha(CHIEF, 0.9)} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+          <path d={`M${CREW.mark - 14} ${GEOM.head.rule + 8} H${CREW.mark - 26}`} fill="none" stroke={alpha(CHIEF, 0.9)} strokeWidth={3} strokeLinecap="round" />
         </g>
       )}
       {/* "A citizen reported", in the gap under the citizen's row */}
       {kCit > 0 && OURS_POS >= 0 && (
         <Words x={CREW.text} y={rowTop(OURS_POS + 1) + 33} text={w5('citizen')} size={PT.min} weight={WEIGHT.head} fill={C.accent} o={kCit} />
       )}
-      {STAGE && null}
     </g>
   )
 }

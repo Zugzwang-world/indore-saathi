@@ -33,7 +33,7 @@ export const POS: number[] = ROWS.map((_, i) => { const p = round5.sorted.indexO
 export const GEOM = { x: 30, right: 1580, y: 104, rowH: 72, head: { y1: 46, y2: 84, size: 36, rule: 98 } }
 export const rowTop = (i: number) => GEOM.y + i * GEOM.rowH
 /** Each column's left edge (text), and the agent's centre. */
-export const COL = { fig: 58, dept: 96, place: 372, reports: 776, fix: 944, prio: 1104 }
+export const COL = { fig: 58, dept: 96, place: 380, reports: 818, fix: 980, prio: 1124 }
 export const BARW = { reports: 130, fix: 120, prio: 330 }
 /** Inside a row: line 1 and line 2 baselines, the numbers' baseline, the bars' centre. */
 export const LINE = { one: 32, two: 63, num: 36, bar: 55, barH: 12 }
@@ -56,7 +56,7 @@ export const factorsOf = (r: R5Row) => `${r.sum.expected} Ã— ${r.sum.severity} Ã
 const openHere = (r: R5Row) => num(r.sum.open) > 1
 
 /** Where the priority sits once the crews screen has folded the answers away. */
-export const FOLDED = { prio: 784, barW: 150 }
+export const FOLDED = { prio: 812, barW: 90 }
 
 /** Text at a size under PT.min (the part line only): Words clamps to PT.min. */
 function Small({ x, y, text, size, fill, o = 1, weight = WEIGHT.body }: { x: number; y: number; text: string; size: number; fill: string; o?: number; weight?: number }) {
@@ -120,7 +120,7 @@ export function TableRow({ r, y, s, i, fold = 0, plate = 0, right = GEOM.right }
   const chipW = est(sev, PT.min, WEIGHT.head) + 16
   const partX = COL.place
   const partW = r.part ? est(r.part, PART_SIZE) : 0
-  const slipX = r.part ? partX + partW + 12 : partX
+  const slipX = r.part ? partX + partW * 1.1 + 16 : partX
   const fx = COL.prio
   const factors = factorsOf(r)
   const fw = est(factors, PT.min)
@@ -150,7 +150,7 @@ export function TableRow({ r, y, s, i, fold = 0, plate = 0, right = GEOM.right }
         {r.ours && (
           <g>
             <Looked x={slipX + 10} y={y + LINE.two - 10} s={0.8} />
-            <Words x={slipX + 30} y={y + LINE.two} text={w5('badge')} size={PT.min} fill={alpha(C.fg, 0.78)} pace="row" />
+            <Words x={slipX + 34} y={y + LINE.two} text={w5('badge')} size={PT.min} fill={alpha(C.fg, 0.78)} pace="row" />
           </g>
         )}
       </g>
@@ -204,7 +204,7 @@ export function TableHead({ s, fold = 0, right = GEOM.right }: { s: TableState; 
       ))}
       <g opacity={s.head[2]}>
         <Words x={px} y={H.y1} text={w5('priority')} size={H.size} weight={WEIGHT.big} tone="plain" pace="off" />
-        <Formula x={px} y={H.y2} />
+        <g opacity={1 - fold}><Formula x={px} y={H.y2} /></g>
       </g>
       <line x1={GEOM.x} x2={GEOM.x + (right - GEOM.x) * s.rule} y1={H.rule} y2={H.rule} stroke={RULE_HEAD} strokeWidth={2} />
     </g>
