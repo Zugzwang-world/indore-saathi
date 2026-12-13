@@ -15,7 +15,6 @@
 //
 // Each block ends 200 ms after its last motion; nothing moves between presses.
 import { round5 } from '../../data'
-import { WEIGHT, est } from '../../kit/plain'
 
 /** One question block's inner times (ms from its start). Block 1 also draws the tree first, so its times are later. */
 export interface QTimes { box: number; q: number; tonight: number; answer: number; branch: number; label: number; dim: number; end: number }
@@ -58,9 +57,13 @@ export const WALK = { x: 800, right: 1576, top: 74, pitch: 104, lead: 40, badge:
 /** The answer panel, lower right: 0.203 on its left edge, its words under it, then the figure without tonight's report. */
 export const PANEL = { x: 800, y: 594, w: 776, h: 290, pad: 44, size: 132 } as const
 const FIG_X = PANEL.x + PANEL.pad
-export const FIG_Y = PANEL.y + 34 + PANEL.size * 0.74
+export const FIG_Y = 726
+/** 0.203's drawn width at PANEL.size in Nunito 800, measured (getBBox on the end frame at 1920x1080, 13 Dec 23:20 IST:
+ *  351.05 units; est() said 358). */
+const FIG_W = 351
 
 /** B18 (the lead's seam, kept by TREE): where 0.203 rests at the end of the tree screen, in the scene's 1600x900 units: the
- *  centre of the figure's baseline and its font size. LIST starts its figure here and imports nothing else from this file. */
-export const ANSWER_AT = { x: Math.round(FIG_X + est(round5.bins.after, PANEL.size, WEIGHT.big) / 2), y: Math.round(FIG_Y), size: PANEL.size }
+ *  centre of the figure's baseline and its font size (measured: x 844 + 351 / 2, baseline 726, size 132). LIST starts its
+ *  figure here and imports nothing else from this file. */
+export const ANSWER_AT = { x: FIG_X + FIG_W / 2, y: FIG_Y, size: PANEL.size }
 export const ANSWER_LEFT = FIG_X

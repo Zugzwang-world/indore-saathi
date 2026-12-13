@@ -10,12 +10,12 @@ import { C } from '../../engine/kit'
 import { figs, type FigNode } from '../../figs'
 
 // ---- the layout (safe-area units, 1600 x 900) ----------------------------------------------------------------------------
-export const TREE = { x0: 50, x1: 750, y0: 80, pitch: 150 } as const
+export const TREE = { x0: 20, x1: 740, y0: 76, pitch: 154 } as const
 /** Level l's centre line (1 = the root, 6 = the leaves). */
 export const LEVEL_Y = (l: number) => TREE.y0 + (l - 1) * TREE.pitch
 export const LEAF_LEVEL = 6
 /** A question box, and a leaf (the end of a path). */
-export const BOX = { w: 46, h: 34, r: 8 } as const
+export const BOX = { w: 48, h: 36, r: 8 } as const
 export const LEAF = { w: 22, h: 14, r: 5 } as const
 
 export const NODES = figs.tree.nodes
