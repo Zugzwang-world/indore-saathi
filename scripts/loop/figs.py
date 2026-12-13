@@ -967,7 +967,7 @@ def round4_block(room: dict, numbers: dict, ev: dict, agent_order: list[str], wo
         sys.exit(f"figs: PARITY FAIL: the fourth crew is not the food court's with the citizen's report: {crews}")
     log.append("crews: " + " | ".join(f"{c['short']} at {c['place']} from {c['from']} (#{c['rank']}, fix {c['fix_s']} h){' yours' if c['yours'] else ''}" for c in crews))
 
-    counts = [{"key": c["key"], "name": b4[f"count_{c['key']}"], "before": int(c["before"]), "after": int(c["after"])} for c in B["counts"]]
+    counts = [{"key": c["key"], "name": b4.get(f"count_{c['key']}", ""), "before": int(c["before"]), "after": int(c["after"])} for c in B["counts"]]
     doubt = None
     if B.get("doubt"):
         p = float(B["doubt"]["p_false"])
@@ -995,17 +995,17 @@ def round4_block(room: dict, numbers: dict, ev: dict, agent_order: list[str], wo
     n = numbers
     tiles = [
         {"id": "pin", "keys": ["TIME_TO_PIN_MEDIAN_S", "BENCH_N"], "figure": f"{n['TIME_TO_PIN_MEDIAN_S']} s",
-         "label": b6["tile_pin"], "origin": tmpl(b6["tile_pin_origin"]), "mark": "Measured"},
+         "label": b6.get("tile_pin", ""), "origin": tmpl(b6.get("tile_pin_origin", "")), "mark": "Measured"},
         {"id": "named", "keys": ["MODEL_DAY90_HITS_N", "MODEL_DAY90_BASELINE_HITS_N", "MODEL_DAY90_HITS_M", "MODEL_TEST_DAYS"],
          "figure": f"{n['MODEL_DAY90_HITS_N']} against {n['MODEL_DAY90_BASELINE_HITS_N']}",
          "pair": [n["MODEL_DAY90_HITS_N"], n["MODEL_DAY90_BASELINE_HITS_N"]],
          "values": [int(n["MODEL_DAY90_HITS_N"]), int(n["MODEL_DAY90_BASELINE_HITS_N"])],
-         "label": b6["tile_named"], "origin": tmpl(b6["tile_named_origin"]), "mark": "Simulated"},
+         "label": b6.get("tile_named", ""), "origin": tmpl(b6.get("tile_named_origin", "")), "mark": "Simulated"},
         {"id": "fix", "keys": ["REPLAY_DAY90_FCFS_TTF_H", "REPLAY_DAY90_CHIEF_TTF_H", "REPLAY_TEST_DAYS", "REPLAY_CREWS_N"],
          "figure": f"{n['REPLAY_DAY90_FCFS_TTF_H']} h → {n['REPLAY_DAY90_CHIEF_TTF_H']} h",
          "pair": [f"{n['REPLAY_DAY90_FCFS_TTF_H']} h", f"{n['REPLAY_DAY90_CHIEF_TTF_H']} h"],
          "values": [float(n["REPLAY_DAY90_FCFS_TTF_H"]), float(n["REPLAY_DAY90_CHIEF_TTF_H"])],
-         "label": b6["tile_fix"], "origin": tmpl(b6["tile_fix_origin"]), "mark": "Simulated"},
+         "label": b6.get("tile_fix", ""), "origin": tmpl(b6.get("tile_fix_origin", "")), "mark": "Simulated"},
     ]
     h = ev["history"]
     basis = {"days": int(n["MODEL_HISTORY_DAYS"]), "places": int(n["MODEL_PLACES_N"]), "reports": int(n["MODEL_REPORTS_N"])}

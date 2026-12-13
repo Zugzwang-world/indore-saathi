@@ -56,8 +56,6 @@ const BACK: Partial<Record<AgentId, { x: number; y: number }>> = {
   water: { x: 434, y: -385 }, roads: { x: 601, y: -385 }, emergency: { x: 1070, y: -385 }, event_ops: { x: 1261, y: -385 },
 }
 const BACK_S = 0.78
-/** The sample tag's place on the end frame (stage units): right-aligned just left of the first card, level with the row. */
-const SAMPLE_AT = { x: 184, y: 670 }
 /** Gate 2's left pillar top in step 1's hold (world units): the chief stands on it, solid, before he rises. */
 const GATE_LAMP = { x: 850, y: 510 - 252 * 0.34 }
 const S0 = 0.34
@@ -324,10 +322,10 @@ export function OneChief(a: SceneArgs) {
         <Chief o={phase(u, 0, 220, 'out')} x={GATE_LAMP.x + (CHIEF.x - GATE_LAMP.x) * rise} y={GATE_LAMP.y + 252 * S0 + (CHIEF.y - GATE_LAMP.y - 252 * S0) * rise} s={S0 + (CHIEF.s - S0) * rise} pose={{ ...thrown, glow: (chief.glow ?? 0.7) + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
         {named > 0 && (
           <>
-            <g data-pace={moved ? 'off' : undefined}><Label x={CHIEF.x - 100} y={CHIEF.y - 300} text={a.say('chief')} size={44} anchor="end" o={named * (1 - holdK)} /></g>
-            {/* his name again, moved: not a new landing */}
-            <g data-pace="off"><Label x={CHIEF.x + 4} y={CHIEF.y + 52} text={a.say('chief')} size={44} anchor="middle" o={named * holdK * (1 - phase(u, FOLLOW_AT, 400, 'inOut'))} /></g>
-            {/* B15: his name steps up beside his head, so "We follow this one." has the place over the bins card */}
+            {/* B18 (r2 press read: "The chief" twice at 3.25 s): one label at a time. It fades out left of his head by
+                FOLLOW_AT, then fades in right of it (B15: so "We follow this one." has the place over the bins card); the
+                one under him during the hold is gone. */}
+            <g data-pace={moved ? 'off' : undefined}><Label x={CHIEF.x - 100} y={CHIEF.y - 300} text={a.say('chief')} size={44} anchor="end" o={named * (1 - phase(u, FOLLOW_AT - 400, 400, 'inOut'))} /></g>
             <g data-pace="off"><Label x={CHIEF.x + 105} y={CHIEF.y - 330} text={a.say('chief')} size={44} anchor="start" o={named * phase(u, FOLLOW_AT, 400, 'inOut')} /></g>
           </>
         )}
@@ -429,26 +427,10 @@ export function OneChief(a: SceneArgs) {
         })}</g>
       </Camera>
       <Flow a={a} u={u} />
-      {/* B16 round 3 (the lead's list, item 3): the sample tag stays where 1.1 left it (bottom left, clear of the story page's
-          rail), then, as the camera pulls back to the end frame, it crosses to beside the card row: two lines right-aligned
-          to the first card's left edge, so it labels the four cards and stays clear of the rail (gate Q7, 1440x900: the
-          rail covers the scene's first ~200 units). Not read as it lands. */}
-      {(() => {
-        const k = phase(u, POSTER_AT, 800, 'inOut')
-        const [w1, ...rest] = a.say('sample').split(' ')
-        const w2 = rest.join(' ')
-        return (
-          <g data-pace="off">
-            {k < 1 && <Label x={railEdgeOnStage() + 30} y={874} text={a.say('sample')} size={30} anchor="start" o={0.85 * (1 - k)} />}
-            {k > 0 && (
-              <g opacity={k}>
-                <Label x={SAMPLE_AT.x} y={w2 ? SAMPLE_AT.y - 16 : SAMPLE_AT.y} text={w1} size={28} anchor="end" o={0.85} />
-                {w2 && <Label x={SAMPLE_AT.x} y={SAMPLE_AT.y + 18} text={w2} size={28} anchor="end" o={0.85} />}
-              </g>
-            )}
-          </g>
-        )
-      })()}
+      {/* B18 (r2 press read: "Sample reports" sat on Women safety, squeezed against the first card): the sample tag stays
+          where 1.1 left it, bottom left on the agents line's row, clear of the story page's rail (gate Q7) and of every
+          figure and card, 30 units, to the end. Not read as it lands. */}
+      <g data-pace="off"><Label x={railEdgeOnStage() + 30} y={874} text={a.say('sample')} size={30} anchor="start" o={0.85} /></g>
     </g>
   )
 }
