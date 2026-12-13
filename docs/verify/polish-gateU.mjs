@@ -7,6 +7,8 @@
 //
 //   node docs/verify/polish-gateU.mjs --url URL [--sizes 1440x900,1920x1080,1280x720,390x844] [--webkit]
 //        [--out DIR] [--shots DIR] [--skip-doit] [--skip-u6] [--serial] [--md-only (rewrite the .md from OUT's records)] [--only-u6]
+//        [--live-turns N (at most 6: the presenter's live check, then Reset live in a fresh t-* room)] [--look [--look-dir DIR]]
+//        [--parity WEBKIT.json,CHROMIUM.json]
 //   A protected preview: run from a folder linked to the Vercel project, under
 //   vercel env run -e preview -- node docs/verify/polish-gateU.mjs --url https://indore-saathi-git-polish-hrizzup.vercel.app ...
 //   (VERCEL_OIDC_TOKEN is sent as x-vercel-trusted-oidc-idp-token, only to the URL's own host; its value is never printed.)
@@ -63,6 +65,8 @@ const OUT5 = '/Users/hrishikesh/code/indore-saathi/.claude/worktrees/polish/out/
 const SHOTS = resolve(arg('shots', existsSync(OUT5) ? join(OUT5, 'gate') : join(OUT, 'img', 'polish')));
 mkdirSync(OUT, { recursive: true }); mkdirSync(SHOTS, { recursive: true });
 const TOK = process.env.VERCEL_OIDC_TOKEN || '';
+/** Live turns allowed in this run (--live-turns N, default 0): shared by every context, never more than N. */
+const LIVE = { left: Math.max(0, Math.min(6, Number(arg('live-turns', '0')) || 0)), used: 0, log: [] };
 const norm = (s) => String(s).replace(/\s+/g, ' ').replace(/[’‘]/g, "'").trim();
 const ctxOf = (t, rx) => { const m = String(t).match(rx); if (!m) return ''; const s = Math.max(0, m.index - 30); return t.slice(s, m.index + m[0].length + 30); };
 const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -147,7 +151,7 @@ async function browserOf(kind) {
 }
 /** A context: OIDC header to the URL's own host; every /api call but a GET refused; POST /api/reset only for a t-* room;
  *  /api/turn refused, or held when `hold.on` (never answered). */
-async function contextOf(browser, { w, h, reduced = false, hold = null, R }) {
+async function contextOf(browser, { w, h, reduced = false, hold = null, live = null, R }) {
   const isPhone = w < 700;
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: isPhone, hasTouch: isPhone, reducedMotion: reduced ? 'reduce' : 'no-preference' });
   await ctx.addInitScript(() => {
@@ -161,6 +165,12 @@ async function contextOf(browser, { w, h, reduced = false, hold = null, R }) {
     if (u.pathname.startsWith('/api/')) {
       if (u.pathname === '/api/turn' || u.pathname.startsWith('/api/turn/')) {
         if (hold && hold.on) { hold.held.push(r); hold.count++; return undefined; }
+        // --live-turns N: a real turn passes only while the run's budget lasts (a hard cap; each one is a paid call).
+        if (live && q.method() === 'POST' && LIVE.left > 0) {
+          LIVE.left--; LIVE.used++; LIVE.log.push(`${new Date().toISOString().slice(11, 19)} ${u.pathname}${u.search}`);
+          const headers = TOK && HOST.endsWith('.vercel.app') ? { ...q.headers(), 'x-vercel-trusted-oidc-idp-token': TOK } : q.headers();
+          return r.continue({ headers });
+        }
         R?.refused?.push(`${q.method()} ${u.pathname}`);
         return r.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"gate U: no paid calls"}' });
       }
@@ -700,10 +710,138 @@ function parity(R, chromeRec) {
   if (moved.length) R.check('U7', 'WebKit: words 6 to 40 px from their place in Chromium (font metrics; for the eye)', null, moved.slice(0, 12).join('; '));
 }
 
+
+// ------------------------------------------------------------------ U6 live (--live-turns N, at most 6): the presenter's
+// live check (one voice note, bench- room) and Reset in a fresh t-* room (two reports, Reset, the same two again).
+async function liveRun(w, h, R) {
+  R.refused = [];
+  const browser = await browserOf('chromium');
+  // The presenter's live check: one committed voice note through /api/turn in a fresh bench- room, four lights.
+  if (LIVE.left >= 1) {
+    const ctx = await contextOf(browser, { w, h, R, live: true });
+    const page = await pageOf(ctx, R);
+    const t0 = Date.now();
+    await page.goto(`${URL0}/presenter`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await sleep(4000);
+    const btn = page.locator('section.live-check button').first();
+    const has = (await btn.count()) > 0;
+    let txt = '';
+    if (has) {
+      await btn.click();
+      await waitFor(page, async () => { const t = await page.evaluate(() => document.querySelector('section.live-check')?.innerText || ''); return !/Working/.test(t) ? t : null; }, 60000, 500);
+      await sleep(1000);
+      txt = (await page.evaluate(() => document.querySelector('section.live-check')?.innerText || '')).replace(/\s+/g, ' ').trim();
+    }
+    const f = await shot(page, R, 'live-presenter-check');
+    const steps = ['Heard', 'Understood', 'Replied', 'Spoken'];
+    const greens = (txt.match(/\bat \d+(?:\.\d+)?\s?s\b/g) || []).length;
+    const okAll = has && steps.every((k) => new RegExp(`${k}`).test(txt)) && greens >= 4 && !/Not run|Did not run|No answer|Failed|timed out/i.test(txt);
+    R.check('U6', 'live: the presenter\'s live check (one voice note, bench- room): heard, understood, replied, spoken, each ok', okAll, `${has ? txt.slice(0, 420) : 'no live-check button on /presenter'}; ${((Date.now() - t0) / 1000).toFixed(1)} s`, f);
+    await ctx.close();
+  }
+  // Reset live in a fresh t-* room: two reports, Reset, the same two again.
+  if (LIVE.left >= 4) {
+    const room = `t-gateu${new Date().toISOString().slice(11, 19).replace(/:/g, '')}`;
+    const ctx = await contextOf(browser, { w, h, R, live: true });
+    const page = await pageOf(ctx, R);
+    const LINES = [
+      'The bins at the BCC food court are overflowing.',
+      'The lane behind Rajwada is dark at night, unsafe for girls.',
+    ];
+    const count = (sel) => page.evaluate((x) => document.querySelectorAll(x).length, sel);
+    const pins = () => page.evaluate(async (rm) => { try { const r = await fetch(`/api/map?room=${encodeURIComponent(rm)}`, { cache: 'no-store' }); const j = await r.json(); const ps = j.pins || j.data?.pins || []; return ps.map((p) => String(p.id ?? p.pin_id ?? '')); } catch (e) { return ['ERR ' + String(e).slice(0, 60)]; } }, room);
+    await page.goto(`${URL0}/?chapter=3&room=${room}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await sleep(6000);
+    await page.evaluate(() => document.getElementById('ch-3')?.scrollIntoView({ block: 'start' }));
+    await sleep(1500);
+    const inp = page.locator('#ch-3 input[aria-label="Your message"]').first();
+    const round = async (tag) => {
+      const out = [];
+      for (const line of LINES) {
+        const s0 = await count('#ch-3 .bubble.saathi');
+        const t0 = Date.now();
+        await inp.click({ timeout: 5000 }).catch(() => {});
+        await inp.fill(line).catch(() => {});
+        await page.keyboard.press('Enter');
+        const got = await waitFor(page, async () => ((await count('#ch-3 .bubble.saathi')) > s0 ? true : null), 45000, 300);
+        await sleep(2500);
+        out.push(`${tag} "${line.slice(0, 24)}…": ${got ? `reply in ${((Date.now() - t0) / 1000).toFixed(1)} s` : 'NO REPLY (45 s)'}`);
+      }
+      return out;
+    };
+    const pins0 = await pins();
+    const r1 = await round('first');
+    const pins1 = await pins();
+    const c1 = await count('#ch-3 .bubble.citizen');
+    const btn = page.locator('button:visible', { hasText: new RegExp(`^\\s*${esc(STAGE.reset || 'Reset')}\\s*$`) }).first();
+    const hasBtn = (await btn.count()) > 0;
+    let ms = null;
+    if (hasBtn) { const t0 = Date.now(); await btn.click(); const done = await waitFor(page, async () => ((await count('#ch-3 .bubble.citizen')) === 0 ? true : null), 5000, 50); ms = done ? Date.now() - t0 : null; }
+    await sleep(2500);
+    const pinsR = await pins();
+    const onCh = await page.evaluate(() => { const y = innerHeight / 2; for (const el of document.querySelectorAll('section[id^="ch-"]')) { const r = el.getBoundingClientRect(); if (r.top <= y && r.bottom >= y) return Number(el.id.slice(3)); } return 0; });
+    const r2 = LIVE.left >= 2 ? await round('again') : ['budget spent: the second round not sent'];
+    const pins2 = await pins();
+    const replies2 = r2.filter((x) => /reply in/.test(x)).length;
+    const fresh = pins2.filter((id) => !pins1.includes(id));
+    const f = await shot(page, R, 'live-reset-room');
+    R.check('U6', `live Reset in a fresh room (${room}): two reports, Reset, the same two again: each a reply, two new pins, the chapter unchanged, the chat emptied under 2 s`,
+      hasBtn && c1 >= 2 && ms !== null && ms < 2000 && onCh === 3 && replies2 === LINES.length && fresh.length >= LINES.length,
+      `pins before ${pins0.length}; ${r1.join('; ')}; pins after round 1: ${pins1.length}; Reset ${hasBtn ? (ms !== null ? `emptied the chat in ${ms} ms` : 'did not empty the chat') : 'NO BUTTON'}; pins after Reset: ${pinsR.length}; chapter ${onCh}; ${r2.join('; ')}; pins after round 2: ${pins2.length} (${fresh.length} new ids)`, f);
+    await ctx.close();
+  }
+  R.check('U6', `live turns used: ${LIVE.used} of the ${LIVE.used + LIVE.left} allowed`, null, LIVE.log.join('; ') || 'none');
+  R.check('U7', 'page errors during the live checks', R.errors.length === 0, R.errors.slice(0, 5).join(' || ') || 'none');
+  await browser.close();
+}
+
+// ------------------------------------------------------------------ --look: Chromium and WebKit at 1440x900 on two seams:
+// the crews fold (b5s5, crews-room, from answers-sort at rest) and LIST's cross-fade (b4s6 tree-answer -> b4s7
+// list-arrive). Frames at 300, 900 and 1,600 ms into the press and the end frame, the words of each end frame compared.
+async function lookRun(R) {
+  const DIR = resolve(arg('look-dir', join(OUT5, 'gate', 'rehearse')));
+  mkdirSync(DIR, { recursive: true });
+  const seams = [['b5s5-crews-fold', 5, 3, 'crews-room'], ['b4s6-b4s7-list-fade', 4, 5, 'list-arrive']];
+  const got = {};
+  for (const kind of ['chromium', 'webkit']) {
+    const browser = await browserOf(kind);
+    const ctx = await contextOf(browser, { w: 1440, h: 900, R });
+    const page = await pageOf(ctx, R);
+    await openCh6(page);
+    for (const [name, at, step, nextId] of seams) {
+      await page.evaluate(([a, k]) => window.__loop.go(a, k, false), [at, step]);
+      await sleep(1500);
+      const s0 = await snap(page);
+      await page.screenshot({ path: join(DIR, `${kind}-${name}-0-before.jpg`), type: 'jpeg', quality: 70 });
+      const t0 = Date.now();
+      await page.keyboard.press('ArrowRight');
+      for (const ms of [300, 900, 1600]) { const wait = ms - (Date.now() - t0); if (wait > 0) await sleep(wait); await page.screenshot({ path: join(DIR, `${kind}-${name}-${ms}ms.jpg`), type: 'jpeg', quality: 70 }); }
+      const held = await waitFor(page, async () => { const s = await snap(page); return s && s.state === 'held' ? s : null; }, 15000, 50);
+      const wall = Date.now() - t0;
+      await sleep(600);
+      const st = await stageWords(page);
+      const sc = await scene(page);
+      await page.screenshot({ path: join(DIR, `${kind}-${name}-end.jpg`), type: 'jpeg', quality: 70 });
+      const id = sc?.steps?.[held?.step ?? -1]?.id;
+      got[`${kind}:${name}`] = { from: s0, held, id, wall, words: wordsSet(st), j: judgeWords(st) };
+      R.check('U7', `${kind} ${name}: the press plays ${nextId} to its end frame`, Boolean(held) && id === nextId, `from ${JSON.stringify(s0)}; held ${JSON.stringify(held)} (${id}); ${wall} ms from the press to held; frames in ${DIR}`);
+      const j = got[`${kind}:${name}`].j;
+      if (j) R.check('U7', `${kind} ${name}: its end frame's words 18 px or more, inside the frame`, j.small.length === 0 && j.outside.length === 0, `${j.n} words, smallest ${j.min}px; under 18: ${j.small.slice(0, 3).join('; ') || 'none'}; outside: ${j.outside.slice(0, 3).join('; ') || 'none'}`);
+    }
+    await browser.close();
+  }
+  for (const [name] of seams) {
+    const c = got[`chromium:${name}`], wk = got[`webkit:${name}`];
+    if (!c || !wk) continue;
+    const miss = c.words.filter((x) => !wk.words.includes(x)), extra = wk.words.filter((x) => !c.words.includes(x));
+    R.check('U7', `${name}: WebKit's end frame has Chromium's words`, miss.length === 0 && extra.length === 0, `WebKit lacks ${miss.slice(0, 4).join('; ') || 'none'}; adds ${extra.slice(0, 4).join('; ') || 'none'}; wall to held: Chromium ${c.wall} ms, WebKit ${wk.wall} ms`);
+  }
+}
+
 // ------------------------------------------------------------------ the markdown over every record in OUT
 function writeMd() {
   const recs = readdirSync(OUT).filter((f) => /^polish-gateU-.*\.json$/.test(f)).map((f) => { try { return JSON.parse(readFileSync(join(OUT, f), 'utf8')); } catch { return null; } }).filter(Boolean);
-  const order = ['1920x1080', '1440x900', '1280x720', '390x844', 'webkit-1440x900', 'u6'];
+  const order = ['1920x1080', '1440x900', '1280x720', '390x844', 'webkit-1440x900', 'u6', 'live', 'look'];
   recs.sort((a, b) => (order.indexOf(a.name) + 99) % 99 - (order.indexOf(b.name) + 99) % 99);
   const lines = ['U1', 'U2', 'U3', 'U5', 'U6', 'U7'];
   const cell = (r, l) => { const cs = r.checks.filter((c) => c.line === l && c.status !== 'info'); if (!cs.length) return 'n/a'; const f = cs.filter((c) => c.status === 'FAIL').length; return f ? `**FAIL** (${f} of ${cs.length})` : `pass (${cs.length})`; };
@@ -731,6 +869,17 @@ function writeMd() {
 // ------------------------------------------------------------------ main
 console.log(`gate U on ${URL0} (${TOK ? 'OIDC token present, sent to that host only' : 'no OIDC token'}); sizes ${SIZES.join(', ')}${flag('webkit') ? ' + WebKit 1440x900' : ''}; ${BLOCKS.length} blocks; round5 ${R5_FROM}`);
 if (flag('md-only')) { writeMd(); process.exit(0); }
+if (arg('parity')) {
+  // --parity WEBKIT.json,CHROMIUM.json: WebKit's walk against Chromium's 1440x900 record, offline; rewrites WEBKIT.json.
+  const [wf, cf] = arg('parity').split(',');
+  const wkj = JSON.parse(readFileSync(wf, 'utf8')); const cj = JSON.parse(readFileSync(cf, 'utf8'));
+  const R = newRun(wkj.name, wkj.size); Object.assign(R, { ...wkj, checks: wkj.checks.filter((c) => !/WebKit: |WebKit draws chapter 6/.test(c.id)) });
+  R.check = newRun(wkj.name, wkj.size).check.bind(null); { const cs = R.checks; R.check = (line, id, pass, detail) => { const status = pass === null ? 'info' : pass ? 'pass' : 'FAIL'; cs.push({ line, id, status, detail }); console.log(`[parity] ${status} [${line}] ${id}: ${String(detail).slice(0, 400)}`); }; }
+  parity(R, cj);
+  const out = { ...R }; delete out.check; delete out.note; delete out.save; writeFileSync(wf, JSON.stringify(out, null, 1)); console.log('wrote', wf);
+  process.exit(0);
+}
+if (flag('look')) { const R = newRun('look', '1440x900'); await lookRun(R).catch((e) => R.check('U7', 'the look finished', false, String(e.stack || e).slice(0, 300))); R.save(); process.exit(0); }
 if (flag('only-u6')) { const R = newRun('u6', '1440x900'); await u6Run(1440, 900, R).catch((e) => R.check('U6', 'the live-path checks finished', false, String(e.stack || e).slice(0, 300))); R.save(); writeMd(); process.exit(0); }
 const desk = SIZES.filter((s) => Number(s.split('x')[0]) >= 700);
 const first = desk.includes('1440x900') ? '1440x900' : desk[0];
@@ -750,6 +899,10 @@ if (!flag('skip-u6') && first) {
   const [w, h] = first.split('x').map(Number);
   const R = newRun('u6', first);
   jobs.push(() => u6Run(w, h, R).catch((e) => R.check('U6', 'the live-path checks finished', false, String(e.stack || e).slice(0, 300))).finally(() => R.save()));
+}
+if (LIVE.left > 0) {
+  const R = newRun('live', first || '1440x900');
+  jobs.push(() => liveRun(1440, 900, R).catch((e) => R.check('U6', 'the live checks finished', false, String(e.stack || e).slice(0, 300))).finally(() => R.save()));
 }
 let wk = null;
 if (flag('webkit')) {
