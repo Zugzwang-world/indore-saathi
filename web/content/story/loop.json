@@ -380,7 +380,7 @@
           "name": "The list makes room for the city",
           "screen": "crews",
           "title": "Crews go out before the complaints",
-          "line": "Most severe first.",
+          "line": "Highest priority first.",
           "rate": 1,
           "hold": true
         },

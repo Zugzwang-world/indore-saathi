@@ -135,6 +135,9 @@ const BANNED_FORMS = new Set(['0.20', '0.18', '0.5', '4.7', '4.4']);
 const formsIn = (s) => (String(s).match(/(?<![\d.,])\d[\d,]*(?:\.\d+)?(?![\d])/g) ?? []).filter((t) => BANNED_FORMS.has(t));
 const REMOVED = [
   [/changed by this report/i, 'signals: "changed by this report"'], [/\b\d+ evenings\b/i, 'tree: the strip\'s "7 evenings", "28 evenings"'],
+  // The strip's standalone "7 days" (count_c7_place); the walk's own questions say "last 7 days?" and the history's column
+  // "Last 7 days": a "7 days" preceded by "last" or followed by "?" is not the strip's (the lead, 23:14; FIGS's reading).
+  [/(?<!last )\b7 days\b(?!\s*\?)/i, 'tree: the strip\'s standalone "7 days"'],
   [/many trees, added/i, 'tree: "many trees, added"'], [/2,352 rows/i, 'list: "2,352 rows"'], [/\bplaces × \d+ departments\b/i, 'list: the list\'s product'],
   [/\bof 560\b/i, 'loop: "of 560"'], [/More history, better forecasts/i, 'loop: "More history, better forecasts"'],
   [/What it achieved/i, 'economics: "What it achieved"'], [/222 against 174/i, 'economics: "222 against 174"'], [/4\.41 h/i, 'economics: "4.41 h"'],
@@ -645,6 +648,9 @@ const runsOnScreen = () => page.evaluate(() => {
     const unit = el.closest('text') ?? el;
     if (seen.has(unit)) continue;
     seen.add(unit);
+    // B18: a halo (an SVG <text> drawn with fill none, stroke only, under its own filled copy: art's Label) is not a word
+    // read twice; only the filled text counts
+    if (unit.tagName.toLowerCase() === 'text' && getComputedStyle(unit).fill === 'none') continue;
     const r = unit.getBoundingClientRect();
     if ((r.width === 0 && r.height === 0) || r.bottom < 0 || r.right < 0 || r.top > innerHeight || r.left > innerWidth) continue;
     let k = 1, hidden = false;
@@ -700,16 +706,23 @@ const wordsOfScreen = async (name, id, screen = id) => {
       if (r.row || r.off) { landedRows += countWords(r.s); continue; }
       landed += countWords(r.s); fresh.push(r.s.slice(0, 40));
     }
-    const max = screen === 'tree' ? 16 : 14;
+    // 14 a block (rule 6); 16 on the tree (a question with its answer, the lead 23:14); 17 on the economics' first block,
+    // which is the brief's own words ("₹X per query", "AI cost. Measured on N test reports.", the sum; the lead 23:24)
+    const max = screen === 'tree' ? 16 : id === 'econ-figure' ? 17 : 14;
     globalThis.__blockWords = { landed, landedRows, max, fresh, fail: landed > max ? `the block lands ${landed} words (at most ${max}): ${fresh.map((x) => `"${x}"`).join(', ')}` : null };
     prevBlock = { screen, runs };
   }
   const fails = [];
   let legends = 0, total = 0;
   const legendRuns = [];
+  // B18 (the lead, 23:14, [D]): on the tree screen the walk's questions (round5.tree.questions, set over two lines) are
+  // lines of the walk, not legends: no legend limit; they count in the block's own total (16 on the tree, every block).
+  const WALK = (FIGS0.round5?.tree?.questions ?? []).map((q) => String(q.q).replace(/\s+/g, ' ').trim());
+  const walkLine = (t) => screen === 'tree' && t.length > 2 && WALK.some((q) => q.includes(t) || t.includes(q));
   for (const r of runs) {
     // a sample sentence wrapped over several lines arrives as pieces: a piece of an allowed text is allowed
     if (r.where === 'foot' || r.where === 'other' || ALLOW.has(r.s) || [...ALLOW].some((a) => a.includes(r.s))) continue;
+    if (walkLine(r.s) && r.where !== 'band') { total += countWords(r.s); continue; }
     const n = labelWords(r.s);
     if (r.where === 'band') { if (!r.title && n > 8) fails.push(`the band's line has ${n} words: "${r.s}"`); continue; }
     if (r.row) continue; // a table row's cells and row labels
