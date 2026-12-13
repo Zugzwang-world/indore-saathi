@@ -12,20 +12,23 @@ export const SIZE = PT.min
 export const HEAD = PT.min
 /** Line pitch inside a cell; the pad on BOTH sides of every cell (R92: "spaced out"). */
 export const LEAD = 34
-export const PAD = 16
+export const PAD = 14
 const KEYS = ['h_report', 'h_where', 'h_when', 'h_on', 'h_weather', 'h_week', 'h_night', 'h_fix'] as const
-/** Widths from Nunito's advances at 30 (cast's measure, 13 Dec 23:05): "Food Court" 156, "18:00 to 21:00" 204, "Chaturthi"
- *  132, "day before" 149, "that night" 141 bold, "Hours" 86 bold, each plus 2 x PAD; the words column takes the rest. */
-const WIDTHS = [350, 190, 240, 200, 185, 130, 175, 130]
+/** Widths from Nunito's advances at 30 (cast's measure, 13 Dec 23:30), each plus 2 x PAD: "Dustbin bhar gaye," 264, "Food
+ *  Court" 156, "18:00 to 21:00" 204, "Nothing on" 155, "Rain the day before" 273 (one line, so a monsoon night's weather
+ *  takes two lines, not three), "Last 7" 87 bold, "that night" 141 bold, "Hours" 86 bold. */
+const WIDTHS = [296, 186, 232, 184, 300, 116, 170, 116]
 export const W = WIDTHS.reduce((s, w) => s + w, 0)
 export const X0 = (1600 - W) / 2
 export const colX = (c: number) => X0 + WIDTHS.slice(0, c).reduce((s, w) => s + w, 0)
 export const colW = (c: number) => WIDTHS[c]
 export const NCOL = KEYS.length
-/** The header band, and a row: three lines of 30 at a 34 pitch with room above and below (2.4 x 30 = 72 is the floor). */
+/** The header band, and a row: two lines of 30 at a 34 pitch with room above and below (2.4 x 30 = 72 is the floor);
+ *  tonight's row holds the report's own sentence in three. */
 export const TOP = 0
 export const HEAD_H = 88
-export const ROW_H = 120
+export const ROW_H = 100
+export const TONIGHT_H = 120
 export const BODY = TOP + HEAD_H
 
 /** The lines: strong enough to read from the back (R92: "people are not even seeing where the divisions of the table are"). */
@@ -104,7 +107,7 @@ export function cellsOf(row: HistRow, w: Words3, words: string): RowCells {
     (measure(row.place) <= inner(1) || !row.place.includes(' ') ? [row.place] : [venue, row.place.slice(venue.length + 1)]).map((text) => ({ text, real: real('place') })),
     [{ text: row.day, real: real('date') }, { text: w.slot(row.slot), quiet: true }],
     on.slice(0, 2),
-    weather.slice(0, 3),
+    weather.slice(0, 2),
     [{ text: String(row.week) }],
     [tonight ? { text: '?', ask: true } : { text: String(row.night) }],
     [tonight ? { text: '?', ask: true } : { text: row.fix_s ?? '' }],
@@ -153,12 +156,12 @@ export function Rule({ t, at, y, dur = 400, color = LINE.row, sw = LINE.rowW }: 
 }
 
 /** The baseline of line j in a row whose top is `top`, for a cell of n lines (centred in the row). */
-const lineY = (top: number, n: number, j: number) => top + ROW_H / 2 - ((n - 1) * LEAD) / 2 + j * LEAD + SIZE * 0.36
+const lineY = (top: number, h: number, n: number, j: number) => top + h / 2 - ((n - 1) * LEAD) / 2 + j * LEAD + SIZE * 0.36
 
 /** One row at `top`: its cells fade in together from `at` over `dur` (one landing); a real thing's mark grows with it.
  *  `tone`: tonight's row is bright (the citizen's amber). `askFill`: the "?" cells' colour (the one red, C112), drawn by the
  *  caller's boxes from `askAt`. */
-export function Row({ t, cells, at, dur, top, tone = 'plain', ask }: { t: number; cells: RowCells; at: number; dur: number; top: number; tone?: Tone; ask?: { at: number; dur: number; fill: string } }) {
+export function Row({ t, cells, at, dur, top, h = ROW_H, tone = 'plain', ask }: { t: number; cells: RowCells; at: number; dur: number; top: number; h?: number; tone?: Tone; ask?: { at: number; dur: number; fill: string } }) {
   const k = write(t, at, dur)
   if (k <= 0) return null
   const marks: ReactElement[] = []
@@ -169,7 +172,7 @@ export function Row({ t, cells, at, dur, top, tone = 'plain', ask }: { t: number
       const size = big ? PT.big : SIZE
       const weight = big ? WEIGHT.big : WEIGHT.body
       const x = big ? colX(c) + colW(c) / 2 : colX(c) + PAD
-      const y = lineY(top, lines.length, j) + (big ? (PT.big - SIZE) * 0.36 : 0)
+      const y = lineY(top, h, lines.length, j) + (big ? (PT.big - SIZE) * 0.36 : 0)
       if (l.real) {
         const part = typeof l.real === 'string' ? l.real : l.text
         const dx = measure(l.text.slice(0, Math.max(0, l.text.indexOf(part))), size, weight)

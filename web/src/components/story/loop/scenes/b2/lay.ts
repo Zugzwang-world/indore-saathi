@@ -15,23 +15,27 @@ export const SZ = { sig: PT.min, why: PT.min, head: PT.head, label: PT.min, valu
 export const mw = (s: string, size: number, bold = false) => measure(s, size, bold ? 800 : 700)
 
 // ---- the top row: y from TOP.y to TOP.y + TOP.h; the captions on one line under it
-export const TOP = { y: 16, h: 220, gap: 36 }
 export const CARD_S = 1.16 // the card's time is 26 units at s 1: 30 here, the floor
 const G = cardGeom('garbage')
+/** One top and one bottom edge for the row's four parts (the lead's list 2): the card's own height. */
+export const TOP = { y: 16, h: Math.round(G.h * CARD_S), gap: 36 }
 export const CARD = { s: CARD_S, w: G.w * CARD_S, h: G.h * CARD_S, x: (G.w * CARD_S) / 2, y: TOP.y + TOP.h / 2 }
 /** The bins photo (C111): the left 55% of story-bins.jpg (1280 x 960), bottom-aligned so the bins' feet and the spill stay. */
 export const PHOTO = { x: CARD.w + TOP.gap, y: TOP.y, w: 200, h: TOP.h, src: { w: 1280, h: 960, keep: 0.55 } }
 /** The centre's plan, then where, when, what in the rest of the row. */
-export const PLAN = { x: PHOTO.x + PHOTO.w + TOP.gap, y: TOP.y, w: 410, h: TOP.h }
-export const READ = { x: PLAN.x + PLAN.w + TOP.gap, y: TOP.y, pitch: 74, value: 34 }
+export const PLAN = { x: PHOTO.x + PHOTO.w + TOP.gap, y: TOP.y, w: 372, h: TOP.h }
+/** Where, when, what: a fourth column, a small table of three rows between rules on the row's top and bottom edges; the
+ *  label (quiet) on the left, the value beside it. */
+export const READ = { x: PLAN.x + PLAN.w + TOP.gap, y: TOP.y, w: 1600 - (PLAN.x + PLAN.w + TOP.gap), h: TOP.h }
 export const CAP_Y = TOP.y + TOP.h + 40
 
 // ---- the groups: three columns
 const COL_ALL: BucketId[][] = [['recent'], ['time', 'calendar'], ['weather', 'now']]
-const GAP_X = 50
-const COL1 = 640
+const GAP_X = 44
+/** Recent reports wide enough that its longest name ("Reports at neighbouring places, last 7 days") keeps one line. */
+const COL1 = 668
 const COLW = [COL1, (1600 - COL1 - 2 * GAP_X) / 2, (1600 - COL1 - 2 * GAP_X) / 2]
-export const GY = 312
+export const GY = 290
 const GAP_Y = 40
 /** Inside a group: the icon (ICON square) at the head's left, the name beside it, the question under it, the rule, then the
  *  signals. */
