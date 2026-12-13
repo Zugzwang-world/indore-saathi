@@ -54,13 +54,15 @@ const SQ_K = [0.78, 0.6, 0.45, 0.33, 0.22]
 const LEN_TOP = ROWS_END
 const SQ_TOP = SQ.map((_, i) => LEN_TOP + SQ.slice(0, i).reduce((s, h) => s + h, 0))
 const SQ_END = LEN_TOP + SQ.reduce((s, h) => s + h, 0)
-const BAND = 80
-const BAND_Y = SQ_END
+/** The counts' own band (the reads, 23:43: across the column lines it read as a table row): a quiet box apart from the
+ *  table, a gap above it, no line through it. */
+const BAND = 72
+const BAND_Y = SQ_END + 16
 const LEN_END = BAND_Y + BAND
 /** A cell's bar: its share of the cell's room, varied by column and row so the rows read as words, not stripes. */
 const share = (c: number, i: number) => 0.42 + 0.42 * (((c * 7 + i * 3) % 5) / 4)
 /** Tonight's row, with room above it for its name. */
-const TONIGHT_TOP = LEN_END + 64
+const TONIGHT_TOP = LEN_END + 56
 const TONIGHT_END = TONIGHT_TOP + TONIGHT_H
 const ASK_Y = TONIGHT_END + 42
 const LEGEND_Y = 874
@@ -133,6 +135,10 @@ function Scene({ t, view, say: sayRaw, fig, summit, uid }: SceneArgs) {
           </g>
         )
       })}
+      {countK > 0 && (() => {
+        const bw = cw.reduce((s, w) => s + w, 0) + cgap * (counts.length - 1) + 2 * 70
+        return <rect x={X0 + (W - bw) / 2} y={BAND_Y} width={bw} height={BAND} rx={16} fill={alpha(C.fg, 0.05)} stroke={alpha(C.fg, 0.24)} strokeWidth={2} opacity={countK} />
+      })()}
       {counts.map((text, i) => {
         const x = cx
         cx += cw[i] + cgap
@@ -156,16 +162,23 @@ function Scene({ t, view, say: sayRaw, fig, summit, uid }: SceneArgs) {
       <ColLines t={t} at={T3.tonight} dur={T3.tonightDur} y0={TONIGHT_TOP} y1={TONIGHT_END} />
       {say('tonight') && <Words x={X0 + PAD} y={TONIGHT_TOP - 16} text={say('tonight')} size={PT.body} weight={WEIGHT.head} tone="bright" o={tonightK} />}
       <Row t={t} cells={cellsOf(TONIGHT, w3, TONIGHT.words || say('words_1'))} at={T3.cells} dur={T3.cellsDur} top={TONIGHT_TOP} h={TONIGHT_H} tone="bright" ask={{ at: T3.ask, dur: T3.askDur, fill: RED }} />
-      {Q.map(({ c, text }) => {
-        const x = colX(c), w = colW(c)
-        const lines = wrap(text, w - 8, PT.head, WEIGHT.head, 2)
-        return (
+      {(() => {
+        // each question under its box, inside the table's right edge, and the two kept 36 apart (the narrow fix column's
+        // label is wider than its column)
+        const qs = Q.map(({ c, text }) => {
+          const lines = wrap(text, colW(c) - 8, PT.head, WEIGHT.head, 2)
+          return { c, lines, lw: Math.max(0, ...lines.map((l) => measure(l, PT.head, WEIGHT.head))) }
+        })
+        const cx = qs.map(({ c }) => colX(c) + colW(c) / 2)
+        cx[1] = Math.min(cx[1], X0 + W - qs[1].lw / 2)
+        cx[0] = Math.min(cx[0], cx[1] - qs[1].lw / 2 - 36 - qs[0].lw / 2)
+        return qs.map(({ c, lines }, i) => (
           <g key={c} opacity={askK}>
-            <rect x={x + 10} y={TONIGHT_TOP + 10} width={w - 20} height={TONIGHT_H - 20} rx={10} fill={alpha(RED, 0.1)} stroke={RED} strokeWidth={3} />
-            {lines.map((l, j) => <Words key={j} x={x + w / 2} y={ASK_Y + j * (PT.head + 6)} text={l} size={PT.head} weight={WEIGHT.head} anchor="middle" fill={RED} />)}
+            <rect x={colX(c) + 10} y={TONIGHT_TOP + 10} width={colW(c) - 20} height={TONIGHT_H - 20} rx={10} fill={alpha(RED, 0.1)} stroke={RED} strokeWidth={3} />
+            {lines.map((l, j) => <Words key={j} x={cx[i]} y={ASK_Y + j * (PT.head + 6)} text={l} size={PT.head} weight={WEIGHT.head} anchor="middle" fill={RED} />)}
           </g>
-        )
-      })}
+        ))
+      })()}
     </g>
   )
 }

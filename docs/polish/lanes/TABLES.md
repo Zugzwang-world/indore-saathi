@@ -71,8 +71,23 @@ Checks: `pace.mjs` on 2.1 to 2.7 and 3.1 to 3.4: all pass (signals 9.1 s, histor
 
 Frames: `$OUT5/tables/r2/b2s1..7-{1920,1280}-end.png`, `$OUT5/tables/r2/b3s1..4-{1920,1280}-end.png`.
 
+## Round 3 (hand-back 00:05 IST): the lead's list of 23:43 and 23:49, after the round 1 reads
+
+1. History's reports column: FIGS's header "Reports, last 7 days" (merged from polish at 23:50) takes two lines ("Reports," / "last 7 days") in a column sized from its own header (176 wide); tonight's cell now shows FIGS's 1, the same count as the tree's question and the signals screen's "last 7 days". [F]
+2. Two weather facts read as a list: "Monsoon," on one line, "rain the day before" on the next. [D]
+3. "Event at BCC" stays two lines ("Event" / "at BCC"). Every column is now its longest line plus a pad of 10 each side; with the weather's second fact on one line (264) and the reports header (154) that fills the 1600 exactly, and "Event at BCC" on one line needs 30 more. The weather read was the reader's finding, so it wins; the solver gives Event the room first if any is ever left. [D]
+4. The counts sit in a quiet box (fill 5 %, a 24 % rule, corner 16), 16 below the squeezed rows, no column line through it, so it reads as a summary, not a row. [D]
+5. The back row: the three figure columns (reports last 7 days, reports that night, hours to fix) are drawn at 36 and bold, all three alike, so 2.8, 5.6 and 5.4 read at half scale. The two red questions under tonight's boxes are kept 36 apart and inside the table's right edge (the fix column's label is wider than its column). [D]
+6. Signals: a key line for the yellow ("Yellow: what the models get" or FIGS's words) is drawn in the Recent reports column under its last signal, landing with the first values, from `beats[1].labels.yellow_key` (beside FIGS's `red_key`, same shape: the words before the colon drawn yellow, the rest plain); it draws nothing until FIGS adds that word. Tried with a local copy of the word (not committed): within budget (signals-recent 10 words landing), captured at 1920 and 1280, clear of "18 signals for the models". [D]
+
+Checks (23:55): `pace.mjs` on 2.1 to 3.4: all pass (signals 7 presses, 9.1 s; history 4 presses, 4.5 s). `check.mjs`: every number on b2-s1 to b3-s4 from its own data, no banned word. `check.mjs --words`: all eleven blocks within budget. `npm run build` passes.
+
+Frames: `$OUT5/tables/r3/b2s1..7-{1920,1280}-end.png`, `$OUT5/tables/r3/b3s1..4-{1920,1280}-end.png`.
+
 ## Open
 
 - History: if a reader still takes the squeezed rows for decoration, a short label there would need a word from FIGS (none asked yet).
-- History: "Event at BCC" wraps as "Event" / "at BCC" (the column is 184 wide).
+- History: "Event at BCC" wraps as "Event" / "at BCC" (round 3, item 3).
+- Signals: the yellow key waits on FIGS's `beats[1].labels.yellow_key` (3 to 5 words, "Yellow: ..." like `red_key`).
+- History: for "Event at BCC" on one line, the weather cell would have to break after "rain" ("Monsoon, rain" / "the day before"), which frees the 30 units; the lead decides.
 - Signals: the plan's "food court" label sits on a halo over the roads; the plan has no north mark or scale (not needed for the read, left out).
