@@ -63,10 +63,10 @@ export const LAP_LEG = LAP.lap.dur / 5
 /** For the record (pace.mjs reads blocks from the part): each block's landings, with the words each puts on screen
  *  counted as the brief counts them (the sample report's own words are not judged by length, C78). */
 export const SHEET = [
-  { id: IDS[0], end: ENDS[0], lands: ['ring', 'Report lit', 'card: Report · Sample report · 19:10 · the report\'s words'], words: 4 },
+  { id: IDS[0], end: ENDS[0], lands: ['ring', 'Report lit', 'card: the station name, the sample tag, the report\'s time and own words'], words: 4 },
   { id: IDS[1], end: ENDS[1], lands: ['light Report → Signals', 'Signals lit', 'card: Signals · Where, When, What'], words: 14 },
   { id: IDS[2], end: ENDS[2], lands: ['light → History', 'History lit', 'card: History · Fixed tonight · three ticked · Sample reports'], words: 13 },
-  { id: IDS[3], end: ENDS[3], lands: ['light → Models', 'Models lit', 'card: Models · the tree, its path lit · 0.203 reports expected tonight'], words: 5 },
+  { id: IDS[3], end: ENDS[3], lands: ['light → Models', 'Models lit', 'card: the tree small, its path lit; the model\'s answer beside it'], words: 5 },
   { id: IDS[4], end: ENDS[4], lands: ['light → Forecast', 'Forecast lit', 'card: Forecast · four rows with bars, red at the centre'], words: 14 },
   { id: IDS[5], end: ENDS[5], lands: ['one lap of the light, the return arc lit', 'The loop, closed.'], words: 3 },
 ]
