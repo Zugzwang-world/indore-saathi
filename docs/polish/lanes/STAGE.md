@@ -8,7 +8,8 @@ Builder: Opus 5.5 xhigh, harness worktree `agent-a0b6c7a288179808e`, built from 
 - **Recorded run (C105).** Shift+F and "Recorded run" in the mark's menu (a tick while it is on; the keys line lists Reset and the recorded run). The story reloads on the same chapter in the same room with `mock=1` added or removed, and starts clean in the new mode (`?fresh=1`, taken at load: this browser's story and chat for the room cleared, the room reset in that mode, the flag dropped from the address). A quiet "Recorded" tag sits in the phone's header while it is on (`forceMock()`, never plain vite's fallback). A recorded run's voice notes play the three cases of `web/content/story/cases.json` in order (bins, dark lane, traffic jam, then round again); the index lives in the fixture room, so Reset starts the order again.
 - **Stall line.** A live turn with no pin 12 s after sending shows "Slow connection. Shift+F plays the recorded run." as one quiet line over the phone's composer. It leaves when the pin lands, when the turn answers without a pin (a place's story, a question back), when the next turn starts, and on Reset; an error or the day's cap keeps a line already showing. Never on fixtures. Nothing switches by itself.
 - **Glitch: a rail jump from 3 to 6 opened chapter 5's paid brief.** Chapter 5 now counts as arrived only after it holds the screen for 0.7 s (and again after Reset on chapter 5).
-- Commits: `1e4fe4e`, `20d1daa`, and this file's.
+- **Glitch found in the audit: chapter 3's spotlight beats dragged the page back.** Three reports queue fifteen hand beats (about 2.6 s each); a beat whose part is off screen scrolls the page to it, so pressing on to chapter 4 bounced back to chapter 3 for half a minute. A beat of a chapter no longer on screen is now dropped, and moving to another chapter by hand ends the one on screen (`47daf50`). Before: the chapter 4 audit's second press found the page on chapter 3; after: five presses, the page stays on chapter 4.
+- Commits: `1e4fe4e`, `20d1daa`, `8021a3c` (this file), `47daf50`.
 
 ## How it was tested (plain Vite on 5702, Playwright from `scripts/reel/paths.mjs`)
 
@@ -18,7 +19,16 @@ Builder: Opus 5.5 xhigh, harness worktree `agent-a0b6c7a288179808e`, built from 
 - Chapter 6: three presses into the loop, Reset: the loop back at its arrival (`data-step=0`), the page still on chapter 6; a second Reset the same (`ch6-stepped.png`, `ch6-after-reset.png`). Reset twice within 150 ms: one reset at a time.
 - Rail jump 3 to 6 on fixtures: chapter 5's chief chat stays empty; on chapter 5 itself it opens.
 - Phone rail at 390 and 360: mark, Reset, the six stops, "N of 6"; no sideways scroll (`phone-rail.png`, `phone360-rail.png`).
-- Every commit: `npm run build` and `npx tsc --noEmit -p api` pass.
+- Every commit: `npm run build` and `npx tsc --noEmit -p api` pass. The free smoke (`scripts/gate/smoke.mjs --only /,/chat`) passes at 1440x900 and 390x844 on a production build (`vite preview` on 5702); the fixture walk and the stubbed live walk pass on that build too.
+
+## The audit of chapters 1, 2 and 4 (C97), on fixtures at 1440x900
+
+None of these steps live in STAGE's files, so nothing was changed there; for the lead:
+
+- **Chapter 1** (`landing/Problem.tsx`, LAND's): by design (B12 R24) its four parts play once by themselves when the chapter is on screen, until the first press; after that each press plays one part, 6.5 to 8.5 s long with several motions inside (longer than rule 1's 4 s). To make it press-only: `useState(true)` for `auto` becomes `useState(false)` (one line).
+- **Chapter 2** (`scene/GameSlider.tsx`): one slide per press. Passes.
+- **Chapter 4** (`sees/`): one category per press, its neighbours joining one by one. The joins of one category run past 4 s: the second press landed the last neighbour (9 to 10) instead of opening the next category, so the presenter needs two presses per category when he waits about 4 s. The fix sits in `sees/` (the join's pacing, or a press on a tail opening the next tab).
+- Frames: `audit-ch4-press1.png` to `audit-ch4-press5.png`.
 
 ## Not done, or for the lead
 
@@ -39,3 +49,4 @@ Builder: Opus 5.5 xhigh, harness worktree `agent-a0b6c7a288179808e`, built from 
 - [D] The "Recorded" tag sits in the chat's header, beside "Saathi".
 - [D] Chapter 5 counts as arrived after 0.7 s on screen (the rail-jump glitch).
 - [D] On a phone narrower than 460 px the rail drops the chapter's name beside Reset ("3 of 6" stays).
+- [D] A hand beat of a chapter no longer on screen is dropped; moving to another chapter by hand ends the spotlight of the one he left (runs keep theirs).
