@@ -28,18 +28,19 @@ function toNew(k: Knots, old: number): number {
 }
 
 /** 1.1's warp. Its three reports at about 1.3x (as round 3 played them), the evening between them faster, the pull back
- *  to the hold at 1x; the hold's three words land at 5.55 s, then 2 s of rest. */
+ *  to the hold at 1x; the hold's three words land at 5.55 s; B18 (rule 1, R99): the block ends 300 ms after
+ *  its last motion (5.85 s) and holds there, at rest: the evening's world at old 8,290 is the one 1.2 rises from. */
 export const WARP1: Knots = [
-  [0, 0], [600, 1000], [1700, 2500], [1950, 2950], [2900, 4150], [3900, 6050], [4650, 7050], [5550, 7990], [7550, 9990],
+  [0, 0], [600, 1000], [1700, 2500], [1950, 2950], [2900, 4150], [3900, 6050], [4650, 7050], [5550, 7990], [5850, 8290],
 ]
 export const oldOf1 = (ms: number) => toOld(WARP1, ms)
 export const newOf1 = (old: number) => toNew(WARP1, old)
 
 /** 1.2's warp. The rise and each throw take 0.9 s; the chief reads the bins card while his name is read; the poster pull
- *  back runs a little faster than round 3's; the last landing at 7.17 s, then 2 s of rest. */
+ *  back runs a little faster than round 3's; the last landing at 7.17 s; B18 (rule 1): the block ends 300 ms after it (7.47 s). */
 export const WARP: Knots = [
   [0, 0], [450, 450], [1350, 1200], [2100, 2250], [3000, 2900], [3220, 3120], [3550, 3330], [4450, 3620], [4670, 3840],
-  [5370, 4600], [6270, 5050], [7170, 6300], [9170, 8300],
+  [5370, 4600], [6270, 5050], [7170, 6300], [7470, 6600],
 ]
 /** The old clock's last moment (the camera and every pose are at rest well before it). */
 export const OLD_END = WARP[WARP.length - 1][1]

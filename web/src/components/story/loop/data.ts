@@ -443,7 +443,7 @@ export interface R5Row {
    *  sort (0 is the top; `sorted` says the same). */
   place_id?: string; place_name?: string; slot_id?: string; at?: number
 }
-export interface R5Severity { agent: AgentId; name: string; weight: string; weight_n: number; icon: string; color: string; officials_only: boolean }
+export interface R5Severity { agent: AgentId; name: string; weight: string; weight_n: number; icon: string; color: string; officials_only: boolean; /** FIGS: Sanitation, our report's department. */ ours?: boolean }
 export interface R5Crew {
   agent: AgentId; place: string; part?: string; what: string; from: string; fix: string; row: number; citizen: boolean
   /** FIGS (optional): the decision's own words (computeForecast's what_en), its row's rank, the crew's size and unit. */

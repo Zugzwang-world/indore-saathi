@@ -1122,7 +1122,9 @@ def cost_block(numbers: dict, log: list[str]) -> tuple[dict, dict]:
         n = split.get("n") or split.get("count")
         pin = split.get("time_to_pin_median_s") or split.get("pin_median_s")
         if None in usd.values() or total is None or not n or pin is None:
-            why = f"cost_split.json lacks a part, the total, the count or the time to pin: {sorted(pr)}"
+            # "ok": true with a field this script cannot read is a contract break, never a quiet fallback
+            sys.exit(f"figs: cost_split.json is ok but lacks per_report.hears_usd, claude_usd, speaks_usd, total_usd, n or "
+                     f"time_to_pin_median_s: per_report has {sorted(pr)}, the file {sorted(split)}")
     if why is None:
         usd_s = dstr(float(total), 4)
         inr_s = dstr(Decimal(usd_s) * Decimal(rate_s), DR)  # the sum as written: U × 92.70 = X
@@ -1391,6 +1393,22 @@ def verify_round5(disk: dict, room: dict) -> list[str]:
     r5 = disk.get("round5")
     if not r5:
         sys.exit("figs: check failed: loop.figs.json has no round5")
+    # the lead's Round5 (loop/data.ts, 22:55): every required key present (data.ts casts the file, so drift would be silent)
+    need = {"": ["bins", "rows", "sorted", "severity", "crews", "tree", "recap", "cost"],
+            "bins": ["after", "before", "p_after", "p_before", "severity", "open_after", "open_before", "rank_before", "rank_after", "up",
+                     "fix_before", "fix_after", "slot", "place", "meaning", "trees"],
+            "rows[]": ["key", "agent", "dept", "place", "slot", "reports", "fix", "priority", "sum", "p", "rank", "rank_s", "centre", "ours"],
+            "severity[]": ["agent", "name", "weight", "weight_n", "icon", "color", "officials_only"],
+            "crews[]": ["agent", "place", "what", "from", "fix", "row", "citizen"],
+            "tree": ["questions", "path", "leaf"], "recap": ["report", "signals", "history", "models", "forecast"],
+            "cost": ["ok", "figure", "usd", "rate", "rate_date", "n", "parts", "to_pin"]}
+    for where, ks in need.items():
+        objs = [r5] if where == "" else (r5[where[:-2]] if where.endswith("[]") else [r5[where]])
+        for o in objs:
+            miss = [k for k in ks if k not in o]
+            if miss:
+                fail.append(f"shape: round5{('.' + where) if where else ''} lacks {miss}")
+                break
     par = room["bins"]["parity"]
     fc = par["rank"]["forecast"]
     b = r5["bins"]
@@ -1433,7 +1451,7 @@ def verify_round5(disk: dict, room: dict) -> list[str]:
             fail.append(f"cost: the parts add up to {tot}, the figure is {c['figure']}")
     elif any(p.get("rupees") for p in c["parts"]):
         fail.append("cost: the fallback carries an amount for a part")
-    if not any(f.startswith(("C101", "cost", "sorted", "BINS", "our row")) for f in fail):
+    if not any(f.startswith(("C101", "cost", "sorted", "BINS", "our row", "shape")) for f in fail):
         out.append(f"round5: {len(sums)} sums multiply out as written and equal the code's scores; sorted is the priority order; the cost "
                    + (f"₹{c['figure']} = " + " + ".join(p['rupees'] for p in c['parts']) if c["ok"] else f"₹{c['figure']} (fallback: {c.get('why')})"))
     if fail:
