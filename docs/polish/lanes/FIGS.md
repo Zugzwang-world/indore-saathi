@@ -61,19 +61,19 @@ Built from `docs/briefs/B18-final-polish.md` ("The one thing in his notes the mo
 - The founder's own: `bcc_rows` (C100) and `severity_show` (C103) are switches in loop.json; figs.py rebuilds round5 from them.
 - The cleanup at 00:28: run `node scripts/loop/check.mjs --cleanup` and `--unread`, then delete round 4's words.
 
-## Round 2 (23:14 to 23:30)
+## Round 2 (23:14 to 23:25)
 
 ### Done
 
 - 23:22, commit 89ebd632: `round5.climb` for LIST (the lead, 23:15). `before` holds ranks 66 to 70, `after` holds 43 to 47, and `moves` holds the 28 rows whose place falls in that window before or after, each with both ranks and both priorities. Every row has rank, rank_s, agent, dept, place and part per C114 ("Brilliant Convention Centre" plus "food court" or "parking road"), slot, priority (2 decimals), p (the bar's length, not drawn), ours and key. The data comes from room.mjs's list read, the same source as `rows`. Parity: our row reads 69 → 45 at 0.36 → 0.49, and figs.py exits if the climb disagrees with our cell. The type in data.ts is `Round5.climb?` (R5ClimbRow, R5ClimbMove).
 - 23:22: check.mjs `--words` on the tree screen. The walk's questions (round5.tree.questions, matched as text, even when split over two lines) are lines of the walk, not legends. They have no legend limit and count toward the block's own total, which is 16 for every tree block [D, the lead, 23:14]. TREE's Yes/No on each branch stays data-pace="off" and skipped. Dev page: tree-q1 to q5 land 16 each, tree-answer lands 15.
 - 23:22: gate U2 bans "7 evenings" and "28 evenings" (as before), plus a standalone "7 days". My reading: a "7 days" preceded by "last" or followed by "?" is not the old strip's label, so the walk's "last 7 days?" and the history's "Last 7 days" pass. Only the strip's `count_c7_place` "7 days" fails [D, FIGS's reading of the lead's 23:14].
-- 23:30: check.mjs counts a halo once. Art's Label draws each word three times (two stroke-only halos under the filled text), so the probe had read beat 1's words three times over. A `<text>` with fill none is now skipped [D].
-- 23:30: beat 1.2. The four waiting agents' small name labels are data-pace="off" [D]. They name figures that wait, and the list names them again. The block now lands 14 words: the four lit names, "Eight AI agents · Four on tonight's report" and "We follow this one.". Beat 1.1 lands 10.
-- 23:30: the crews screen's line is now "Highest priority first." (was "Most severe first.") [D, the lead, 23:24].
-- 23:30: check.mjs `--words` allows econ-figure 17 words, because those are the brief's own words: "₹X per query", "AI cost. Measured on N test reports." and the sum [D, the lead, 23:24].
+- 23:25: check.mjs counts a halo once. Art's Label draws each word three times (two stroke-only halos under the filled text), so the probe had read beat 1's words three times over. A `<text>` with fill none is now skipped [D].
+- 23:25: beat 1.2. The four waiting agents' small name labels are data-pace="off" [D]. They name figures that wait, and the list names them again. The block now lands 14 words: the four lit names, "Eight AI agents · Four on tonight's report" and "We follow this one.". Beat 1.1 lands 10.
+- 23:25: the crews screen's line is now "Highest priority first." (was "Most severe first.") [D, the lead, 23:24].
+- 23:25: check.mjs `--words` allows econ-figure 17 words, because those are the brief's own words: "₹X per query", "AI cost. Measured on N test reports." and the sum [D, the lead, 23:24].
 
-### Results (23:30)
+### Results (23:25)
 
 - build 0. `figs.py --check`: current. `check.mjs`: sums pass; b18 static pass. `check.mjs --words`: static pass.
 - `check.mjs --words` on the dev page (5703): one fail, econ-speaks (29 words). That is the old round 4 cost stub (₹1.22, × 1,00,000), which ECON is replacing.
