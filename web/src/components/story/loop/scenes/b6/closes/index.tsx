@@ -47,7 +47,7 @@ const RED = C.kind.emergency
 
 // One grid (the lead's round 2): five cards of one size; the side columns two cards each with one gap, the same gap as
 // between the Report card and its neighbours; the Report card above the ring; the ring between the columns.
-const CX = 800, CY = 580, RAD = 180, NODE = 40
+const CX = 800, CY = 580, RAD = 180, NODE = 46
 const CW = 510, CH = 340, PAD = 24, GAP_C = 35
 /** Each station's card (top-left corner), by station: Report above, Signals and History right, Models and Forecast left. */
 const CARD: { x: number; y: number }[] = [
@@ -125,12 +125,13 @@ function Ring({ t }: { t: number }): ReactElement {
         <path key={j} d={arc(stopDeg(j) + GAP, stopDeg(j) + GAP + (72 - 2 * GAP) * k)} fill="none" stroke={C.accent} strokeWidth={6} strokeLinecap="round" opacity={0.85} />
       ))}
       {ret > 0 && <path d={arc(stopDeg(4) + GAP, stopDeg(4) + GAP + (72 - 2 * GAP) * ret)} fill="none" stroke={C.accent} strokeWidth={6} strokeLinecap="round" opacity={0.85} />}
-      {/* the way round: one small chevron mid-arc, clockwise */}
+      {/* the way round: one clear arrowhead between each pair of stations, in the lit colour, pointing clockwise
+          (Report → Signals → History → Models → Forecast → Report) */}
       {[0, 1, 2, 3, 4].map((i) => {
         const m = stopDeg(i) + 36
         const p = onRing(m)
-        return <path key={i} d="M-7 -9 L4 0 L-7 9" fill="none" stroke={C.fg} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round"
-          opacity={0.38 * phase(t, T.draw.at + T.draw.dur * ((i + 0.5) / 5), 150, 'out')} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${(m + 90).toFixed(1)})`} />
+        return <path key={i} d="M-13 -17 L15 0 L-13 17 L-6 0 Z" fill={C.accent} stroke={NIGHT} strokeWidth={2} strokeLinejoin="round"
+          opacity={0.95 * phase(t, T.draw.at + T.draw.dur * ((i + 0.5) / 5), 150, 'out')} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${(m + 90).toFixed(1)})`} />
       })}
       {head && light && (
         <g opacity={light.o}>
@@ -142,8 +143,16 @@ function Ring({ t }: { t: number }): ReactElement {
   )
 }
 
+/** Each station picture's scale and its drop (it is drawn about its base, up is -y), so it fills its circle. */
+const PIC: { s: number; dy: number }[] = [
+  { s: 0.62, dy: 40 },
+  { s: 0.54, dy: 38 },
+  { s: 0.54, dy: 40 },
+  { s: 0.6, dy: 42 },
+  { s: 0.6, dy: 40 },
+]
 /** Station i: its node and its picture (ring/stations.tsx, the loop's own five, held still). */
-function Station({ i, t }: { i: number; t: number }): ReactElement | null {
+function Station({ i, t, uid }: { i: number; t: number; uid: string }): ReactElement | null {
   const s = stopAt(i)
   const come = phase(t, T.draw.at + T.draw.dur * (i / 5), 200, 'out')
   if (come <= 0) return null
@@ -158,8 +167,12 @@ function Station({ i, t }: { i: number; t: number }): ReactElement | null {
     <g opacity={come}>
       <Glow x={s.x} y={s.y} r={NODE * 2.6} color={C.accent} k={0.6 * cur + 0.15 * lit + 0.5 * pulse} />
       <circle cx={s.x} cy={s.y} r={NODE} fill={mixLab(C.surface, NIGHT, 0.35)} stroke={edge} strokeWidth={3 + 2 * Math.max(cur, pulse)} />
-      <g transform={`translate(${s.x.toFixed(1)} ${(s.y + 24).toFixed(1)}) scale(0.36)`} opacity={0.55 + 0.45 * Math.max(lit, 0.2)}>
+      {/* the station's own picture, large in its circle and clipped to it, so it reads from the back */}
+      <clipPath id={`${uid}-cl-n${i}`}><circle cx={s.x} cy={s.y} r={NODE - 3} /></clipPath>
+      <g clipPath={`url(#${uid}-cl-n${i})`}>
+      <g transform={`translate(${s.x.toFixed(1)} ${(s.y + PIC[i].dy).toFixed(1)}) scale(${PIC[i].s})`} opacity={0.6 + 0.4 * Math.max(lit, 0.2)}>
         <Pic l={0} lit={0.2 + 0.8 * Math.max(cur, 0.5 * lit, pulse)} />
+      </g>
       </g>
     </g>
   )
@@ -298,8 +311,10 @@ function ModelsCard({ t }: { t: number }): ReactElement {
   )
 }
 
-/** The bars' origin on each row's second line, after its department word, and their full length (one scale). */
-const BAR_AT = 170
+/** Each row's second line: its department, and a centre row's part with it (C114: "Sanitation · food court"). */
+const SECOND = (r: R5Row) => (r.part ? `${r.dept} · ${r.part}` : r.dept)
+/** The bars' origin: one x after the widest second line, so the four bars line up on one scale. */
+const BAR_AT = Math.max(...FORECAST.map((r) => est(SECOND(r), PT.min))) + 22
 function ForecastCard({ t }: { t: number }): ReactElement {
   const c = CARD[4]
   const pmax = Math.max(...FORECAST.map((r) => r.p), 0.0001)
@@ -308,8 +323,8 @@ function ForecastCard({ t }: { t: number }): ReactElement {
     <CardFrame i={4} t={t}>
       <g>
         {FORECAST.map((r, j) => {
-          // each row: the place (bold), then its department with its priority's bar after it, on one scale; ours in amber,
-          // as the list screen writes it; a centre row's bar red (C112), its part after the bar (C114)
+          // each row: the place (bold), then its department (and a centre row's part, C114) with its priority's bar after
+          // it, every bar from one x on one scale; ours in amber, as the list screen writes it; a centre row's bar red (C112)
           const y1 = c.y + 88 + j * 66, y2 = y1 + 30
           const grow = phase(t, T.card[4].at + 100 + j * 60, 350, 'out')
           const w = Math.max(6, full * (r.p / pmax)) * grow
@@ -318,12 +333,9 @@ function ForecastCard({ t }: { t: number }): ReactElement {
           return (
             <g key={r.key}>
               <Words x={c.x + PAD} y={y1} text={r.place} size={PT.min} weight={WEIGHT.head} tone={tone} pace="row" />
-              <Words x={c.x + PAD} y={y2} text={r.dept} size={PT.min} tone={tone} pace="row" />
+              <Words x={c.x + PAD} y={y2} text={SECOND(r)} size={PT.min} tone={tone} pace="row" />
               <rect x={bx} y={y2 - 17} width={full} height={12} rx={6} fill={alpha(C.fg, 0.08)} />
               <rect x={bx} y={y2 - 17} width={w} height={12} rx={6} fill={r.centre ? RED : alpha(C.fg, 0.62)} />
-              {/* the part after its bar, the scale's track cut away behind it so the words sit on the card */}
-              {r.part && <rect x={bx + w + 6} y={y2 - 26} width={est(r.part, PT.min) + 16} height={34} fill={CARD_FILL} />}
-              {r.part && <Words x={bx + w + 14} y={y2} text={r.part} size={PT.min} tone={tone} pace="row" o={grow} />}
             </g>
           )
         })}
@@ -334,7 +346,7 @@ function ForecastCard({ t }: { t: number }): ReactElement {
 
 // ---- the screen ---------------------------------------------------------------------------------------------------------
 
-function Scene({ t, view }: SceneArgs): ReactElement {
+function Scene({ t, view, uid }: SceneArgs): ReactElement {
   const words = phase(t, T.words.at, T.words.dur, 'out')
   const closed = W.closed.includes(', ') ? [W.closed.slice(0, W.closed.indexOf(', ') + 1), W.closed.slice(W.closed.indexOf(', ') + 2)] : [W.closed]
   return (
@@ -342,7 +354,7 @@ function Scene({ t, view }: SceneArgs): ReactElement {
       <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={NIGHT} />
       <Glow x={CX} y={CY} r={420} color={RC.violetDim} k={0.35 * phase(t, 0, 600, 'out')} />
       <Ring t={t} />
-      {[0, 1, 2, 3, 4].map((i) => <Station key={i} i={i} t={t} />)}
+      {[0, 1, 2, 3, 4].map((i) => <Station key={i} i={i} t={t} uid={uid} />)}
       <ReportCard t={t} />
       <SignalsCard t={t} />
       <HistoryCard t={t} />
