@@ -42,8 +42,7 @@ interface ListRow {
   key: string; agent: AgentId; dept: string; place: string; part?: string; slot: string; ours: boolean
   rank: { before: number; after: number }; s: { before: string; after: string }; p: { before: number; after: number }
 }
-type R5Move = { key: string; agent: AgentId; dept: string; place: string; part?: string; slot: string; rank: { before: number; after: number }; priority: { before: string; after: string }; p: { before: number; after: number }; ours: boolean }
-const R5CLIMB = (R as unknown as { climb?: { moves?: R5Move[] } }).climb?.moves
+const R5CLIMB = R.climb?.moves
 const PN = W.place_names ?? {}
 const CENTRE = PN.centre ?? R.rows.find((r) => r.centre)?.place ?? ''
 /** Round 4's place words ("BCC Food Court") as C114 writes them, by loop.json's place_names. */

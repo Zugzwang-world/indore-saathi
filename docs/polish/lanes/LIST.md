@@ -13,15 +13,23 @@ Beat 4's second screen, blocks `list-arrive, list-severity, list-priority, list-
 - Gone, by word and drawing: "2,352 rows" and its product, the footer line, the tree thumbnail, the separate before-sum line, "0.18 without tonight's report".
 - End frames, round 1: `$OUT5/list/r1/b4s{7,8,9,10}-{1920,1280}-end.png`.
 
+- Round 2 (the lead's list of 23:15):
+  1. The list's columns are sized from their longest entry (est() plus 8%, measured short on Nunito) with one equal gap (30 units); the bar takes what is left; priorities right-aligned. "Women safety" no longer touches its place.
+  2. The fold is a quiet 40-unit gap (RankList's `gap` slot, no stripes) with a small vertical ellipsis under the ranks that slides with the rows; loop/kit/ untouched.
+  3. The climb reads `round5.climb.moves` (FIGS, on polish at 6dc082e): C114 names and parts from the file; round 4's moves with place_names stay only as the fallback. A centre row's place and part are one SVG text (tspans), so the part sits right after the name.
+  4. Pending: TREE's measured ANSWER_AT (1019.5, 726, 132) is read by import; block 1's start is checked once TREE's round 2 is on polish.
+  5. Two bands, equal outer margins: the top band (eight rows of 40) starts 24 units under the safe area's top, the list ends 24 units above its bottom, 86 units between the bands; at 1920x1080 the margins to the band above and the stage's bottom are about 70 units each. Weight bars are 28 units tall (they were 13-unit dots), "Officials only" 30.
+  - `pace.mjs --steps 4.7,4.8,4.9,4.10` passes (1.4, 2.3, 1.9, 2.7 s); `check.mjs` b4-s7 to s10 no strays, no banned words; `check.mjs --words`: list-severity lands 15 (accepted), list-climb lands 99 (the kept table's rows: rank, department, place, slot, priority, nine rows).
+- End frames, round 2: `$OUT5/list/r2/b4s{7,8,9,10}-{1920,1280}-end.png`.
+
 ## Open
-- The fold between 47 and 67 draws as a dense striped band (KIT's RankList fold at foldH 4): heavy; round 2 may lighten it if the lead agrees.
-- The screen keeps to the safe area (x 64 to 1570); at 1920x1080 the stage's view is wider, so there is margin left and right as on every screen.
+- list-climb lands 99 words by `check.mjs --words`: they are the list's nine rows, kept as round 4 had them [F]. If the word rule must hold here, the lead decides what of the table goes (the slot column is the likeliest).
 
 ## Calls
 - [D] C114's second, smaller line does not fit the list: nine rows and the fold need rows of about 42 units, two lines need about 64. A centre row reads "Brilliant Convention Centre · food court" on one line, the part quiet (ours: amber). The rows come from `round4.bins.climb.moves` ("BCC Food Court"); the centre name and part come from loop.json `place_names` by the place's own words. (advisor: confirmed the budget)
 - [D] `sev_head` ("Severity, by department") is not drawn: the branch from the word "severity" names the list, and block 2 already lands more than 14 words, which the [F] content forces (eight departments with weights). Logged, not trimmed.
 - [D] The note in two lines: "(0.36 before the report" stays where block 3 put it; its ")" turns to ":" and "up 24 places, rank 69 → 45)" writes in under it (one line would run into the severity list). Filled from `round5.note`, falling back to `round5.bins`. (advisor)
-- [D] Weight pips (filled to the weight, out of the highest) beside each department's weight: the order of severity as a picture. No new figure: they draw `weight_n`.
+- [D] Weight bars (filled to the weight, out of the highest; 28 units tall since round 2) beside each department's weight: the order of severity as a picture. No new figure: they draw `weight_n`.
 - [D] 1.2 is amber like 0.203 (the two figures the report changed); 2 is cream.
 - [D] Block 1: the equation's frame writes in as 0.203 lands (0.8 to 1.3 s), so the flying figure never crosses the outlines.
 - [D] The branch leaves the top of the severity place and runs above the equation to the list, so it cannot be read as belonging to 1.2 or 0.49. (advisor)
