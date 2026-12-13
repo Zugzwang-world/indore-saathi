@@ -119,7 +119,7 @@ function Writes({ k, x, y, w, h, children }: { k: number; x: number; y: number; 
 
 /** One row at top `y`. `fold` (0..1, the crews screen): the two answers and the sum's factors leave, the product and its bar
  *  slide to FOLDED. */
-export function TableRow({ r, y, s, i, fold = 0, plate = 0, right = GEOM.right }: { r: R5Row; y: number; s: TableState; i: number; fold?: number; plate?: number; right?: number }): ReactElement | null {
+export function TableRow({ r, y, s, i, fold = 0, fade = fold, plate = 0, right = GEOM.right }: { r: R5Row; y: number; s: TableState; i: number; fold?: number; fade?: number; plate?: number; right?: number }): ReactElement | null {
   const kRow = s.row(i)
   if (kRow <= 0) return null
   const kr = s.red
@@ -136,7 +136,7 @@ export function TableRow({ r, y, s, i, fold = 0, plate = 0, right = GEOM.right }
   const px = px0 + (FOLDED.prio - px0) * fold
   const bx = fx + (FOLDED.prio - fx) * fold
   const bw = BARW.prio + (FOLDED.barW - BARW.prio) * fold
-  const kAns = 1 - fold
+  const kAns = 1 - fade
   const kc = r.centre ? kr : 0
   return (
     <g>
@@ -167,7 +167,7 @@ export function TableRow({ r, y, s, i, fold = 0, plate = 0, right = GEOM.right }
           <Words x={COL.fix} y={y + LINE.num} text={`${r.fix} h`} size={PT.head} weight={WEIGHT.head} tone="plain" o={s.fix(i)} pace="row" />
           <BarR x={COL.fix} y={y + LINE.bar} w={BARW.fix} v={num(r.fix)} max={MAX.fix} k={s.fixBar(i)} color={INK.model} />
           <Writes k={s.sum(i)} x={fx - 4} y={y} w={px0 - fx + est(r.priority, PT.head, WEIGHT.big) + 12} h={GEOM.rowH}>
-            <Words x={fx} y={y + LINE.num} text={factors} size={PT.body} fill={TONE.plain} o={clamp01(1 - fold * 1.8)} pace="row" />
+            <Words x={fx} y={y + LINE.num} text={factors} size={PT.body} fill={TONE.plain} pace="row" />
           </Writes>
         </g>
       )}
@@ -196,7 +196,7 @@ function mix(a: string, b: string, k: number): string {
 
 /** The head: the two questions over their columns, "Priority" and its formula; the rule under them. `fold` (crews): the
  *  questions leave, "Priority" and its formula slide to the folded column. */
-export function TableHead({ s, fold = 0, right = GEOM.right }: { s: TableState; fold?: number; right?: number }): ReactElement | null {
+export function TableHead({ s, fold = 0, fade = fold, right = GEOM.right }: { s: TableState; fold?: number; fade?: number; right?: number }): ReactElement | null {
   const H = GEOM.head
   const q = [w5('q_reports'), w5('q_fix')]
   const lines = (text: string) => { const sp = text.indexOf(' '); return sp > 0 ? [text.slice(0, sp), text.slice(sp + 1)] : [text] }
@@ -204,13 +204,13 @@ export function TableHead({ s, fold = 0, right = GEOM.right }: { s: TableState; 
   return (
     <g>
       {[COL.reports, COL.fix].map((x, j) => (
-        <g key={j} opacity={s.head[j] * (1 - fold)}>
+        <g key={j} opacity={s.head[j] * (1 - fade)}>
           {lines(q[j]).map((l, k) => <Words key={k} x={x} y={k === 0 ? H.y1 : H.y2} text={l} size={H.size} weight={WEIGHT.big} tone="plain" pace="off" />)}
         </g>
       ))}
       <g opacity={s.head[2]}>
         <Words x={px} y={H.y1} text={w5('priority')} size={H.size} weight={WEIGHT.big} tone="plain" pace="off" />
-        <g opacity={1 - fold}><Formula x={px} y={H.y2} /></g>
+        <g opacity={1 - fade}><Formula x={px} y={H.y2} /></g>
       </g>
       <line x1={GEOM.x} x2={GEOM.x + (right - GEOM.x) * s.rule} y1={H.rule} y2={H.rule} stroke={RULE_HEAD} strokeWidth={2} />
     </g>
@@ -258,13 +258,13 @@ export const rowYAt = (i: number, k: number) => rowTop(i) + (rowTop(POS[i]) - ro
 
 /** The whole table at state `s`: head, rules, rows (moving rows on plates, drawn last), Emergency. `fold` and `dy` belong to
  *  the crews screen (dy: extra offset for the row at sorted position p). `extra` draws beside each row (the crews). */
-export function Table({ s, fold = 0, right = GEOM.right, dy, extra, emO = 1 }: { s: TableState; fold?: number; right?: number; dy?: (p: number) => number; extra?: (r: R5Row, i: number, y: number) => ReactNode; emO?: number }): ReactElement {
+export function Table({ s, fold = 0, fade = fold, right = GEOM.right, dy, extra, emO = 1 }: { s: TableState; fold?: number; fade?: number; right?: number; dy?: (p: number) => number; extra?: (r: R5Row, i: number, y: number) => ReactNode; emO?: number }): ReactElement {
   // the rows in flight draw over the rows at rest; of those in flight, the later ones over the earlier
   const flying = (i: number) => { const k = s.fly(i); return k > 0 && k < 1 }
   const order = ROWS.map((r, i) => ({ r, i, d: Math.abs(POS[i] - i) })).sort((a, b) => (flying(a.i) ? 1 : 0) - (flying(b.i) ? 1 : 0) || a.d - b.d)
   return (
     <g>
-      <TableHead s={s} fold={fold} right={right} />
+      <TableHead s={s} fold={fold} fade={fade} right={right} />
       <Rules s={s} right={right} />
       {order.map(({ r, i }) => {
         const k = s.fly(i)
@@ -272,7 +272,7 @@ export function Table({ s, fold = 0, right = GEOM.right, dy, extra, emO = 1 }: {
         const y = GEOM.y + s.slot(i) * GEOM.rowH + (dy ? dy(POS[i]) : 0)
         return (
           <g key={r.key} transform={lift > 0 ? `translate(${(24 * lift).toFixed(1)} 0)` : undefined}>
-            <TableRow r={r} y={y} s={s} i={i} fold={fold} right={right} plate={clamp01(4 * lift)} />
+            <TableRow r={r} y={y} s={s} i={i} fold={fold} fade={fade} right={right} plate={clamp01(4 * lift)} />
             {extra?.(r, i, y)}
           </g>
         )

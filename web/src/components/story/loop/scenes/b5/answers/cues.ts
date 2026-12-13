@@ -61,7 +61,8 @@ export const MOVES: Move[] = (() => {
 })()
 export const SORT = { at: E3 + 100, step: 170, dur: 820 }
 export const SORT_END = SORT.at + Math.max(0, MOVES.length - 1) * SORT.step + SORT.dur
-export const RED = { at: SORT_END + 120, dur: 450 }
+/** The red starts as the last row lands (its last 150 ms; the press read): the sort's end, not a step of its own. */
+export const RED = { at: SORT_END - 150, dur: 450 }
 export const E4 = RED.at + RED.dur + 200
 
 /** The screen's blocks: loop.json's ids, each block's end (ms from the screen's start). */

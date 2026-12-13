@@ -24,7 +24,7 @@ import { PT, WEIGHT, Words, est } from '../../../kit/plain'
 import { BccOnMap, CityNight } from './city'
 import { Ground } from '../answers'
 import { END, GEOM, LINE, POS, ROWS, Table, rowTop, w5 } from '../answers/table'
-import { AHEAD, BLOCKS, CITIZEN, CREW_T, FADE, FOLD, LAND, LEN, MAP_IN, TRAVEL } from './cues'
+import { AHEAD, BLOCKS, CITIZEN, CREW_T, FADE, FADE_OUT, FOLD, LAND, LEN, MAP_IN, TRAVEL } from './cues'
 
 // ---- the layout (safe-area units) ----------------------------------------------------------------------------------------
 
@@ -45,6 +45,8 @@ const AHEAD_POS = CREWS.filter((c) => !c.citizen).map((c) => POS[c.row] ?? 0)
 const LAST_AHEAD_POS = AHEAD_POS.length ? Math.max(...AHEAD_POS) : -1
 /** The gap that opens under the citizen's row for "A citizen reported". */
 const GAP = 46
+/** The crew cell above the citizen's row is empty: "A citizen reported" stands there and no gap opens. */
+const CIT_ABOVE = OURS_POS > 0 && !round5.crews.some((c) => POS[c.row] === OURS_POS - 1)
 
 const placeId = (name: string) => figs.places.find((p) => p.name === name)?.id ?? 'bcc'
 const rowPlace = (i: number) => (ROWS[i]?.centre ? 'bcc' : placeId(ROWS[i]?.place ?? ''))
@@ -182,11 +184,12 @@ function Scene(a: SceneArgs): ReactElement {
   const t = a.t
   const v = a.view
   const uid = `${a.uid}-crews`
+  const kf = phase(t, FADE_OUT.at, FADE_OUT.dur, 'inOut')
   const kc = phase(t, FOLD.at, FOLD.dur, 'inOut')
   const km = phase(t, MAP_IN.at, MAP_IN.dur, 'out')
   const right = GEOM.right + (RIGHT - GEOM.right) * kc
   const kGap = phase(t, CITIZEN.gap.at, CITIZEN.gap.dur, 'inOut')
-  const dy = (p: number) => (OURS_POS >= 0 && p > OURS_POS ? GAP * kGap : 0)
+  const dy = (p: number) => (!CIT_ABOVE && OURS_POS >= 0 && p > OURS_POS ? GAP * kGap : 0)
   const yOf = (i: number) => rowTop(POS[i]) + dy(POS[i])
   const kAhead = phase(t, AHEAD.at, AHEAD.dur, 'out')
   const kCit = phase(t, CITIZEN.at, CITIZEN.dur, 'out')
@@ -221,7 +224,7 @@ function Scene(a: SceneArgs): ReactElement {
 
       {/* the answers screen's table, sorted and red-marked, folding to the list */}
       <g clipPath={`url(#${uid}-list)`}>
-        <Table s={END} fold={kc} right={right} dy={dy} emO={1 - kc}
+        <Table s={END} fold={kc} fade={kf} right={right} dy={dy} emO={1 - kf}
           extra={(_, i, y) => (CREW_OF[i] !== undefined ? <CrewCell j={CREW_OF[i]} y={y} t={t} /> : null)} />
       </g>
 
@@ -233,9 +236,10 @@ function Scene(a: SceneArgs): ReactElement {
           <path d={`M${CREW.mark - 14} ${GEOM.head.rule + 8} H${CREW.mark - 26}`} fill="none" stroke={alpha(CHIEF, 0.9)} strokeWidth={3} strokeLinecap="round" />
         </g>
       )}
-      {/* "A citizen reported", in the gap under the citizen's row */}
+      {/* "A citizen reported", over the citizen's crew as "Placed ahead" is over theirs (in the empty crew cell above, so no row
+          moves: the press read), else in a gap under its row */}
       {kCit > 0 && OURS_POS >= 0 && (
-        <Words x={CREW.text} y={rowTop(OURS_POS + 1) + 33} text={w5('citizen')} size={PT.min} weight={WEIGHT.head} fill={C.accent} o={kCit} />
+        <Words x={CREW.text} y={CIT_ABOVE ? rowTop(OURS_POS) - 10 : rowTop(OURS_POS + 1) + 33} text={w5('citizen')} size={PT.min} weight={WEIGHT.head} fill={C.accent} o={kCit} />
       )}
     </g>
   )
