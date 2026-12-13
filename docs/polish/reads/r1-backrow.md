@@ -81,14 +81,14 @@ Icons: the pictograms on slides 2, 6 and 7 (the section icons, the little docume
 - Key, bottom left: "Highlighted: real places and dates. Reports simulated."
 - Footer: "Simulated history, a real model: it proves the method, not the city's numbers"
 
-**Not read:** none.
+**Not read**
+1. The three numbers in the Hours to fix column, right edge of the history rows (they look like 2.8, 5.6 and 5.4). They are small and in regular weight, and at this size a 6 and an 8 look much alike. I could not promise that 5.8 would look different from 5.6, so they do not count as read.
 
 **At the limit**
-- The decimals in the Hours to fix column (2.8, 5.6, 5.4). At this size a 6 and an 8 look much alike.
 - The second line of each When cell ("18:00 to 21:00"): small, but a different slot (21:00 to 24:00, say) would have shown, so it counts as read.
 - The grey footer line at the bottom.
 
-**Count: 0.** The closest call is the Hours to fix decimals.
+**Count: 3.** The worst is the Hours to fix numbers in the history rows.
 
 ---
 
@@ -274,7 +274,7 @@ Icons: the pictograms on slides 2, 6 and 7 (the section icons, the little docume
 | --- | --- | --- | --- |
 | 1 | 02-b1s2 | 0 | (closest: the dimmed card on the far left) |
 | 2 | 09-b2s7 | 0 | (closest: the grey question lines under the section headings) |
-| 3 | 13-b3s4 | 0 | (closest: the Hours to fix decimals) |
+| 3 | 13-b3s4 | 3 | the Hours to fix numbers at the right edge of the history rows |
 | 4 | 19-b4s6 | 0 | (closest: the grey line under "reports expected tonight") |
 | 5 | 23-b4s10 | 18 if the circle glyphs are letters, 1 if pictograms | the lone number at far left beside the arrow; then the circle glyphs next to the departments |
 | 6 | 27-b5s4 | 20 | the ×N chips under the department names (my read of the Roads chip changes between slides 6 and 7), and the grey formula operands of the same size |
