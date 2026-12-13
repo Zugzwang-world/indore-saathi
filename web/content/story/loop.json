@@ -146,7 +146,7 @@
         "h_when": "When",
         "h_on": "Event",
         "h_weather": "Weather",
-        "h_week": "Reports, last 7 days",
+        "h_week": "Reports, same hours, last 7 days",
         "h_night": "Reports that night",
         "legend": "Highlighted: real places and real dates. The reports are simulated; their words are samples.",
         "words_1": "The bins at the BCC food court are overflowing.",
