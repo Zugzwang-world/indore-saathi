@@ -15,8 +15,10 @@ import type { OwnReport } from './types'
 export const SEES_TARGET = 10
 /** The small pin's trip into his pin: LiveMap's mergeInto shows it at its spot for 380 ms, then travels for 900 ms. */
 const TRIP_MS = 1300
-/** The next neighbour sets out this long after the one before: their trips overlap. */
-const STAGGER_MS = 420
+/** The next neighbour sets out this long after the one before: their trips overlap. B18 (C97's audit): 420 → 300 ms, so
+ *  nine neighbours land in 3.7 s (8 × 300 + 1,300), inside the press rule's 4 s: a press after 4 s opens the next
+ *  category instead of landing the last neighbour. */
+const STAGGER_MS = 300
 
 export interface SeesJoin { n: number; of: number; running: boolean; done: boolean }
 /** A neighbour on its way into a pin: the map draws it as a small pin with mergeInto. */
