@@ -54,13 +54,15 @@ const SQ_K = [0.78, 0.6, 0.45, 0.33, 0.22]
 const LEN_TOP = ROWS_END
 const SQ_TOP = SQ.map((_, i) => LEN_TOP + SQ.slice(0, i).reduce((s, h) => s + h, 0))
 const SQ_END = LEN_TOP + SQ.reduce((s, h) => s + h, 0)
-const BAND = 80
-const BAND_Y = SQ_END
+/** The counts' own band (the reads, 23:43: across the column lines it read as a table row): a quiet box apart from the
+ *  table, a gap above it, no line through it. */
+const BAND = 72
+const BAND_Y = SQ_END + 16
 const LEN_END = BAND_Y + BAND
 /** A cell's bar: its share of the cell's room, varied by column and row so the rows read as words, not stripes. */
 const share = (c: number, i: number) => 0.42 + 0.42 * (((c * 7 + i * 3) % 5) / 4)
 /** Tonight's row, with room above it for its name. */
-const TONIGHT_TOP = LEN_END + 64
+const TONIGHT_TOP = LEN_END + 56
 const TONIGHT_END = TONIGHT_TOP + TONIGHT_H
 const ASK_Y = TONIGHT_END + 42
 const LEGEND_Y = 874
@@ -133,6 +135,10 @@ function Scene({ t, view, say: sayRaw, fig, summit, uid }: SceneArgs) {
           </g>
         )
       })}
+      {countK > 0 && (() => {
+        const bw = cw.reduce((s, w) => s + w, 0) + cgap * (counts.length - 1) + 2 * 70
+        return <rect x={X0 + (W - bw) / 2} y={BAND_Y} width={bw} height={BAND} rx={16} fill={alpha(C.fg, 0.05)} stroke={alpha(C.fg, 0.24)} strokeWidth={2} opacity={countK} />
+      })()}
       {counts.map((text, i) => {
         const x = cx
         cx += cw[i] + cgap

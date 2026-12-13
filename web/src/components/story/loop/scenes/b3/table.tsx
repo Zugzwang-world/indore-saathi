@@ -6,18 +6,43 @@ import type { HistRow } from '../../data'
 import { alpha } from '../../art'
 import { C } from '../../engine/kit'
 import { PT, RealMark, WEIGHT, Words, est, write, type Tone } from '../../kit/plain'
+import { measure as castMeasure } from '../../cast'
+import { say as sayWord } from '../../figs'
 
 /** Cell text and headers: 30 units is 20 px at 1280x720 (PT.min). */
 export const SIZE = PT.min
 export const HEAD = PT.min
 /** Line pitch inside a cell; the pad on BOTH sides of every cell (R92: "spaced out"). */
 export const LEAD = 34
-export const PAD = 14
+export const PAD = 12
 const KEYS = ['h_report', 'h_where', 'h_when', 'h_on', 'h_weather', 'h_week', 'h_night', 'h_fix'] as const
-/** Widths from Nunito's advances at 30 (cast's measure, 13 Dec 23:30), each plus 2 x PAD: "Dustbin bhar gaye," 264, "Food
- *  Court" 156, "18:00 to 21:00" 204, "Nothing on" 155, "Rain the day before" 273 (one line, so a monsoon night's weather
- *  takes two lines, not three), "Last 7" 87 bold, "that night" 141 bold, "Hours" 86 bold. */
-const WIDTHS = [296, 186, 232, 184, 300, 116, 170, 116]
+/** A header's width in two lines at its best break (bold), by Nunito's advance table (cast's measure, deterministic). */
+function headW(key: string): number {
+  let text = ''
+  try { text = sayWord(3, key) } catch { /* no word yet */ }
+  if (!text) return 0
+  const ws = text.split(' ')
+  let best = castMeasure(text, HEAD, 800)
+  for (let i = 1; i < ws.length; i++) best = Math.min(best, Math.max(castMeasure(ws.slice(0, i).join(' '), HEAD, 800), castMeasure(ws.slice(i).join(' '), HEAD, 800)))
+  return best
+}
+/** Widths: each column's longest unbreakable line at 30 (cast's measure, 13 Dec 23:50) plus a pad each side: "Dustbin bhar
+ *  gaye," 264, "Food Court" 156, "18:00 to 21:00" 204, "Nothing on" 155, "Monsoon, rain the" 250, "that night" 141 bold,
+ *  "Hours" 86 bold (and the red "to fix?" under it). The reports column fits its header (FIGS names it; two lines). Room
+ *  left over goes to Event first, up to "Event at BCC" on one line (185), then to Weather, up to "rain the day before" on its
+ *  own line, then to the words column; room short comes out of the words column. */
+const WIDTHS = (() => {
+  const w = [280, 180, 228, 182, 272, 0, 168, 112]
+  w[5] = Math.max(112, Math.ceil(headW('h_week')) + 2 * PAD + 2)
+  let left = 1600 - w.reduce((s, x) => s + x, 0)
+  if (left > 0) {
+    const e = Math.min(left, 212 - w[3]); w[3] += e; left -= e
+    const r = Math.min(left, 298 - w[4]); w[4] += r; left -= r
+    w[0] += left
+  }
+  else w[0] += left
+  return w
+})()
 export const W = WIDTHS.reduce((s, w) => s + w, 0)
 export const X0 = (1600 - W) / 2
 export const colX = (c: number) => X0 + WIDTHS.slice(0, c).reduce((s, w) => s + w, 0)
@@ -100,8 +125,12 @@ export function cellsOf(row: HistRow, w: Words3, words: string): RowCells {
     on.push(...wrap(text, inner(3)).map((l) => ({ text: l, real: real('venue') && l.includes(venue) ? venue : false })))
   }
   if (!on.length) on.push({ text: w.say('no_event'), quiet: true })
-  const weather: Line[] = row.monsoon ? [{ text: cap(w.say('monsoon_w')) }] : []
-  weather.push(...wrap(cap(w.say(row.rain_1d ? 'rain' : 'dry')), inner(4)).map((text) => ({ text })))
+  // two facts in one cell read as a list (the reads, 23:43: "Monsoon Rain the day before" read as one odd phrase)
+  const wet = w.say(row.rain_1d ? 'rain' : 'dry')
+  const wtext = row.monsoon ? `${cap(w.say('monsoon_w'))}, ${wet ? wet[0].toLowerCase() + wet.slice(1) : ''}` : cap(wet)
+  const wl = wet ? wet[0].toLowerCase() + wet.slice(1) : ''
+  const two = row.monsoon && measure(wl) <= inner(4) ? [`${cap(w.say('monsoon_w'))},`, wl] : wrap(wtext, inner(4), SIZE, WEIGHT.body, 2)
+  const weather: Line[] = two.map((text) => ({ text }))
   return [
     wrap(words, inner(0)).map((text) => ({ text })),
     (measure(row.place) <= inner(1) || !row.place.includes(' ') ? [row.place] : [venue, row.place.slice(venue.length + 1)]).map((text) => ({ text, real: real('place') })),
