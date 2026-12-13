@@ -6,7 +6,7 @@
 // free parts). U4 (check.mjs, figs.py --check, rows_read.mjs), the smoke, the frame budget and U8 are not read here.
 //
 //   node docs/verify/polish-gateU.mjs --url URL [--sizes 1440x900,1920x1080,1280x720,390x844] [--webkit]
-//        [--out DIR] [--shots DIR] [--skip-doit] [--skip-u6] [--serial] [--md-only (rewrite the .md from OUT's records)]
+//        [--out DIR] [--shots DIR] [--skip-doit] [--skip-u6] [--serial] [--md-only (rewrite the .md from OUT's records)] [--only-u6]
 //   A protected preview: run from a folder linked to the Vercel project, under
 //   vercel env run -e preview -- node docs/verify/polish-gateU.mjs --url https://indore-saathi-git-polish-hrizzup.vercel.app ...
 //   (VERCEL_OIDC_TOKEN is sent as x-vercel-trusted-oidc-idp-token, only to the URL's own host; its value is never printed.)
@@ -550,7 +550,8 @@ async function u6Run(w, h, R) {
   const LINE = 'The bins at the BCC food court are overflowing.';
   const chapterNow = (page) => page.evaluate(() => { const y = innerHeight / 2; for (const el of document.querySelectorAll('section[id^="ch-"]')) { const r = el.getBoundingClientRect(); if (r.top <= y && r.bottom >= y) return Number(el.id.slice(3)); } return 0; });
   const citizens = (page) => page.evaluate(() => document.querySelectorAll('#ch-3 .bubble.citizen').length);
-  const visibleExact = (page, text) => page.evaluate((x) => [...document.querySelectorAll('body *')].some((e) => {
+  const visibleExact = async (page, text) => { for (let n = 0; n < 4; n++) { try { return await visibleExact1(page, text); } catch { await sleep(1500); } } return false; };
+  const visibleExact1 = (page, text) => page.evaluate((x) => [...document.querySelectorAll('body *')].some((e) => {
     if (e.children.length) return false;
     if ((e.textContent || '').replace(/\s+/g, ' ').trim() !== x) return false;
     const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && (!e.checkVisibility || e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }));
@@ -629,16 +630,16 @@ async function u6Run(w, h, R) {
     const tag0 = await visibleExact(page, TAGW);
     const u0 = page.url();
     await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
-    await page.keyboard.press('Shift+F');
+    await Promise.all([page.waitForNavigation({ timeout: 12000 }).catch(() => {}), page.keyboard.press('Shift+F')]);
     await page.waitForLoadState('domcontentloaded').catch(() => {});
     await sleep(6000);
-    const u1 = page.url(); const tag1 = await visibleExact(page, TAGW); const c1 = (await chapterNow(page)) === 3;
+    const u1 = page.url(); const tag1 = await visibleExact(page, TAGW); const c1 = (await chapterNow(page).catch(() => 0)) === 3;
     const f1 = await shot(page, R, 'u6-shift-f-live');
     await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
-    await page.keyboard.press('Shift+F');
+    await Promise.all([page.waitForNavigation({ timeout: 12000 }).catch(() => {}), page.keyboard.press('Shift+F')]);
     await page.waitForLoadState('domcontentloaded').catch(() => {});
     await sleep(6000);
-    const u2 = page.url(); const tag2 = await visibleExact(page, TAGW); const c2 = (await chapterNow(page)) === 3;
+    const u2 = page.url(); const tag2 = await visibleExact(page, TAGW); const c2 = (await chapterNow(page).catch(() => 0)) === 3;
     const f2 = await shot(page, R, 'u6-shift-f-recorded');
     const has1 = (u) => new URL(u).searchParams.get('mock') === '1';
     R.check('U6', `Shift+F from the recorded run goes live (mock=1 leaves the URL, "${TAGW}" goes), on the same chapter`, has1(u0) && !has1(u1) && !tag1 && c1,
@@ -730,6 +731,7 @@ function writeMd() {
 // ------------------------------------------------------------------ main
 console.log(`gate U on ${URL0} (${TOK ? 'OIDC token present, sent to that host only' : 'no OIDC token'}); sizes ${SIZES.join(', ')}${flag('webkit') ? ' + WebKit 1440x900' : ''}; ${BLOCKS.length} blocks; round5 ${R5_FROM}`);
 if (flag('md-only')) { writeMd(); process.exit(0); }
+if (flag('only-u6')) { const R = newRun('u6', '1440x900'); await u6Run(1440, 900, R).catch((e) => R.check('U6', 'the live-path checks finished', false, String(e.stack || e).slice(0, 300))); R.save(); writeMd(); process.exit(0); }
 const desk = SIZES.filter((s) => Number(s.split('x')[0]) >= 700);
 const first = desk.includes('1440x900') ? '1440x900' : desk[0];
 const jobs = [];

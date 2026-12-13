@@ -1,7 +1,7 @@
 # Gate U (B18, the final polish): the walk
 
 - Made by `docs/verify/polish-gateU.mjs` (raw: polish-gateU-1920x1080.json, polish-gateU-1440x900.json, polish-gateU-1280x720.json, polish-gateU-390x844.json, polish-gateU-webkit-1440x900.json, polish-gateU-u6.json).
-- URL: https://indore-saathi-git-polish-hrizzup.vercel.app; run 2026-12-13T17:50 UTC.
+- URL: https://indore-saathi-git-polish-hrizzup.vercel.app; run 2026-12-13T17:50, 2026-12-13T18:09 UTC.
 - Blocks from loop.json: 43 (summit 2, signals 7, history 4, tree 6, list 4, answers 4, crews 3, loop 6, economics 4, aim 3), then the closing page. round5 read from loop.figs.json round5 (through data.ts).
 
 | Line | 1920x1080 | 1440x900 | 1280x720 | 390x844 | webkit-1440x900 | u6 |
@@ -9,11 +9,11 @@
 | U1 | **FAIL** (20 of 268) | **FAIL** (19 of 269) | **FAIL** (19 of 268) | pass (2) | **FAIL** (15 of 176) | n/a |
 | U2 | **FAIL** (4 of 5) | **FAIL** (4 of 5) | **FAIL** (4 of 5) | **FAIL** (1 of 1) | n/a | n/a |
 | U3 | **FAIL** (5 of 9) | **FAIL** (5 of 9) | **FAIL** (5 of 9) | n/a | n/a | n/a |
-| U5 | **FAIL** (1 of 10) | **FAIL** (1 of 10) | **FAIL** (1 of 10) | pass (1) | n/a | **FAIL** (1 of 1) |
-| U6 | n/a | n/a | n/a | n/a | n/a | **FAIL** (5 of 6) |
+| U5 | **FAIL** (1 of 10) | **FAIL** (1 of 10) | **FAIL** (1 of 10) | pass (1) | n/a | pass (1) |
+| U6 | n/a | n/a | n/a | n/a | n/a | **FAIL** (1 of 6) |
 | U7 | pass (47) | pass (47) | pass (47) | pass (2) | pass (49) | pass (1) |
 
-Not read by this walk (left to the eye or to other tools): U2's drawings (a highlighted signal name, a highlight on the answers screen before the sort, the strip as a drawing) by eye on every end frame at 1920x1080; U4 (`check.mjs`, `figs.py --check`, `rows_read.mjs`); U6's live turn, Reset live in the `demo` room and `/api/health` (the lead); U7's smoke, reduced motion, the frame budget and `git diff`; U8 (the reads). The SVG rest check leaves out elements that keep changing from 1.5 to 2.7 s (the ambient life) and late moves under 1 scene unit; a slow ambient change could hide there, and on the crowded street screens (the summit, the crews) a late move can be an ambient walker that rested from 1.5 to 2.7 s, more often when the sizes run in parallel (a starved frame loop looks still): read each FAIL's sample, or rerun one size with `--serial --sizes WxH --skip-doit --skip-u6`.
+Not read by this walk (left to the eye or to other tools): U2's drawings (a highlighted signal name, a highlight on the answers screen before the sort, the strip as a drawing) by eye on every end frame at 1920x1080; U4 (`check.mjs`, `figs.py --check`, `rows_read.mjs`); U6's live turn, Reset live in the `demo` room and `/api/health` (the lead); U7's smoke, reduced motion, the frame budget and `git diff`; U8 (the reads). The SVG rest check leaves out elements that keep changing from 1.5 to 2.7 s (the ambient life) and late moves under 1 scene unit; a slow ambient change could hide there. On a screen with ambient life (the summit, the crews street) a block that does not pass cleanly is info, not a fail: its ids are listed under "left to the eye" in each size's record; judge those end frames by eye.
 
 ## 1920x1080: 30 FAIL of 339 checks
 
@@ -141,11 +141,7 @@ Not read by this walk (left to the eye or to other tools): U2's drawings (a high
 - **FAIL [U1] 40 econ-speaks: its motion at most 4,000 ms (window.__scene, rate 1)**: 4200 ms; 4446 ms from the press to held
 - info [U1] the walk, press by press (for the record): 1 three-reports →: starts, plays to its end (3960 ms at rate 1, 5556 ms wall) || 2 one-chief →: starts, plays to its end (3900 ms at rate 1, 4172 ms wall) || 3 signals-report PgDn: starts, plays to its end (1600 ms at rate 1, 1712 ms wall) || 4 signals-read →: starts, plays to its end (1600 ms at rate 1, 1611 ms wall) || 5 signals-recent →: starts, plays to its end (1600 ms at rate 1, 1626 ms wall) || 6 signals-time PgDn: starts, plays to its end (1600 ms at rate 1, 1614 ms wall) || 7 signals-we
 
-## u6: 6 FAIL of 8 checks
+## u6: 1 FAIL of 8 checks
 
-- **FAIL [U6] the rail's "Reset" button: the chat empties, the chapter stays (3), the page does not reload, under 2 s**: NO visible "Reset" button; 1 citizen bubble(s) before; after: 1; chapter 3 at the window's middle true; url same; page not reloaded (a window marker survived); never emptied
-- **FAIL [U6] Shift+R (outside a field): the chat empties, the chapter stays (3), under 2 s**: 2 citizen bubble(s) before; after: 2; chapter 3 at the window's middle true; never emptied
-- **FAIL [U6] Shift+F from the recorded run goes live (mock=1 leaves the URL, "Recorded" goes), on the same chapter**: before: /?mock=1&chapter=3 tag false; after: /?mock=1&chapter=3 tag false; chapter 3 at the window's middle true
-- **FAIL [U6] Shift+F again comes back (mock=1 in the URL, the "Recorded" tag shows), on the same chapter**: /?mock=1&chapter=3; tag false; chapter 3 at the window's middle true
-- **FAIL [U5] "Recorded" shows in a recorded run (?mock=1)**: on load with mock=1: false; after coming back: false
-- **FAIL [U6] the stall line "Slow connection. Shift+F plays the recorded run." shows when /api/turn is held 12 s (not before 6 s)**: sent a text turn; /api/turn requests held: 2; at 6 s: not shown; shown at never (16 s)
+- **FAIL [U6] Shift+F again comes back (mock=1 in the URL, the "Recorded" tag shows), on the same chapter**: /?chapter=3&room=t-dqabk8; tag false; chapter 3 at the window's middle false
+- info [U7] calls refused during the live-path checks: GET /api/turn
