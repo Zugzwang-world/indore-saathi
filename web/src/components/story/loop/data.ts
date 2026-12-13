@@ -439,9 +439,16 @@ export interface R5Row {
   centre: boolean
   /** Our cell: the bins at the food court, 18:00 to 21:00. */
   ours: boolean
+  /** FIGS (optional): places.json's id and name ("BCC Food Court"), the model's slot id ("18-21"), the row's place after the
+   *  sort (0 is the top; `sorted` says the same). */
+  place_id?: string; place_name?: string; slot_id?: string; at?: number
 }
 export interface R5Severity { agent: AgentId; name: string; weight: string; weight_n: number; icon: string; color: string; officials_only: boolean }
-export interface R5Crew { agent: AgentId; place: string; part?: string; what: string; from: string; fix: string; row: number; citizen: boolean }
+export interface R5Crew {
+  agent: AgentId; place: string; part?: string; what: string; from: string; fix: string; row: number; citizen: boolean
+  /** FIGS (optional): the decision's own words (computeForecast's what_en), its row's rank, the crew's size and unit. */
+  what_en?: string; rank?: number; rank_s?: string; crew?: number; unit?: string
+}
 /** One question on tonight's path through tree 0 (C109): plain words, tonight's value, the answer. */
 export interface R5TreeQ { n: number; q: string; value: string; yes: boolean; node: number }
 export interface R5Recap {
@@ -452,7 +459,7 @@ export interface R5Recap {
   /** Indexes into `rows`: the top three after the sort, then ours. */
   forecast: number[]
 }
-export interface R5CostPart { id: 'hear' | 'think' | 'speak'; tech: string; rupees: string | null }
+export interface R5CostPart { id: 'hear' | 'think' | 'speak'; tech: string; rupees: string | null; /** /api/health's model id. */ model?: string }
 export interface R5Cost {
   /** true: the measurement of tonight gave every figure; false: C106's fallback (₹1.22, the parts named, no amounts). */
   ok: boolean
@@ -463,7 +470,12 @@ export interface R5Cost {
   n: string
   parts: R5CostPart[]
   to_pin: string
+  /** Why the fallback (C106), when `ok` is false. Never drawn. */
+  why?: string
 }
+/** FIGS (optional): the history table's three examples (R92) and tonight's row. `words` is the Report cell (loop.json beat 3
+ *  `ex_<n>`, at most six words); `words_key` names it. */
+export interface R5Example extends Omit<HistRow, 'words'> { sample: number; words: string; words_key: string }
 export interface Round5 {
   bins: {
     after: string; before: string; p_after: string; p_before: string; severity: string; open_after: string; open_before: string
@@ -472,6 +484,8 @@ export interface Round5 {
     meaning: string
     /** How many trees the model adds up (199): for the narration, not drawn as "many trees, added". */
     trees: string
+    /** FIGS (optional): the list's size ("2,352"), our cell's two sums as written ("0.203 × 2 × 1.2 = 0.49"). */
+    of?: string; sum_before?: string; sum_after?: string
   }
   /** Before the sort: department order, a centre row under its department's own top row. */
   rows: R5Row[]
@@ -484,6 +498,15 @@ export interface Round5 {
   tree: { questions: R5TreeQ[]; path: number[]; leaf: number }
   recap: R5Recap
   cost: R5Cost
+  /** FIGS (optional): the switches as built (loop.json bcc_rows, severity_show), the written forms (decimals), the note's
+   *  parts for loop.json's note_before and note_rank ({priority_before}, {places_up}, {rank_before}, {rank_after}: fill with
+   *  sayWith), the history's examples, and the parity read. */
+  bcc_rows?: 'model_top' | 'three_queries'
+  severity_show?: 'all' | 'public'
+  forms?: Record<string, number>
+  note?: { priority_before: string; rank_before: string; rank_after: string; places_up: string }
+  history?: { examples: R5Example[]; tonight: Partial<HistRow> }
+  parity?: { rank: { list: BA<number>; forecast: BA<number> | null }; fourth_crew_citizen: boolean; crews_what: string[] }
 }
 
 const r5row = (agent: AgentId, dept: string, place: string, part: string | undefined, slot: string, reports: string, fix: string, sev: string, open: string, priority: string, rank: number, centre = false, ours = false): R5Row => ({

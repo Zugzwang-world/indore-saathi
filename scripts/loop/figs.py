@@ -1069,6 +1069,10 @@ BCC_PART = {"bcc-food-court": "part_food_court", "bcc-parking-road": "part_parki
 PARTS = [("hear", ["stt"]), ("think", ["understand", "reply"]), ("speak", ["tts_live"])]
 
 
+def weekday_of(iso: str) -> str:
+    return DOW[date.fromisoformat(iso).weekday()]
+
+
 def models_in_code() -> dict:
     claude = re.search(r"CLAUDE_MODEL\s*=\s*'([^']+)'", (ROOT / "web/server/claude.ts").read_text())
     stt = re.search(r"STT_MODEL\s*=\s*VIA_FAL\s*\?\s*'([^']+)'", (ROOT / "web/server/eleven.ts").read_text())
@@ -1301,17 +1305,87 @@ def round5_block(room: dict, numbers: dict, agents: dict, words: dict, path: dic
                                "priority": r["priority"], "s": {"priority": r["s"]["priority"]}} for r in fc_rows]},
     }
     cost, cost_keys = cost_block(numbers, log)
-    block = {"room": "the summit on the calendar, the bins report alone (C102)", "bcc_rows": mode, "forms": {"expected": DE, "factor": DF, "priority": DP, "fix_h": DH, "inr": DR},
-             "ours": ours, "rows": rows, "sorted": sorted_keys, "note": note, "severity_of": severity_of,
-             "emergency": {"s": str(sev.get("emergency", 5)), "officials_only": True},
-             "crews": crews, "tree": tree, "history": history, "recap": recap, "cost": cost,
-             "parity": {"rank": B["parity"]["rank"], "fourth_crew_yours": True}}
+
+    # ---- the shape the lead laid down in loop/data.ts (Round5; B18, 22:55): every figure a string in its one form ----
+    stage = words.get("stage") or {}
+    pn = words.get("place_names") or {}
+    tech = words.get("tech_names") or {}
+    b1 = words["beats"][0]["labels"]
+    b4l = words["beats"][3]["labels"]
+    sev_show = str(words.get("severity_show") or "all")
+    dept = lambda a: labels5.get(f"dept_{a}") or next(x["name_en"] for x in agents["agents"] if x["id"] == a)  # noqa: E731
+
+    def r5row(r: dict) -> dict:
+        centre = r["centre"]
+        out = {"key": r["key"], "agent": r["agent"], "dept": dept(r["agent"]),
+               "place": (pn.get("centre") or "Brilliant Convention Centre") if centre else r["place"],
+               **({"part": pn.get(r["part_key"]) or r.get("part")} if centre and r["part_key"] else {}),
+               "slot": r["hours"], "reports": r["s"]["expected"], "fix": r["s"]["fix_h"], "priority": r["s"]["priority"],
+               "sum": {"expected": r["s"]["expected"], "severity": r["s"]["severity"], "open": r["s"]["factor"], "priority": r["s"]["priority"]},
+               "p": r["priority"], "rank": r["rank"], "rank_s": r["s"]["rank"], "centre": centre, "ours": bool(r.get("ours")),
+               # FIGS's own (optional): the model's names and the row as the history and the tree write it
+               "place_id": r["place_id"], "place_name": r["place"], "slot_id": r["slot"], "at": r["at"]}
+        return out
+
+    rows5 = [r5row(r) for r in rows]
+    idx = {r["key"]: i for i, r in enumerate(rows5)}
+    sorted5 = [idx[k] for k in sorted_keys]
+    sev5 = [{"agent": x["agent"], "name": dept(x["agent"]), "weight": x["s"], "weight_n": x["severity"], "icon": x["icon"],
+             "color": x["color"], "officials_only": bool(x.get("officials_only")), **({"ours": True} if x.get("ours") else {})}
+            for x in severity_of if sev_show != "public" or not x.get("officials_only")]
+
+    def what_of(c: dict) -> str:
+        """The decision's own words with its place taken out: "Volunteers at Brilliant Convention Centre for the crowd" ->
+        "volunteers for the crowd" (web/server/model/words.ts PREP, read through computeForecast)."""
+        w = c["what"].replace(f" at {c['place']}", "")
+        return w[:1].lower() + w[1:]
+
+    crews5 = []
+    for c in crews:
+        if not c["show"]:
+            continue
+        row_i = idx.get(c["row"]) if c["row"] else None
+        if row_i is None:
+            sys.exit(f"figs: crew {c['what']!r} has no row among the {len(rows5)} (bcc_rows {mode})")
+        crews5.append({"agent": c["agent"], "place": (pn.get("centre") or "Brilliant Convention Centre") if c["centre"] else c["place"],
+                       **({"part": pn.get(c["part_key"]) or c["part_key"]} if c["centre"] and c["part_key"] else {}),
+                       "what": what_of(c), "from": c["from"], "fix": c["s"]["fix_h"], "row": row_i, "citizen": c["yours"],
+                       "what_en": c["what"], "rank": c["rank"], "rank_s": c["s"]["rank"], "crew": c["crew"], "unit": c["unit"]})
+    meaning_t = b4l.get("meaning") or "bins · BCC Food Court · {slot}"
+    bins5 = {"after": wa["expected"], "before": wb["expected"], "p_after": wa["priority"], "p_before": wb["priority"],
+             "severity": wa["severity"], "open_after": wa["factor"], "open_before": wb["factor"],
+             "rank_before": str(cb["rank"]), "rank_after": str(ca["rank"]), "up": str(up),
+             "fix_before": dstr(cb["fix_h"], DH), "fix_after": dstr(ca["fix_h"], DH), "slot": hours(ca["slot"]), "place": ca["place"],
+             "meaning": meaning_t.replace("{slot}", hours(ca["slot"])), "trees": str(n_trees),
+             "of": thousands(B["rows"]), "sum_before": ours["s"]["sum"]["before"], "sum_after": ours["s"]["sum"]["after"]}
+    tree5 = {"questions": [{"n": st["n"], "q": st["q"], "value": st["value"], "yes": st["answer"] == "yes", "node": st["node"]} for st in tree["steps"]],
+             "path": tree["nodes"] + [tree["leaf"]], "leaf": tree["leaf"]}
+    word = lambda k: b1.get(f"word_{k}") or {"garbage": "Bins overflowing", "traffic": "Jam at Gate 2", "dark": "Dark road"}[k]  # noqa: E731
+    recap5 = {"report": {"time": bins_report["at"], "words": bins_report["text"]},
+              "signals": {"where": bins_report["place"], "when": f"{hours(bins_report['slot'])}, {weekday_of(room['date'])}", "what": word("garbage")},
+              "history": [word(k) for k in ("garbage", "traffic", "dark")],
+              "models": wa["expected"],
+              "forecast": [idx[r["key"]] for r in fc_rows]}
+    cost5 = {"ok": bool(cost["measured"]), "figure": cost["s"]["per_query"], "usd": cost["s"]["usd"], "rate": cost["s"]["rate"],
+             "rate_date": cost["s"]["rate_date"], "n": cost["s"]["n"], "to_pin": cost["s"]["to_pin"],
+             "parts": [{"id": p["id"], "tech": tech.get(p["model"]) or p["model"], "rupees": p["s"], "model": p["model"]} for p in cost["parts"]],
+             **({"why": cost["why"]} if cost.get("why") else {})}
+    missing_tech = [p["model"] for p in cost["parts"] if p["model"] not in tech]
+    if tech and missing_tech:
+        sys.exit(f"figs: loop.json tech_names has no name for {missing_tech}")
+    block = {"bins": bins5, "rows": rows5, "sorted": sorted5, "severity": sev5, "crews": crews5, "tree": tree5, "recap": recap5,
+             "cost": cost5,
+             # FIGS's own (optional): the switches as built, the forms, the examples for the history table, the note's
+             # parts, and the parity read
+             "bcc_rows": mode, "severity_show": sev_show, "forms": {"expected": DE, "open": DF, "priority": DP, "fix": DH, "rupees": DR},
+             "note": note["s"], "history": history,
+             "parity": {"rank": B["parity"]["rank"], "fourth_crew_citizen": crews[3]["yours"], "crews_what": [c["what"] for c in crews]}}
     return block, log, cost_keys
 
 
 def verify_round5(disk: dict, room: dict) -> list[str]:
     """--check, B18: parity 1 and 2, every sum multiplies out as written and equals the code's score at that form, the
-    economics' parts add up to the figure, the rows are sorted, and 0.203 and 0.180 are the cell's."""
+    economics' parts add up to the figure, `sorted` is the priority order, and 0.203 and 0.180 are the cell's."""
     fail: list[str] = []
     out: list[str] = []
     r5 = disk.get("round5")
@@ -1319,41 +1393,49 @@ def verify_round5(disk: dict, room: dict) -> list[str]:
         sys.exit("figs: check failed: loop.figs.json has no round5")
     par = room["bins"]["parity"]
     fc = par["rank"]["forecast"]
-    o = r5["ours"]
-    if not par["rank_ok"] or fc is None or (o["rank"]["before"], o["rank"]["after"]) != (fc["before"], fc["after"]):
-        fail.append(f"PARITY 1: our cell {o['rank']}, computeForecast {fc}")
+    b = r5["bins"]
+    if not par["rank_ok"] or fc is None or (b["rank_before"], b["rank_after"]) != (str(fc["before"]), str(fc["after"])):
+        fail.append(f"PARITY 1: our cell {b['rank_before']} -> {b['rank_after']}, computeForecast {fc}")
     else:
         out.append(f"round5 parity 1: our cell {fc['before']} -> {fc['after']} equals computeForecast().update.rank")
     dec = room["bins"]["decisions"]
-    cr = r5["crews"]
-    if not (len(cr) == 4 and cr[3]["yours"] and dec[3]["yours"] and [c["what"] for c in cr] == [d["what"] for d in dec]):
-        fail.append(f"PARITY 2: the crews {[c['what'] for c in cr]} are not computeForecast's {[d['what'] for d in dec]}")
+    whats = r5["parity"]["crews_what"]
+    cit = [c for c in r5["crews"] if c["citizen"]]
+    if not (len(dec) == 4 and dec[3]["yours"] and whats == [d["what"] for d in dec] and len(cit) == 1 and cit[0]["what_en"] == dec[3]["what"]):
+        fail.append(f"PARITY 2: the crews {whats} are not computeForecast's {[d['what'] for d in dec]}, or the citizen's is not its fourth")
     else:
-        out.append(f"round5 parity 2: the citizen's crew is the product's fourth: {cr[3]['what']!r}")
-    sums = [(f"{r['agent']} {r['place']}", r["s"], r["priority"]) for r in r5["rows"]]
-    sums += [("ours before", {"expected": o["s"]["expected"]["before"], "severity": o["s"]["severity"], "factor": o["s"]["factor"]["before"], "priority": o["s"]["priority"]["before"]}, o["priority"]["before"]),
-             ("ours after", {"expected": o["s"]["expected"]["after"], "severity": o["s"]["severity"], "factor": o["s"]["factor"]["after"], "priority": o["s"]["priority"]["after"]}, o["priority"]["after"])]
+        out.append(f"round5 parity 2: the citizen's crew is the product's fourth: {dec[3]['what']!r}")
+    sums = [(f"{r['agent']} {r['place']} {r.get('part', '')}".strip(), r["sum"], r["p"]) for r in r5["rows"]]
+    sums += [("ours before", {"expected": b["before"], "severity": b["severity"], "open": b["open_before"], "priority": b["p_before"]}, None),
+             ("ours after", {"expected": b["after"], "severity": b["severity"], "open": b["open_after"], "priority": b["p_after"]}, None)]
     for name, w, raw in sums:
-        if not multiplies([w["expected"], w["severity"], w["factor"]], w["priority"]):
-            fail.append(f"C101: {name}: {w['expected']} x {w['severity']} x {w['factor']} != {w['priority']}")
-        if dstr(raw, DP) != w["priority"]:
+        if not multiplies([w["expected"], w["severity"], w["open"]], w["priority"]):
+            fail.append(f"C101: {name}: {w['expected']} x {w['severity']} x {w['open']} != {w['priority']}")
+        if raw is not None and dstr(raw, DP) != w["priority"]:
             fail.append(f"C101: {name}: shows {w['priority']}, the code's score is {dstr(raw, DP)}")
-    if [k for k in r5["sorted"]] != [r["key"] for r in sorted(r5["rows"], key=lambda r: (-r["priority"], r["key"]))]:
-        fail.append("sorted is not the rows in priority order")
-    if (o["s"]["expected"]["after"], o["s"]["expected"]["before"]) != (disk["keys"].get("BINS_EXPECTED_AFTER"), disk["keys"].get("BINS_EXPECTED_BEFORE")):
-        fail.append("BINS_EXPECTED_* differ from round5.ours")
+    for r in r5["rows"]:
+        if (r["reports"], r["priority"]) != (r["sum"]["expected"], r["sum"]["priority"]):
+            fail.append(f"C101: {r['key']}: the row writes {r['reports']} and {r['priority']}, its sum {r['sum']}")
+    want = sorted(range(len(r5["rows"])), key=lambda i: (-r5["rows"][i]["p"], r5["rows"][i]["key"]))
+    if r5["sorted"] != want:
+        fail.append(f"sorted {r5['sorted']} is not the rows in priority order {want}")
+    if (b["after"], b["before"]) != (disk["keys"].get("BINS_EXPECTED_AFTER"), disk["keys"].get("BINS_EXPECTED_BEFORE")):
+        fail.append("BINS_EXPECTED_* differ from round5.bins")
+    ours = [r for r in r5["rows"] if r["ours"]]
+    if len(ours) != 1 or (ours[0]["reports"], ours[0]["priority"]) != (b["after"], b["p_after"]):
+        fail.append("our row does not write round5.bins' figures")
     c = r5["cost"]
-    if not multiplies([c["s"]["usd"], c["s"]["rate"]], c["s"]["per_query"]):
-        fail.append(f"cost: {c['s']['usd']} x {c['s']['rate']} != {c['s']['per_query']}")
-    if c["measured"]:
-        tot = sum(Decimal(p["s"]) for p in c["parts"])
-        if str(tot) != c["s"]["per_query"]:
-            fail.append(f"cost: the parts add up to {tot}, the figure is {c['s']['per_query']}")
-    elif any(p.get("s") for p in c["parts"]):
+    if not multiplies([c["usd"], c["rate"]], c["figure"]):
+        fail.append(f"cost: {c['usd']} x {c['rate']} != {c['figure']}")
+    if c["ok"]:
+        tot = sum(Decimal(p["rupees"]) for p in c["parts"])
+        if str(tot) != c["figure"]:
+            fail.append(f"cost: the parts add up to {tot}, the figure is {c['figure']}")
+    elif any(p.get("rupees") for p in c["parts"]):
         fail.append("cost: the fallback carries an amount for a part")
-    if not any(f.startswith(("C101", "cost", "sorted", "BINS")) for f in fail):
-        out.append(f"round5: {len(sums)} sums multiply out as written and equal the code's scores; the rows are sorted; the cost "
-                   + (f"₹{c['s']['per_query']} = " + " + ".join(p['s'] for p in c['parts']) if c["measured"] else f"₹{c['s']['per_query']} (fallback: {c.get('why')})"))
+    if not any(f.startswith(("C101", "cost", "sorted", "BINS", "our row")) for f in fail):
+        out.append(f"round5: {len(sums)} sums multiply out as written and equal the code's scores; sorted is the priority order; the cost "
+                   + (f"₹{c['figure']} = " + " + ".join(p['rupees'] for p in c['parts']) if c["ok"] else f"₹{c['figure']} (fallback: {c.get('why')})"))
     if fail:
         sys.exit("figs: check failed:\n  " + "\n  ".join(fail))
     return out
