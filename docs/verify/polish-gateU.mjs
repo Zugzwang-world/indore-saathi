@@ -401,8 +401,6 @@ async function walk(kind, w, h, R, { light = false } = {}) {
   R.check('U7', 'nothing makes a sound on the walk', snd.length === 0, snd.join('; ') || 'no audio started');
   if (!light) judgeText(R);
   await ctx.close();
-  // "Do it for me" (once).
-  if (R.doit) await doIt(browser, w, h, R);
   await browser.close();
 }
 
@@ -646,16 +644,18 @@ async function u6Run(w, h, R) {
     const u1 = page.url(); const tag1 = await visibleExact(page, TAGW); const c1 = (await chapterNow(page).catch(() => 0)) === 3;
     const f1 = await shot(page, R, 'u6-shift-f-live');
     await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
+    const focus2 = await page.evaluate(() => { window.__guKeys = []; window.addEventListener('keydown', (e) => window.__guKeys.push(`${e.code}${e.shiftKey ? '+shift' : ''}`), true); const a = document.activeElement; return a ? `${a.tagName}${a.getAttribute('aria-label') ? `[${a.getAttribute('aria-label')}]` : ''}` : 'none'; }).catch((e) => `eval failed: ${String(e).slice(0, 60)}`);
     await Promise.all([page.waitForNavigation({ timeout: 12000 }).catch(() => {}), page.keyboard.press('Shift+F')]);
     await page.waitForLoadState('domcontentloaded').catch(() => {});
     await sleep(6000);
+    const keys2 = await page.evaluate(() => (window.__guKeys ? window.__guKeys.join(' ') : 'page reloaded (listener gone)')).catch(() => 'eval failed');
     const u2 = page.url(); const tag2 = await visibleExact(page, TAGW); const c2 = (await chapterNow(page).catch(() => 0)) === 3;
     const f2 = await shot(page, R, 'u6-shift-f-recorded');
     const has1 = (u) => new URL(u).searchParams.get('mock') === '1';
     R.check('U6', `Shift+F from the recorded run goes live (mock=1 leaves the URL, "${TAGW}" goes), on the same chapter`, has1(u0) && !has1(u1) && !tag1 && c1,
       `before: ${u0.replace(URL0, '')} tag ${tag0}; after: ${u1.replace(URL0, '')} tag ${tag1}; chapter 3 at the window's middle ${c1}`, f1);
     R.check('U6', `Shift+F again comes back (mock=1 in the URL, the "${TAGW}" tag shows), on the same chapter`, has1(u2) && tag2 && c2,
-      `${u2.replace(URL0, '')}; tag ${tag2}; chapter 3 at the window's middle ${c2}`, f2);
+      `${u2.replace(URL0, '')}; tag ${tag2}; chapter 3 at the window's middle ${c2}; focus before the press: ${focus2}; keys the page saw after it: ${keys2}`, f2);
     R.check('U5', `"${TAGW}" shows in a recorded run (?mock=1)`, tag0 || tag2, `on load with mock=1: ${tag0}; after coming back: ${tag2}`);
     await ctx.close();
   }
@@ -893,6 +893,8 @@ for (const s of SIZES) {
     R.doit = s === first && !flag('skip-doit');
     chromeRuns.set(s, R);
     jobs.push(() => walk('chromium', w, h, R).catch((e) => R.check('U7', 'the walk finished', false, String(e.stack || e).slice(0, 300))).finally(() => R.save()));
+    // "Do it for me" in its own browser beside the walk (it takes about 3 minutes); the record is saved again at the end.
+    if (R.doit) jobs.push(async () => { const b = await browserOf('chromium'); try { await doIt(b, w, h, R); } catch (e) { R.check('U1', '"Do it for me" finished', false, String(e).slice(0, 200)); } await b.close(); });
   }
 }
 if (!flag('skip-u6') && first) {
@@ -909,7 +911,9 @@ if (flag('webkit')) {
   wk = newRun('webkit-1440x900', '1440x900');
   jobs.push(() => walk('webkit', 1440, 900, wk, { light: true }).catch((e) => wk.check('U7', 'the WebKit walk finished', false, String(e.stack || e).slice(0, 300))));
 }
+const T0 = Date.now();
 if (flag('serial')) { for (const j of jobs) await j(); } else await Promise.all(jobs.map((j) => j()));
+for (const R of chromeRuns.values()) { R.wall_s = Math.round((Date.now() - T0) / 1000); R.save(); }
 if (wk) {
   let c = chromeRuns.get('1440x900');
   if (!c || !c.blocks.length) { try { c = JSON.parse(readFileSync(join(OUT, 'polish-gateU-1440x900.json'), 'utf8')); } catch { c = null; } }
