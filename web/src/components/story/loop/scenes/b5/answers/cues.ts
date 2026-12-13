@@ -10,7 +10,9 @@
 //   answers-fix       "Hours to fix?" draws; each row's hours land with their bars, top to bottom. No row highlighted.
 //   answers-priority  "Priority" and "expected × severity × open here" draw; each row's sum as written
 //                     (a × b × c = p) writes in with its cream bar, top to bottom. No row highlighted.
-//   answers-sort      the rows fly into round5.sorted's order, each keeping its bars; when the last has landed the four
+//   answers-sort      the rows fly into round5.sorted's order one after another, top place first (each flies up to its
+//                     place while the rows it passes step down to make way; 170 ms apart, 820 ms each), each keeping its
+//                     bars; when the last has landed the four
 //                     centre rows (centre: true) turn red: a band, an edge, the place's name (C112: Emergency's red).
 // The crews screen (../cover/) opens on this screen's end frame: same table, same geometry (./table.tsx).
 import type { Block } from '../../../engine/parts'
@@ -39,9 +41,27 @@ export const HEAD3 = { at: E2, dur: 400 }
 export const SUM = { at: E2 + 250, step: 70, dur: 400, bar: 450, barLag: 150 }
 export const E3 = SUM.at + (N - 1) * SUM.step + SUM.barLag + SUM.bar + 200
 
-/** Block 4: the sort (every row to its sorted place at once, eased), then the red on the centre rows. */
-export const SORT = { at: E3 + 100, dur: 1400 }
-export const RED = { at: SORT.at + SORT.dur + 150, dur: 500 }
+/** Block 4: the sort as an insertion, top place first (the lead's round 2 list, item 1): for each place in round5.sorted,
+ *  the row that belongs there flies up to it while the rows it passes step down one place to make way; a move that is
+ *  already in place is skipped. Each flight is `dur` on a clean ease, `step` after the one before, so the eye can follow
+ *  each; the red comes on after the last row has landed. */
+export interface Move { row: number; from: number; to: number; between: number[] }
+export const MOVES: Move[] = (() => {
+  const seq = round5.rows.map((_, i) => i)
+  const out: Move[] = []
+  round5.sorted.forEach((r, p) => {
+    const c = seq.indexOf(r)
+    if (c < 0 || c === p) return
+    const lo = Math.min(p, c), hi = Math.max(p, c)
+    out.push({ row: r, from: c, to: p, between: seq.slice(c > p ? lo : lo + 1, c > p ? hi : hi + 1) })
+    seq.splice(c, 1)
+    seq.splice(p, 0, r)
+  })
+  return out
+})()
+export const SORT = { at: E3 + 100, step: 170, dur: 820 }
+export const SORT_END = SORT.at + Math.max(0, MOVES.length - 1) * SORT.step + SORT.dur
+export const RED = { at: SORT_END + 120, dur: 450 }
 export const E4 = RED.at + RED.dur + 200
 
 /** The screen's blocks: loop.json's ids, each block's end (ms from the screen's start). */

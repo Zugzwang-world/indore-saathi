@@ -40,3 +40,16 @@ Open (round 2):
 - `capture.mjs words --steps 5.1,...` checked 0 screens (my flags?); the smallest type is 28 units by construction.
 
 Asks: none for words or figures. For the lead: does `check.mjs --words`' "table rows" count stand (96 words in table rows on block 1)?
+
+## Round 2 (the lead's list of 23:24; hand-back about 23:50 IST)
+
+1. The sort is now an insertion, top place first: for each place in `round5.sorted`, the row that belongs there flies up to it on a clean ease (820 ms) while the rows it passes step down one place to make way; a row already in place does not move; flights 170 ms apart, each on a plate (opaque within the first fifth of its flight) and stepping 24 units right as it passes. The red comes on 120 ms after the last landing (450 ms). Block motion 2.4 s (was 2.2 s, all at once). Sheet: `$OUT5/sort/r2/b5s4-1280-sheet-dense.png`.
+2. The crews' map: the folded list ends at 1,252 (was 1,326; the department cell lost its chip, the crews' column moved left with it), the map runs 1,262 to the edge, and it is fitted to the three places the crews go to (Rajendra Nagar, Rajwada food stalls, the centre), so they stand apart; two crews at the centre stand 46 units either side of it. Each crew's figure and its line read alone on the 1920 end frame.
+3. [D, the lead] The ×N severity chip is gone from the department cell on both screens (line 2 is the slot alone); the formula lost its chip round "severity" with it (it kept the slip after "open here", the rows' open slips). Columns re-spaced: place 346, reports 800, hours 966, priority 1,116.
+4. The seam, measured (`$OUT5/sort/r2/seam-answers-end.png`, `seam-crews-0ms.png`, 1920x1080): below the band the two frames differ in 3 pixels of antialiasing (ImageMagick AE 2.8 of 1.8 M); the band itself differs (the title and line change: the lead's). No jump.
+5. Noted: the band line becomes "Highest priority first." (FIGS).
+
+Checks: `pace.mjs --steps 5.1..5.7` all pass (motion 1.5, 1.2, 1.5, 2.4, 1.3, 2.4, 1.5 s; tails 100 to 200 ms); `check.mjs` and `--words` below.
+- Final round 2 checks (23:45): `pace.mjs --steps 5.1..5.7` all pass (motion 1.5, 1.2, 1.5, 2.4, 1.3, 2.4, 1.5 s). `check.mjs`: b5-s1 to s7, every number from its own data, no banned word. `check.mjs --words`: all within budget (table rows counted apart). The seam, after the last change: below the band, AE 0.12 (identical).
+- Also: the sum's product sits a little further from "=" (real Nunito runs wider than `est`), and the formula's spacing closed up after the chip left.
+- Frames: `$OUT5/sort/r2/b5s{1..7}-{1920,1280}-end.png`, the sort `b5s4-1280-sheet-dense.png`, the seam `seam-answers-end.png`, `seam-crews-0ms.png`, `seam-crews-100ms.png`.

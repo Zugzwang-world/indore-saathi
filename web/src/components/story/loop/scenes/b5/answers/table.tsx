@@ -16,7 +16,7 @@ import { C, clamp01, ease } from '../../../engine/kit'
 import { say } from '../../../figs'
 import { Slip as KitSlip } from '../../../kit/info'
 import { FONT_UI, PT, RULE, RULE_HEAD, WEIGHT, Words, est, write } from '../../../kit/plain'
-import { ANS, E4, EM, FIX, HEAD1, HEAD2, HEAD3, RED as RED_T, ROWS as ROWS_T, SORT, SUM } from './cues'
+import { ANS, E4, EM, FIX, HEAD1, HEAD2, HEAD3, MOVES, RED as RED_T, ROWS as ROWS_T, SORT, SORT_END, SUM } from './cues'
 
 /** A word from loop.json beat 5; '' when missing (never throws on screen). */
 export const w5 = (k: string): string => { try { return say(5, k) } catch { return '' } }
@@ -33,7 +33,7 @@ export const POS: number[] = ROWS.map((_, i) => { const p = round5.sorted.indexO
 export const GEOM = { x: 30, right: 1580, y: 104, rowH: 72, head: { y1: 46, y2: 84, size: 36, rule: 98 } }
 export const rowTop = (i: number) => GEOM.y + i * GEOM.rowH
 /** Each column's left edge (text), and the agent's centre. */
-export const COL = { fig: 58, dept: 96, place: 380, reports: 818, fix: 980, prio: 1124 }
+export const COL = { fig: 58, dept: 96, place: 346, reports: 800, fix: 966, prio: 1116 }
 export const BARW = { reports: 130, fix: 120, prio: 330 }
 /** Inside a row: line 1 and line 2 baselines, the numbers' baseline, the bars' centre. */
 export const LINE = { one: 32, two: 63, num: 36, bar: 55, barH: 12 }
@@ -56,7 +56,7 @@ export const factorsOf = (r: R5Row) => `${r.sum.expected} × ${r.sum.severity} �
 const openHere = (r: R5Row) => num(r.sum.open) > 1
 
 /** Where the priority sits once the crews screen has folded the answers away. */
-export const FOLDED = { prio: 812, barW: 90 }
+export const FOLDED = { prio: 758, barW: 90 }
 
 /** Text at a size under PT.min (the part line only): Words clamps to PT.min. */
 function Small({ x, y, text, size, fill, o = 1, weight = WEIGHT.body }: { x: number; y: number; text: string; size: number; fill: string; o?: number; weight?: number }) {
@@ -89,7 +89,16 @@ export function stateAt(t: number) {
     sum: (i: number) => write(t, SUM.at + i * SUM.step, SUM.dur),
     sumBar: (i: number) => write(t, SUM.at + i * SUM.step + SUM.barLag, SUM.bar),
     em: write(t, EM.at, EM.dur),
-    sort: ease(clamp01((t - SORT.at) / SORT.dur)),
+    /** Row i's place now, in rows from the top (fractional): its first place plus each move's share so far (its own
+     *  flight, and a step down for each row that passed it). */
+    slot: (i: number) => MOVES.reduce((x, m, j) => {
+      const k = ease(clamp01((t - SORT.at - j * SORT.step) / SORT.dur))
+      return x + (m.row === i ? (m.to - m.from) * k : m.between.includes(i) ? (m.to < m.from ? k : -k) : 0)
+    }, i),
+    /** Row i's own flight (0..1; 0 if it never flies). */
+    fly: (i: number) => { const j = MOVES.findIndex((m) => m.row === i); return j < 0 ? 0 : ease(clamp01((t - SORT.at - j * SORT.step) / SORT.dur)) },
+    /** The sort as a whole: 0 before the first flight, 1 once the last has landed. */
+    sort: t <= SORT.at ? 0 : t >= SORT_END ? 1 : clamp01((t - SORT.at) / (SORT_END - SORT.at)),
     red: write(t, RED_T.at, RED_T.dur),
   }
 }
@@ -116,15 +125,13 @@ export function TableRow({ r, y, s, i, fold = 0, plate = 0, right = GEOM.right }
   const kr = s.red
   const nameFill = kr > 0 && r.centre ? mix(C.fg, RED, kr) : C.fg
   const partFill = kr > 0 && r.centre ? mix(INK.soft, RED, kr) : INK.soft
-  const sev = `×${r.sum.severity}`
-  const chipW = est(sev, PT.min, WEIGHT.head) + 16
   const partX = COL.place
   const partW = r.part ? est(r.part, PART_SIZE) : 0
   const slipX = r.part ? partX + partW * 1.1 + 16 : partX
   const fx = COL.prio
   const factors = factorsOf(r)
   const fw = est(factors, PT.min)
-  const px0 = fx + fw + 12
+  const px0 = fx + fw * 1.04 + 16
   const px = px0 + (FOLDED.prio - px0) * fold
   const bx = fx + (FOLDED.prio - fx) * fold
   const bw = BARW.prio + (FOLDED.barW - BARW.prio) * fold
@@ -139,9 +146,7 @@ export function TableRow({ r, y, s, i, fold = 0, plate = 0, right = GEOM.right }
       <g opacity={kRow}>
         <Agent x={COL.fig} y={y + GEOM.rowH - 6} s={0.34} id={r.agent} lit={0.55} gear o={0.95} />
         <Words x={COL.dept} y={y + LINE.one} text={r.dept} size={PT.min} weight={WEIGHT.head} tone="plain" pace="row" />
-        <rect x={COL.dept} y={y + LINE.two - 25} width={chipW} height={32} rx={8} fill={alpha(C.fg, 0.04)} stroke={alpha(C.fg, 0.6)} strokeWidth={1.5} />
-        <Words x={COL.dept + chipW / 2} y={y + LINE.two} text={sev} size={PT.min} weight={WEIGHT.head} anchor="middle" tone="plain" pace="row" />
-        <Words x={COL.dept + chipW + 10} y={y + LINE.two} text={r.slot} size={PT.min} fill={INK.soft} pace="row" />
+        <Words x={COL.dept} y={y + LINE.two} text={r.slot} size={PT.min} fill={INK.soft} pace="row" />
         <Words x={COL.place} y={y + LINE.one} text={r.place} size={PT.min} weight={WEIGHT.head} fill={nameFill} pace="row" />
         {r.part && <Small x={partX} y={y + LINE.two} text={r.part} size={PART_SIZE} fill={partFill} weight={WEIGHT.head} />}
         {/* open here: one slip for the report already open at this place; ours, the citizen's, with the doubt check */}
@@ -211,18 +216,17 @@ export function TableHead({ s, fold = 0, right = GEOM.right }: { s: TableState; 
   )
 }
 
-/** The priority's formula, with its legend by shape: "severity" in the rows' chip, a small slip after "open here". */
+/** The priority's formula, with a small slip after "open here" (the rows' open slips). */
 function Formula({ x, y }: { x: number; y: number }): ReactElement {
   const text = w5('header')
   const parts = text.split(' × ')
   if (parts.length !== 3) return <Words x={x} y={y} text={text} size={PT.min} fill={INK.soft} pace="off" />
   const a = `${parts[0]} ×`, b = `× ${parts[2]}`
-  const sx = x + est(a, PT.min) + 15
-  const bx = sx + est(parts[1], PT.min) + 15
+  const sx = x + est(a, PT.min) + 9
+  const bx = sx + est(parts[1], PT.min) + 5
   return (
     <g>
       <Words x={x} y={y} text={a} size={PT.min} fill={INK.soft} pace="off" />
-      <rect x={sx - 6} y={y - 25} width={est(parts[1], PT.min) + 12} height={32} rx={8} fill={alpha(C.fg, 0.04)} stroke={alpha(C.fg, 0.6)} strokeWidth={1.5} />
       <Words x={sx} y={y} text={parts[1]} size={PT.min} fill={INK.soft} pace="off" />
       <Words x={bx} y={y} text={b} size={PT.min} fill={INK.soft} pace="off" />
       <KitSlip x={bx + est(b, PT.min) + 12} y={y + 4} size={26} bright={false} />
@@ -248,24 +252,26 @@ export function Aside({ o = 1, y = EM_Y }: { o?: number; y?: number }): ReactEle
   )
 }
 
-/** Rows that climb step a little to the right as they pass the ones going down (so the two streams read apart). */
 /** Row i's top at sort progress k (round5.rows' order at 0, round5.sorted's at 1). */
 export const rowYAt = (i: number, k: number) => rowTop(i) + (rowTop(POS[i]) - rowTop(i)) * k
 
 /** The whole table at state `s`: head, rules, rows (moving rows on plates, drawn last), Emergency. `fold` and `dy` belong to
  *  the crews screen (dy: extra offset for the row at sorted position p). `extra` draws beside each row (the crews). */
 export function Table({ s, fold = 0, right = GEOM.right, dy, extra, emO = 1 }: { s: TableState; fold?: number; right?: number; dy?: (p: number) => number; extra?: (r: R5Row, i: number, y: number) => ReactNode; emO?: number }): ReactElement {
-  const order = ROWS.map((r, i) => ({ r, i, d: Math.abs(POS[i] - i) })).sort((a, b) => a.d - b.d)
-  const moving = s.sort > 0 && s.sort < 1
+  // the rows in flight draw over the rows at rest; of those in flight, the later ones over the earlier
+  const flying = (i: number) => { const k = s.fly(i); return k > 0 && k < 1 }
+  const order = ROWS.map((r, i) => ({ r, i, d: Math.abs(POS[i] - i) })).sort((a, b) => (flying(a.i) ? 1 : 0) - (flying(b.i) ? 1 : 0) || a.d - b.d)
   return (
     <g>
       <TableHead s={s} fold={fold} right={right} />
       <Rules s={s} right={right} />
-      {order.map(({ r, i, d }) => {
-        const y = rowYAt(i, s.sort) + (dy ? dy(POS[i]) : 0)
+      {order.map(({ r, i }) => {
+        const k = s.fly(i)
+        const lift = flying(i) ? Math.sin(k * Math.PI) : 0
+        const y = GEOM.y + s.slot(i) * GEOM.rowH + (dy ? dy(POS[i]) : 0)
         return (
-          <g key={r.key} transform={moving && POS[i] < i ? `translate(${(28 * Math.sin(s.sort * Math.PI)).toFixed(1)} 0)` : undefined}>
-            <TableRow r={r} y={y} s={s} i={i} fold={fold} right={right} plate={moving && d > 0 ? Math.sin(s.sort * Math.PI) : 0} />
+          <g key={r.key} transform={lift > 0 ? `translate(${(24 * lift).toFixed(1)} 0)` : undefined}>
+            <TableRow r={r} y={y} s={s} i={i} fold={fold} right={right} plate={clamp01(4 * lift)} />
             {extra?.(r, i, y)}
           </g>
         )
