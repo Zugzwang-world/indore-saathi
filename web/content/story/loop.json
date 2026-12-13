@@ -46,7 +46,7 @@
           "id": "one-chief",
           "name": "The chief and the agents",
           "screen": "summit",
-          "line": "We follow the first: the bins.",
+          "line": "We follow one: the bins.",
           "rate": 1,
           "hold": true
         }
@@ -146,7 +146,7 @@
         "h_when": "When",
         "h_on": "Event",
         "h_weather": "Weather",
-        "h_week": "Last 7 days",
+        "h_week": "Reports, last 7 days",
         "h_night": "Reports that night",
         "legend": "Highlighted: real places and real dates. The reports are simulated; their words are samples.",
         "words_1": "The bins at the BCC food court are overflowing.",
@@ -238,7 +238,8 @@
         "meaning": "bins · BCC Food Court · {slot}",
         "sev_head": "Severity, by department",
         "note_before": "{priority_before} before the report",
-        "note_rank": "up {places_up} places, rank {rank_before} → {rank_after}"
+        "note_rank": "up {places_up} places, rank {rank_before} → {rank_after}",
+        "note_up": "up {places_up} places"
       },
       "steps": [
         {
@@ -342,7 +343,8 @@
         "dept_roads": "Roads",
         "dept_water": "Water",
         "dept_streetlights": "Streetlights",
-        "dept_event_ops": "Event ops"
+        "dept_event_ops": "Event ops",
+        "red_key": "Red: Brilliant Convention Centre"
       },
       "steps": [
         {
