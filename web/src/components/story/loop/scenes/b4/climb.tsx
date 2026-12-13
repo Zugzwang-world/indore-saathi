@@ -181,7 +181,9 @@ function Scene({ t, say }: SceneArgs): ReactElement {
   const prod = write(t, CUE.product.at, CUE.product.dur)
   const officials = safe(() => sayBeat(5, 'aside'))
   const noteBefore = fillVars(safe(() => say('note_before')), NOTE)
-  const noteRank = fillVars(safe(() => say('note_rank')), NOTE)
+  // the note's second part, at most eight words with the first (check.mjs's legend): "up 24 places" (note_up, FIGS), else
+  // note_rank's first clause until FIGS adds it; the rank itself is the list's (the 69 it left, the row at 45)
+  const noteRank = fillVars(safe(() => say('note_up')) || safe(() => say('note_rank')).split(',')[0].trim(), NOTE)
   const nk = write(t, CUE.note.at, CUE.note.dur)
   const rk = write(t, CUE.noteRank.at, CUE.noteRank.dur)
   const lit = write(t, CUE.light.at, CUE.light.dur)
@@ -238,7 +240,7 @@ function Scene({ t, say }: SceneArgs): ReactElement {
         const col = s.color || AGENT_COLOR[s.agent] || C.fg
         const bright = on && lit > 0.5
         return (
-          <g key={s.agent} opacity={k} transform={`translate(${(1 - k) * 10} 0)`}>
+          <g key={s.agent} opacity={k} transform={`translate(${(1 - k) * 10} 0)`} data-pace="row">
             {on && lit > 0 && <rect x={SV.spine + 14} y={y - SV_ROW / 2 + 3} width={SV.tag - SV.spine - 24} height={SV_ROW - 6} rx={8} fill={alpha(C.accent, 0.16 * lit)} stroke={alpha(C.accent, 0.55 * lit)} strokeWidth={2} />}
             <line x1={SV.spine} x2={SV.icon - 17} y1={y} y2={y} stroke={alpha(C.fg, 0.42)} strokeWidth={2.5} strokeLinecap="round" />
             <circle cx={SV.icon} cy={y} r={15} fill={alpha(col, 0.16)} stroke={col} strokeWidth={2} />
@@ -308,7 +310,7 @@ function Row({ r, t, x, y, ours, rank }: { r: ListRow; t: number; x: number; y: 
   const climbing = ours && t >= CUE.climb.at
   const swap = ours ? write(t, endOf(CUE.climb) - 300, 300) : 0
   return (
-    <g>
+    <g data-pace="row">
       {ours && <rect x={X(-10)} y={y + 2} width={LIST.w + 20} height={LIST.rowH - 4} rx={8} fill={alpha(C.accent, 0.14)} />}
       <Words x={X(COLS.rank)} y={tb} text={String(rank)} size={PT.body} weight={WEIGHT.head} tone={tone} anchor="end" />
       <circle cx={X(COLS.dept + 12)} cy={by} r={12} fill={alpha(col, 0.16)} stroke={col} strokeWidth={1.5} />
