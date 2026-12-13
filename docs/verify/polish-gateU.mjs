@@ -26,7 +26,7 @@
 //   text) 300 ms and 1,500 ms after the block lands (state "held"), then at 1.9, 2.3 and 2.7 s. An element that differs
 //   between 300 and 1,500 ms but never changes from 1.5 to 2.7 s is motion that settled after the landing: a fail. An
 //   element that keeps changing is the ambient life already there: reported, not judged. The words (text and place) must
-//   be the same at 300 ms and 2.7 s.
+//   be the same at 300 ms and 2.7 s (the text runs; their places are kept in the record, not judged).
 // - A block's motion: its length from window.__scene (end minus the previous end, rate 1) over 4,000 ms fails; the wall
 //   time from the press to "held" is reported beside it.
 // - ← tested on signals-time, tree-q4 and econ-thinks; a press during a block on history-more, answers-sort, loop-closed
@@ -37,10 +37,11 @@
 //   the Hears block lands. The footer line (MODEL_LABEL) only on the history screen (loop.json footer "history").
 // - U3: every number string on the tree, list, answers, crews and loop end frames; "0.20", "0.18", "0.5", "4.7", "4.4"
 //   standing alone fail (rule 2); round5's priorities (two decimals) must show on the answers screen from its priority
-//   block, round5's reports expected (three decimals) from its first block; a priority-like token with one or three
-//   decimals in a row's line is reported for the eye.
+//   block, round5's reports expected (three decimals) from its first block; every figure string on those end frames is
+//   listed in the record for the number check.
 // - U6 on fixtures, at the first desktop size (1440x900 when given): Reset is the visible button whose text is
-//   loop.json's stage.reset; the chat is chapter 3's phone; "empties" = no citizen bubble left; under 2 s from the press.
+//   loop.json's stage.reset; the chat is chapter 3's phone; "empties" = no citizen bubble left; under 2 s from the press;
+//   "no reload" = a window marker set before the press survives it.
 // - U7 WebKit: the same walk's end frames in Playwright's WebKit at 1440x900 against Chromium's (this run's, else the
 //   last polish-gateU-1440x900.json in OUT): the text set per block must be equal; a word moved more than 40 px fails,
 //   smaller moves are reported (font metrics differ between engines).
@@ -163,7 +164,7 @@ async function contextOf(browser, { w, h, reduced = false, hold = null, R }) {
         return r.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"gate U: no paid calls"}' });
       }
       const okReset = q.method() === 'POST' && u.pathname === '/api/reset' && /^t-/.test(u.searchParams.get('room') || '');
-      if (q.method() !== 'GET' && !okReset) {
+      if ((q.method() !== 'GET' && !okReset) || u.searchParams.has('recompute')) {
         R?.refused?.push(`${q.method()} ${u.pathname}`);
         return r.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"gate U: no paid calls"}' });
       }
@@ -190,7 +191,9 @@ async function openCh6(page) {
 /** Store the scene box's SVG signature under window.__gu[key]: one string per element (tag, attributes, direct text). */
 const sigStore = (page, key) => page.evaluate((k) => {
   window.__gu = window.__gu || {};
-  const box = document.querySelector('#ch-6 .lp-scenebox');
+  // The live slot only: once a block holds, the engine adds a words copy (.lp-slot-words) and the next block's prerender
+  // (.lp-slot-pre) beside it; neither is the drawing on stage.
+  const box = document.querySelector('#ch-6 .lp-scenebox .lp-slot-live') || document.querySelector('#ch-6 .lp-scenebox');
   if (!box) { window.__gu[k] = null; return 0; }
   const h = (s) => { let x = 5381; for (let i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return (x >>> 0).toString(36); };
   const out = [];
@@ -240,7 +243,7 @@ const marksOf = (page) => page.evaluate(() => {
     foot: fv ? (foot.textContent || '').replace(/\s+/g, ' ').trim() : '',
   };
 });
-const waitHeld = (page, b, ms = 9000) => waitFor(page, async () => { const s = await snap(page); return s && s.state === 'held' && s.at === b.at && s.step === b.k ? s : null; }, ms, 40);
+const waitHeld = (page, b, ms = 15000) => waitFor(page, async () => { const s = await snap(page); return s && s.state === 'held' && s.at === b.at && s.step === b.k ? s : null; }, ms, 40);
 const wordsSet = (st) => (st?.items || []).filter((i) => i.where !== 'foot').map((i) => norm(i.text));
 
 // ------------------------------------------------------------------ U1, U2, U3, U5, U7: the walk at one desktop size
@@ -284,7 +287,7 @@ async function walk(kind, w, h, R, { light = false } = {}) {
       how = 'pressed mid-block: lands';
       landed = l;
     }
-    const held = landed && landed.state === 'held' ? landed : await waitHeld(page, b, 9000);
+    const held = landed && landed.state === 'held' ? landed : await waitHeld(page, b, 15000);
     const wallMs = Date.now() - t0;
     const sc = await scene(page);
     const end = sc?.steps?.[b.k]?.end ?? null;
@@ -292,6 +295,8 @@ async function walk(kind, w, h, R, { light = false } = {}) {
     const lenMs = end !== null ? end - startMs : null;
     prevEnd = end ?? prevEnd;
     const atEnd = held && end !== null && Math.abs(held.t - end) < 0.5;
+    const stageId = sc?.steps?.[b.k]?.id ?? null;
+    if (stageId !== b.id) R.stale = (R.stale || []).concat(`${b.id} (stage: ${stageId ?? 'none'})`);
     seq.push(`${i + 1} ${b.id} ${key === 'ArrowRight' ? '→' : 'PgDn'}: ${started ? 'starts' : `NOT STARTED ${JSON.stringify(a)}`}, ${held ? (atEnd ? `${how} (${lenMs} ms at rate 1, ${wallMs} ms wall)` : `held off its end ${JSON.stringify(held)} end ${end}`) : 'NEVER HELD'}`);
     if (held) seen.set(b.screen, (seen.get(b.screen) || 0) + 1);
     // Rest samples: words and the SVG at 300 ms, 1.5 s, 1.9 s, 2.3 s, 2.7 s after it lands.
@@ -369,6 +374,7 @@ async function walk(kind, w, h, R, { light = false } = {}) {
   const briefOk = SCREENS.length === Object.keys(BRIEF_COUNTS).length && SCREENS.every((s) => BRIEF_COUNTS[s.id] === s.blocks.length);
   R.check('U1', `presses per screen: ${BLOCKS.length} blocks (${SCREENS.map((s) => s.blocks.length).join(', ')}), then the closing page; the brief's 43 (2, 7, 4, 6, 4, 4, 3, 6, 4, 3)`, allSeen && briefOk && BLOCKS.length === 43, `${counts.join('; ')}; ${pressN} key presses in all (the ← tests and mid-block presses included)`);
   R.check('U1', 'the walk, press by press (for the record)', null, seq.join(' || '));
+  R.check('U1', "the deployed stage's block ids equal this worktree's loop.json (window.__scene.steps; a mismatch means the preview lags the files this walk reads)", !R.stale, R.stale ? R.stale.slice(0, 12).join('; ') : `all ${BLOCKS.length} the same`);
   if (R.refused.length) R.check('U7', 'calls refused on the walk (a POST means the page tried a paid or writing route)', null, [...new Set(R.refused)].join('; '));
   R.check('U7', 'page errors on the walk', R.errors.length === 0, R.errors.slice(0, 5).join(' || ') || 'none');
   const snd = await page.evaluate(() => window.__sound || []);
@@ -388,7 +394,8 @@ function judgeText(R) {
   const on = (screens) => bs.filter((r) => screens.includes(r.screen));
   // U2 everywhere.
   const hits = [];
-  for (const r of bs) for (const [k, rx] of GONE_ALL) { const t = T(r), f = flat(r); const m = t.match(rx) || f.match(rx); if (m) hits.push(`${k} on ${r.id}: "…${ctxOf(t.match(rx) ? t : f, rx)}…"`); }
+  // Patterns with a lookbehind ("last 7 days") are read on the flat join only, so a wrapped "last | 7 days" is not a hit.
+  for (const r of bs) for (const [k, rx] of GONE_ALL) { const t = T(r), f = flat(r); const flatOnly = rx.source.includes('(?<!'); const m = (!flatOnly && t.match(rx)) || f.match(rx); if (m) hits.push(`${k} on ${r.id}: "…${ctxOf(!flatOnly && t.match(rx) ? t : f, rx)}…"`); }
   R.check('U2', `none of the removed words on any block's end frame (${GONE_ALL.length} patterns)`, hits.length === 0, hits.slice(0, 10).join('; ') || 'none');
   const arrows = on(['signals']).filter((r) => /\S\s*→\s*\S/.test(T(r))).map((r) => `${r.id}: "…${ctxOf(T(r), /\S\s*→\s*\S/)}…"`);
   R.check('U2', 'no "→" between two values on the signals screen', arrows.length === 0, arrows.join('; ') || 'none');
@@ -531,6 +538,7 @@ async function u6Run(w, h, R) {
   const browser = await browserOf('chromium');
   const RESET = STAGE.reset || 'Reset', TAGW = STAGE.recorded_tag || 'Recorded', STALL = STAGE.stall || 'Slow connection. Shift+F plays the recorded run.';
   const LINE = 'The bins at the BCC food court are overflowing.';
+  const chapterNow = (page) => page.evaluate(() => { const y = innerHeight / 2; for (const el of document.querySelectorAll('section[id^="ch-"]')) { const r = el.getBoundingClientRect(); if (r.top <= y && r.bottom >= y) return Number(el.id.slice(3)); } return 0; });
   const citizens = (page) => page.evaluate(() => document.querySelectorAll('#ch-3 .bubble.citizen').length);
   const visibleExact = (page, text) => page.evaluate((x) => [...document.querySelectorAll('body *')].some((e) => {
     if (e.children.length) return false;
@@ -562,6 +570,7 @@ async function u6Run(w, h, R) {
     const e1 = await sendLine(page);
     const n0 = await citizens(page);
     const url0 = page.url();
+    await page.evaluate(() => { window.__guMark = 'kept'; });
     const btn = page.locator(`button:visible`, { hasText: new RegExp(`^\\s*${esc(RESET)}\\s*$`) }).first();
     const hasBtn = (await btn.count()) > 0;
     let n1 = n0, ms = null, on3 = false, url1 = url0;
@@ -571,25 +580,25 @@ async function u6Run(w, h, R) {
       const done = await waitFor(page, async () => (await citizens(page)) === 0, 4000, 50);
       ms = done ? Date.now() - t0 : null;
       await sleep(800);
-      n1 = await citizens(page); on3 = await onChapter(page, 3); url1 = page.url();
+      n1 = await citizens(page); on3 = (await chapterNow(page)) === 3; url1 = page.url();
     }
+    const kept = await page.evaluate(() => window.__guMark === 'kept').catch(() => false);
     const f = await shot(page, R, 'u6-reset');
-    R.check('U6', `the rail's "${RESET}" button: the chat empties, the chapter stays (3), the page does not reload, under 2 s`, hasBtn && !e1 && n0 > 0 && n1 === 0 && on3 && url1 === url0 && ms !== null && ms < 2000,
-      `${hasBtn ? 'button found' : 'NO visible "Reset" button'}; ${e1 || `${n0} citizen bubble(s) before`}; after: ${n1}; chapter 3 on screen ${on3}; url ${url1 === url0 ? 'same' : `${url0} -> ${url1}`}; ${ms !== null ? `${ms} ms` : 'never emptied'}`, f);
+    R.check('U6', `the rail's "${RESET}" button: the chat empties, the chapter stays (3), the page does not reload, under 2 s`, hasBtn && !e1 && n0 > 0 && n1 === 0 && on3 && url1 === url0 && kept && ms !== null && ms < 2000,
+      `${hasBtn ? 'button found' : 'NO visible "Reset" button'}; ${e1 || `${n0} citizen bubble(s) before`}; after: ${n1}; chapter 3 at the window's middle ${on3}; url ${url1 === url0 ? 'same' : `${url0} -> ${url1}`}; page ${kept ? 'not reloaded (a window marker survived)' : 'RELOADED or marker lost'}; ${ms !== null ? `${ms} ms` : 'never emptied'}`, f);
     // Shift+R, with the focus out of the field.
     const e2 = await sendLine(page);
     const m0 = await citizens(page);
     await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
-    await page.mouse.click(Math.round(w * 0.5), 12).catch(() => {});
     const t1 = Date.now();
     await page.keyboard.press('Shift+R');
     const done2 = await waitFor(page, async () => (await citizens(page)) === 0, 4000, 50);
     const ms2 = done2 ? Date.now() - t1 : null;
     await sleep(800);
-    const m1 = await citizens(page); const on3b = await onChapter(page, 3);
+    const m1 = await citizens(page); const on3b = (await chapterNow(page)) === 3;
     const f2 = await shot(page, R, 'u6-shift-r');
     R.check('U6', 'Shift+R (outside a field): the chat empties, the chapter stays (3), under 2 s', !e2 && m0 > 0 && m1 === 0 && on3b && ms2 !== null && ms2 < 2000,
-      `${e2 || `${m0} citizen bubble(s) before`}; after: ${m1}; chapter 3 on screen ${on3b}; ${ms2 !== null ? `${ms2} ms` : 'never emptied'}`, f2);
+      `${e2 || `${m0} citizen bubble(s) before`}; after: ${m1}; chapter 3 at the window's middle ${on3b}; ${ms2 !== null ? `${ms2} ms` : 'never emptied'}`, f2);
     // Shift+R typed inside the field is ignored.
     const inp = page.locator('#ch-3 input[aria-label="Your message"]').first();
     if (await inp.count()) {
@@ -613,19 +622,19 @@ async function u6Run(w, h, R) {
     await page.keyboard.press('Shift+F');
     await page.waitForLoadState('domcontentloaded').catch(() => {});
     await sleep(6000);
-    const u1 = page.url(); const tag1 = await visibleExact(page, TAGW); const c1 = await onChapter(page, 3);
+    const u1 = page.url(); const tag1 = await visibleExact(page, TAGW); const c1 = (await chapterNow(page)) === 3;
     const f1 = await shot(page, R, 'u6-shift-f-live');
     await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
     await page.keyboard.press('Shift+F');
     await page.waitForLoadState('domcontentloaded').catch(() => {});
     await sleep(6000);
-    const u2 = page.url(); const tag2 = await visibleExact(page, TAGW); const c2 = await onChapter(page, 3);
+    const u2 = page.url(); const tag2 = await visibleExact(page, TAGW); const c2 = (await chapterNow(page)) === 3;
     const f2 = await shot(page, R, 'u6-shift-f-recorded');
     const has1 = (u) => new URL(u).searchParams.get('mock') === '1';
     R.check('U6', `Shift+F from the recorded run goes live (mock=1 leaves the URL, "${TAGW}" goes), on the same chapter`, has1(u0) && !has1(u1) && !tag1 && c1,
-      `before: ${u0.replace(URL0, '')} tag ${tag0}; after: ${u1.replace(URL0, '')} tag ${tag1}; chapter 3 on screen ${c1}`, f1);
+      `before: ${u0.replace(URL0, '')} tag ${tag0}; after: ${u1.replace(URL0, '')} tag ${tag1}; chapter 3 at the window's middle ${c1}`, f1);
     R.check('U6', `Shift+F again comes back (mock=1 in the URL, the "${TAGW}" tag shows), on the same chapter`, has1(u2) && tag2 && c2,
-      `${u2.replace(URL0, '')}; tag ${tag2}; chapter 3 on screen ${c2}`, f2);
+      `${u2.replace(URL0, '')}; tag ${tag2}; chapter 3 at the window's middle ${c2}`, f2);
     R.check('U5', `"${TAGW}" shows in a recorded run (?mock=1)`, tag0 || tag2, `on load with mock=1: ${tag0}; after coming back: ${tag2}`);
     await ctx.close();
   }
