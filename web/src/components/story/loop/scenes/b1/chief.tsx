@@ -315,7 +315,8 @@ export function OneChief(a: SceneArgs) {
               <g filter="url(#s1-far)" transform={`translate(${x} ${y}) scale(1 ${1 + 0.012 * sway(20 + i, a.life, 0.27)})`}>
                 <Agent id={g.id} x={0} y={0} s={sc} lit={0} o={m} gear={m > 0.5} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
               </g>
-              {m > 0 && <Label x={B.x} y={B.y + 30} text={a.say(`agent_${g.id}`)} size={32} anchor="middle" o={0.75 * phase(u, POSTER_AT + 600, 400, 'out')} />}
+              {/* B18: the four that wait are labels on figures, named again on the list (cues.ts CUES_12): not read as they land */}
+              {m > 0 && <g data-pace="off"><Label x={B.x} y={B.y + 30} text={a.say(`agent_${g.id}`)} size={32} anchor="middle" o={0.75 * phase(u, POSTER_AT + 600, 400, 'out')} /></g>}
             </g>
           )
         })}

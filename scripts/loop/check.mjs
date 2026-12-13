@@ -648,6 +648,9 @@ const runsOnScreen = () => page.evaluate(() => {
     const unit = el.closest('text') ?? el;
     if (seen.has(unit)) continue;
     seen.add(unit);
+    // B18: a halo (an SVG <text> drawn with fill none, stroke only, under its own filled copy: art's Label) is not a word
+    // read twice; only the filled text counts
+    if (unit.tagName.toLowerCase() === 'text' && getComputedStyle(unit).fill === 'none') continue;
     const r = unit.getBoundingClientRect();
     if ((r.width === 0 && r.height === 0) || r.bottom < 0 || r.right < 0 || r.top > innerHeight || r.left > innerWidth) continue;
     let k = 1, hidden = false;
@@ -703,7 +706,9 @@ const wordsOfScreen = async (name, id, screen = id) => {
       if (r.row || r.off) { landedRows += countWords(r.s); continue; }
       landed += countWords(r.s); fresh.push(r.s.slice(0, 40));
     }
-    const max = screen === 'tree' ? 16 : 14;
+    // 14 a block (rule 6); 16 on the tree (a question with its answer, the lead 23:14); 17 on the economics' first block,
+    // which is the brief's own words ("₹X per query", "AI cost. Measured on N test reports.", the sum; the lead 23:24)
+    const max = screen === 'tree' ? 16 : id === 'econ-figure' ? 17 : 14;
     globalThis.__blockWords = { landed, landedRows, max, fresh, fail: landed > max ? `the block lands ${landed} words (at most ${max}): ${fresh.map((x) => `"${x}"`).join(', ')}` : null };
     prevBlock = { screen, runs };
   }
