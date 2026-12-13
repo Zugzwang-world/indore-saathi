@@ -55,7 +55,7 @@ function Path({ t, yes, no }: { t: number; yes: string; no: string }) {
     <g>
       {QS.map((q, k) => {
         const n = nodeOf(q.node), c = PATH[k + 1]
-        if (!n || t < qAt(k).box) return null
+        if (!n || t <= qAt(k).box) return null
         const T = qAt(k), cur = t <= nextStart(k)
         const o = (cur ? 1 : 0.78) * (1 - 0.45 * back)
         const br = c ? branch(n, c) : null
@@ -65,7 +65,7 @@ function Path({ t, yes, no }: { t: number; yes: string; no: string }) {
           <g key={k}>
             {br && bk > 0 && <path d={br.d} fill="none" stroke={C.accent} strokeWidth={5} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={`${br.len} ${br.len + 4}`} strokeDashoffset={br.len * (1 - bk)} opacity={o} />}
             {br && lab > 0 && (
-              <Words x={br.stemX + br.side * 12} y={br.barY - 12} text={q.yes ? yes : no} size={PT.min} weight={WEIGHT.big} fill={C.accent} anchor={br.side > 0 ? 'start' : 'end'} o={lab * o} />
+              <Words x={br.stemX + br.side * 12} y={br.barY - 12} text={q.yes ? yes : no} size={PT.min} weight={WEIGHT.big} fill={C.accent} anchor={br.side > 0 ? 'start' : 'end'} o={lab * o} pace="off" />
             )}
             {cur && <rect x={p.x - BOX.w / 2 - 7} y={p.y - BOX.h / 2 - 7} width={BOX.w + 14} height={BOX.h + 14} rx={BOX.r + 6} fill="none" stroke={alpha(C.accent, 0.5)} strokeWidth={2} opacity={write(t, T.box, DUR.box)} />}
             <Badge x={p.x} y={p.y} n={String(q.n)} o={write(t, T.box, DUR.box) * o} />
@@ -83,7 +83,7 @@ function Path({ t, yes, no }: { t: number; yes: string; no: string }) {
  *  it is asked; it dims gently when the next block starts. */
 function Line({ k, t, tonight, yes, no }: { k: number; t: number; tonight: string; yes: string; no: string }) {
   const q = QS[k], T = qAt(k)
-  if (!q || t < T.box) return null
+  if (!q || t <= T.box) return null
   const y1 = WALK.top + k * WALK.pitch, y2 = y1 + WALK.lead
   const cur = t <= nextStart(k)
   const dim = 1 - 0.5 * write(t, nextStart(k), DUR.dim)
@@ -141,22 +141,3 @@ function Scene({ t, say }: SceneArgs): ReactElement {
 
 export const part: Part = { id: TREE_BLOCKS[0].id, len: TREE_LEN, blocks: TREE_BLOCKS, keys: TREE_BLOCKS.map((b) => b.end), Scene }
 void NQ
-
-// ---- thin stand-ins for LIST's climb.tsx (round 4), until LIST drops them ----------------------------------------------
-/** Round 4's press 4, retired: draws nothing now (LIST's climb.tsx still imports it until its first merge). */
-export function OneTree(_: { t: number; say: (k: string) => string; bare?: boolean; held?: boolean }): ReactElement | null {
-  void _
-  return null
-}
-/** Round 4's answer lines, as a stand-in pointing at the new panel (same shape, so climb.tsx compiles and flies from here). */
-export function answerLines(say: (k: string) => string) {
-  const fig = B.after, figW = est(fig, ANSWER_AT.size, WEIGHT.big), bSize = PT.head
-  const b0 = B.before, b0w = est(b0, bSize, WEIGHT.head), rest = tryKey(say, 'before_report')
-  const restX = ANSWER_LEFT + b0w + 12
-  return {
-    fig, figW, figX: ANSWER_LEFT, figY: FIG_Y,
-    label: tryKey(say, 'expected_here'), labelX: ANSWER_LEFT, labelY: FIG_Y + 52,
-    b0, b0X: ANSWER_LEFT, b0W: b0w, beforeY: FIG_Y + 142, bSize,
-    rest, restX, slipX: restX + est(rest, bSize, WEIGHT.body) + 34, slipY: FIG_Y + 150,
-  }
-}
