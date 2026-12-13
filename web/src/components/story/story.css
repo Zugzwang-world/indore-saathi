@@ -574,6 +574,10 @@
   .s-ch { padding-left: 14px; padding-right: 14px; }
   .sr-now span { display: none; }
 }
+/* B18: Reset beside the mark takes the room the chapter's name had on a narrow phone ("3 of 6" stays). */
+@media (max-width: 459px) {
+  .s-rail .sr-reset ~ .sr-now span { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .sg-node.now .sg-tile { animation: none; }
 }
