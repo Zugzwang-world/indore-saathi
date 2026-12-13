@@ -82,13 +82,14 @@ export function useStageShortcut(code: string, fn: () => void): void {
   const ref = useRef(fn)
   ref.current = fn
   useEffect(() => {
+    // Capture phase, and another part's preventDefault does not block it: the presenter's tools always answer.
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.repeat || e.code !== code || !e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return
+      if (e.repeat || e.code !== code || !e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return
       if (focusBlocks(e.target)) return
       e.preventDefault()
       ref.current()
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
   }, [code])
 }

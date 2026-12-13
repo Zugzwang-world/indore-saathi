@@ -104,7 +104,7 @@ const opsSig = (s: OpsStateResponse) => [
 export default function StoryPage() {
   const room = useMemo(storyRoom, [])
   const user = useMemo(getUserId, [])
-  useState(() => takeFresh(room, user))
+  const [fresh] = useState(() => takeFresh(room, user))
   const phone = usePhone()
   const phoneRef = useRef(phone)
   phoneRef.current = phone
@@ -217,8 +217,18 @@ export default function StoryPage() {
     const j = () => document.getElementById(`ch-${asked}`)?.scrollIntoView({ behavior: 'auto', block: 'start' })
     j()
     const t = setTimeout(j, 400)
-    return () => clearTimeout(t)
-  }, [asked])
+    // B18: after a recorded-run switch, land on the chapter again once the panels above it have loaded (unless he has
+    // moved the page himself meanwhile).
+    let moved = false
+    const mark = () => { moved = true }
+    const late = fresh ? [1500, 3500].map((ms) => setTimeout(() => { if (!moved) j() }, ms)) : []
+    if (fresh) for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(ev, mark, { passive: true, once: true })
+    return () => {
+      clearTimeout(t)
+      late.forEach(clearTimeout)
+      for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) removeEventListener(ev, mark)
+    }
+  }, [asked, fresh])
 
   // ---- The room's pins: one poll for the whole page, while a chapter that shows them is in play ----
   const [pins, setPins] = useState<PublicPin[]>([])
