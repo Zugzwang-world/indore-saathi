@@ -123,7 +123,7 @@ export function Header({ t, at, dur, say }: { t: number; at: number; dur: number
         const lines = wrap(say(key), inner(c), HEAD, WEIGHT.head, 2)
         return lines.map((text, j) => (
           <Words key={`${key}${j}`} x={colX(c) + PAD} y={TOP + HEAD_H - 22 - (lines.length - 1 - j) * (HEAD + 4)} text={text}
-            size={HEAD} weight={WEIGHT.head} tone="plain" o={k} />
+            size={HEAD} weight={WEIGHT.head} tone="plain" o={k} pace="row" />
         ))
       })}
       <line x1={X0} x2={X0 + W * write(t, at + 100, dur)} y1={BODY} y2={BODY} stroke={LINE.head} strokeWidth={LINE.headW} />
@@ -176,9 +176,9 @@ export function Row({ t, cells, at, dur, top, tone = 'plain', ask }: { t: number
         marks.push(<RealMark key={`m${c}${j}`} x={x + dx} y={y} w={measure(part, size, weight)} size={size} k={k} />)
       }
       if (big && ask) {
-        words.push(<Words key={`c${c}${j}`} x={x} y={y} text={l.text} size={size} weight={weight} anchor="middle" fill={ask.fill} o={write(t, ask.at, ask.dur)} />)
+        words.push(<Words key={`c${c}${j}`} x={x} y={y} text={l.text} size={size} weight={weight} anchor="middle" fill={ask.fill} o={write(t, ask.at, ask.dur)} pace="row" />)
       } else if (!big) {
-        words.push(<Words key={`c${c}${j}`} x={x} y={y} text={l.text} size={size} weight={weight} tone={tone} fill={l.quiet ? (tone === 'bright' ? undefined : QUIET) : undefined} o={k} />)
+        words.push(<Words key={`c${c}${j}`} x={x} y={y} text={l.text} size={size} weight={weight} tone={tone} fill={l.quiet ? (tone === 'bright' ? undefined : QUIET) : undefined} o={k} pace="row" />)
       }
     })
   })

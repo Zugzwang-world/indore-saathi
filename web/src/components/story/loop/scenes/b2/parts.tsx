@@ -16,8 +16,8 @@ export function Read({ i, label, value, t, at, dur }: { i: number; label: string
   const dx = 18 * (1 - k)
   return (
     <g>
-      <Words x={READ.x + dx} y={y} text={label} size={SZ.label} weight={WEIGHT.head} tone="quiet" o={k} />
-      <Words x={READ.x + dx} y={y + READ.value} text={value} size={SZ.value} tone="plain" o={k} />
+      <Words x={READ.x + dx} y={y} text={label} size={SZ.label} weight={WEIGHT.head} tone="quiet" o={k} pace="row" />
+      <Words x={READ.x + dx} y={y + READ.value} text={value} size={SZ.value} tone="plain" o={k} pace="row" />
     </g>
   )
 }
@@ -41,8 +41,8 @@ export function GroupView({ g, name, why, t, at, clock }: { g: Group; name: stri
         return (
           <g key={s.key} opacity={k}>
             {j > 0 && <line x1={g.x} x2={g.x + g.w} y1={s.y - 30} y2={s.y - 30} stroke={RULE} strokeWidth={1.2} opacity={0.7} />}
-            {s.lines.map((ln, li) => <Words key={li} x={g.x} y={s.y + li * LINE_H} text={ln} size={SZ.sig} weight={WEIGHT.body} fill={TONE.plain} />)}
-            <Words x={g.x + g.w} y={s.y + s.vLine * LINE_H} text={s.value} size={SZ.sig} weight={WEIGHT.head} anchor="end" fill={C.accent} />
+            {s.lines.map((ln, li) => <Words key={li} x={g.x} y={s.y + li * LINE_H} text={ln} size={SZ.sig} weight={WEIGHT.body} fill={TONE.plain} pace="row" />)}
+            <Words x={g.x + g.w} y={s.y + s.vLine * LINE_H} text={s.value} size={SZ.sig} weight={WEIGHT.head} anchor="end" fill={C.accent} pace="row" />
           </g>
         )
       })}
