@@ -171,8 +171,15 @@ out.tonight = {
     })
     if (x.every((v) => typeof v === 'number' && Number.isFinite(v))) doubt = { p_false: predict(dm, x), features: Object.fromEntries(dm.features.map((n, i) => [n, x[i]])) }
   }
+  // B18 (docs/briefs/B18-final-polish.md, C100, appendix B; folded in from docs/briefs/B18/rows_read.mjs): each public
+  // department's most urgent evening cell at the Brilliant Convention Centre (its four places), after the report. figs.py
+  // builds round5's ten rows (or nine, by loop.json's "bcc_rows") from these and `top`.
+  const BCC = ['bcc', 'bcc-food-court', 'bcc-gate-2', 'bcc-parking-road']
+  const bccTop = {}
+  for (const c of after) if (NIGHT.includes(c.slot) && BCC.includes(c.place_id) && !bccTop[c.agent]) bccTop[c.agent] = c
   out.bins = {
     ours: OURS, rows: after.length, severity: STATE.severity,
+    bcc_places: BCC, bcc_top: bccTop, trees_n: modelOf('demand:sanitation')?.trees?.length ?? null,
     list_of: { places: new Set(after.map((c) => c.place_id)).size, departments: new Set(after.map((c) => c.agent)).size, slots: new Set(after.map((c) => c.slot)).size, rows: after.length },
     cell: { before: b, after: a },
     update: u ? { rank: u.rank, demand: u.demand, ttf_h: u.ttf_h, agent: u.agent, slot: u.slot } : null,
