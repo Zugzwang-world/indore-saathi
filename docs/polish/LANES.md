@@ -27,3 +27,19 @@ Start **22:33**. T+15 **22:48** scene lanes dispatched. T+35 **23:08** FIGS's fi
 ## Hand-back (each round)
 
 Commit on your branch (every commit builds: `cd web && npm run build`). Append to your lane file: what landed, what is hidden, the paths of your end frames (1920x1080 and 1280x720) under `$OUT5/<lane>/`. Then end your turn with a short report to the lead: what landed, the paths, your branch and last commit, what the lead must decide. The lead answers with one list (at most five items in round 1, three in the improve rounds, worst first) and you go on.
+
+## What the lead laid down on `polish` (22:55 IST)
+
+- **Blocks in the engine** (`loop/engine/parts.tsx`). A screen is one `Part` with `blocks: { id, end, ring? }[]`: each block's id is loop.json's step id, its `end` is ms from the SCREEN's start, the last block's end is the part's `len`. Every block is an engine Step, so loopNext/loopPrev/playLoop step blocks as they stepped round 4's steps (a press during a block lands it; ← shows the block before at rest). Your Scene gets `t` in ms from the screen's start (one timeline for the whole screen) and `step` = the block on screen, from 0. `figureAt` is gone (optional, unused). Export your screen as `export const part: Part` from the file the brief names (below).
+- **Where each part is exported, and who composes it:**
+  - TABLES: `b2/index.tsx` and `b3/index.tsx` are yours: `export default beatOfParts([part])` (one screen each). Blocks: signals `signals-report, signals-read, signals-recent, signals-time, signals-weather, signals-calendar, signals-now`; history `history-rows, history-more, history-length, history-tonight`.
+  - TREE: `export const part` from `b4/one.tsx`, blocks `tree-q1 .. tree-q5, tree-answer`. LIST: `export const part` from `b4/climb.tsx`, blocks `list-arrive, list-severity, list-priority, list-climb`. The lead's `b4/index.tsx` composes them and draws the machine sky behind both: draw no backdrop.
+  - SORT: `part` from `b5/answers/index.tsx` (blocks `answers-reports, answers-fix, answers-priority, answers-sort`) and from `b5/cover/index.tsx` (blocks `crews-room, crews-ahead, crews-citizen`).
+  - CLOSE: `part` from `b6/closes/index.tsx` (blocks `loop-report, loop-signals, loop-history, loop-models, loop-forecast, loop-closed`).
+  - ECON: `part` from `b6/result/index.tsx` (blocks `econ-figure, econ-hears, econ-thinks, econ-speaks`) and `b6/aim/index.tsx` (blocks `aim-1, aim-2, aim-3`).
+  - Until your part has those blocks, `asScreen` cuts your round 4 part evenly into them, so the chapter steps 43 presses from now (checked: 2, 7, 4, 10, 7, 13 steps by beat).
+- **`loop.json`'s step list:** one entry a block (`id`, `name`, `screen`, `title` and `line` on the screen's first block, `rate` 1, `hold` true), the switches `bcc_rows` (model_top), `severity_show` (all), `footer` (history), and a top-level `stage` words object. The band's title and line come from the screen's first block; the dots are the blocks of the screen on stage; the footer line shows only on the history screen.
+- **`loop/data.ts`: `round5`** (typed, appendix B's values as stubs; `ROUND5_STUB`). FIGS fills it by 23:08 from `loop.figs.json`. Draw its strings; never format a number. The rows' names follow C114 already (`place` "Brilliant Convention Centre", `part` "food court").
+- **Shared places.** TREE's `b4/cues.ts` exports `ANSWER_AT: { x, y, size }`, where 0.203 rests at the end of the tree screen (in the scene's 1600x900 units); LIST imports only that from TREE and starts its figure there. SORT's answers and crews share their table inside SORT. Nothing else is imported across lanes' folders.
+- **"Do it for me"** holds each end frame 1.6 s (was 1.2 s).
+- **Dev page:** `?beat=N&step=K` (K from 1, counting blocks within the beat: beat 4 step 7 is `list-arrive`), `&still`, `&capture`. `scripts/loop/capture.mjs` films and stills as before.

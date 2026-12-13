@@ -1,37 +1,48 @@
-// Beat 4, "Decision trees learn the patterns" (B16 TREE; docs/briefs/B16-loop-round-4.md, presses 4 and 5; lane file
-// docs/loop4/lanes/TREE.md). Two steps on a quiet dark backdrop:
-//   one-tree  the strip's three counts, the tree read check by check on five gauges, the answer (one.tsx)
-//   climb     the answer becomes a priority; our row climbs the chief's list (climb.tsx)
-// Every time is the cue sheet's (cues.ts): one source, paceOf [] on both.
+// Beat 4 (B18; docs/briefs/B18-final-polish.md, "Decision trees learn the patterns" and "The forecast moves the chief's
+// list"). Two screens on one quiet dark backdrop, composed by the lead (engine/parts.tsx):
+//   tree  6 blocks, TREE: `export const part: Part` from one.tsx (blocks tree-q1 .. tree-q5, tree-answer)
+//   list  4 blocks, LIST: `export const part: Part` from climb.tsx (blocks list-arrive, list-severity, list-priority,
+//         list-climb)
+// The backdrop (the machine sky) is drawn here, behind both: a screen's Scene draws no backdrop of its own. Until a lane
+// exports its `part`, round 4's step stands in, cut into loop.json's blocks (asScreen).
+import type { ReactElement } from 'react'
 import { TIME } from '../../art'
+import { asScreen, beatOfParts, type Part } from '../../engine/parts'
 import type { SceneArgs, SceneModule } from '../../engine/types'
-import { Climb } from './climb'
+import * as climbMod from './climb'
 import { CLIMB, ONE } from './cues'
-import { OneTree } from './one'
+import * as oneMod from './one'
 
-const S2 = ONE.len
+const legacyTree: Part = { id: 'one-tree', len: ONE.len, Scene: ({ t, say }: SceneArgs) => <oneMod.OneTree t={t} say={say} /> }
+const legacyList: Part = { id: 'climb', len: CLIMB.len, Scene: ({ t, say }: SceneArgs) => <climbMod.Climb t={t} say={say} /> }
+const tree = (oneMod as unknown as { part?: Part }).part ?? legacyTree
+const list = (climbMod as unknown as { part?: Part }).part ?? legacyList
 
-function Scene({ t, view: v, uid, say }: SceneArgs) {
+function Sky({ v, uid }: { v: SceneArgs['view']; uid: string }) {
   const sky = TIME.machine.sky
   return (
-    <g>
+    <>
       <defs>
         <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="0" y2="1">
           {sky.map(([o, c]) => <stop key={o} offset={o} stopColor={c} />)}
         </linearGradient>
       </defs>
       <rect x={v.x} y={v.y} width={v.w} height={v.h} fill={`url(#${uid}-bg)`} />
-      {t <= S2 ? <OneTree t={t} say={say} /> : <Climb t={t - S2} say={say} />}
+    </>
+  )
+}
+
+const inner = beatOfParts([asScreen(tree, 4, 'tree'), asScreen(list, 4, 'list')])
+
+function Scene(a: SceneArgs): ReactElement {
+  return (
+    <g>
+      <Sky v={a.view} uid={a.uid} />
+      <inner.Scene {...a} />
     </g>
   )
 }
 
-const mod: SceneModule = {
-  steps: [
-    { id: 'one-tree', end: ONE.len, keys: [ONE.end('strip') + 600, ONE.end('check2') + 400, ONE.len], figureAt: ONE.end('answer') },
-    { id: 'climb', end: S2 + CLIMB.len, keys: [S2 + CLIMB.end('sum') + 400, S2 + CLIMB.end('list') + 600, S2 + CLIMB.len], figureAt: S2 + CLIMB.end('arrive') },
-  ],
-  Scene,
-}
+const mod: SceneModule = { steps: inner.steps, Scene }
 
 export default mod
