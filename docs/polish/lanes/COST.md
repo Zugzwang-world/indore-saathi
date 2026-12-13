@@ -48,3 +48,7 @@ Builder, Opus 5.5 xhigh, harness worktree `.claude/worktrees/agent-a948fdf58625b
 - [D] Reached the protected preview with the OIDC header under `vercel env run -e preview`, as the smoke does; no bypass secret made or changed.
 - [D] Turn 1's live note was n03 (English, the bins at BCC Food Court), the story's own report.
 - [D] Linked the worktree to Vercel by copying `.vercel/project.json` (gitignored), so no `vercel link` ran.
+
+## Turn 2: the cost measurement
+
+- 22:51 IST **MEASUREMENT STARTED** on `https://indore-saathi-git-polish-hrizzup.vercel.app` (build `indore-saathi-3bmk63i88`, polish `790e2c8`, Ready and aliased). Nothing else may call this preview's paid routes until the STOP line below.
