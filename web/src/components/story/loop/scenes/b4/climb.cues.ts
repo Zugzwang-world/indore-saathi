@@ -17,12 +17,13 @@
 //   3700-4000  our report's slip rises in under "open here"
 //   3900-4600  1.2 slides up from the slip into its place                                           lands 4600
 //   4600-5100  = 0.49 lands in its box                                                              lands 5100
-//   4900-5400  the note writes in under the equation: (0.36 before the report)                      lands 5400
+//   4900-5400  the same sum before the report writes in under it, quieter: before the report: 0.180 × 2 × 1.0 = 0.36
+//              (0.180 and 1.0 lit: the parts the report changed)                                     lands 5400
 // Block 4  list-climb     5600 → 8300
 //   5600-6050  "The chief's list" and its rows at rest: 43 to 46, the fold, 66 to 70, ours lit at 69  lands 6050
 //   6100-7900  our row climbs to 45 (the rows between slide down one each), its bar grows 0.36 → 0.49,
-//              its rank ticks 69 → 45, the trail draws in the margin                                lands 7900
-//   7700-8100  the note completes: (0.36 before the report: up 24 places, rank 69 → 45); the faint 69  lands 8100
+//              its rank ticks 69 → 45, the trail draws in the margin (no number)                    lands 7900
+//   7700-8100  the note under the sums: (up 24 places, rank 69 → 45)                                lands 8100
 import type { Block } from '../../engine/parts'
 
 /** One timed piece: when it starts and how long it runs (ms from the screen's start). */

@@ -22,15 +22,20 @@ Beat 4's second screen, blocks `list-arrive, list-severity, list-priority, list-
   - The lead's 23:40 additions: (a) every list row is a table row (`data-pace="row"`); (c) every department row of the severity branch too; (b) the note is cut to seven words: "(0.36 before the report: / up 24 places)"; the rank (69 → 45) is the list's own (the faint 69 it left, the row at 45). The second part reads `note_up` ("up {places_up} places") when FIGS adds it, else `note_rank`'s first clause.
   - `pace.mjs --steps 4.7,4.8,4.9,4.10` passes (1.4, 2.3, 1.9, 2.7 s); `check.mjs` b4-s7 to s10 no strays, no banned words; `check.mjs --words`: 4.7 lands 7, 4.8 lands 0 (15 in table rows), 4.9 lands 6, 4.10 lands 11 (85 in table rows), one legend; all within budget.
 - End frames, round 2: `$OUT5/list/r2/b4s{7,8,9,10}-{1920,1280}-end.png`.
+- Round 3 (the lead's list of 23:44, from the round 1 reads):
+  1. [D, the lead] Block 3 lands the same sum before the report, quieter, under the equation: "before the report: 0.180 × 2 × 1.0 = 0.36" (every figure round5.bins's: before, severity, open_before, p_before; "before the report" is note_before's own words without its figure). 0.180 and 1.0, the parts the report changed, are amber; the 2 is plain. This undoes the brief's [D] "the separate before-sum line goes" at the lead's call: both number readers multiplied 0.180 × 2 × 1.2.
+  2. The margin's faint 69 is gone (readers took it for Rajwada's label); the trail line stays, with no number. Block 4's note is `note_rank` whole: "(up 24 places, rank 69 → 45)", the screen's one legend.
+  3. `check.mjs --words`: 4.7 lands 7, 4.8 0 (15 in rows), 4.9 9, 4.10 9 (85 in rows), one legend; `pace.mjs` passes 4.7 to 4.10; `check.mjs` no strays. The before line is two SVG texts on one baseline (the words, then the sum), so the sum's figures are not read as a second legend.
+  4. Block 1's seam with TREE's round 2 (ANSWER_AT 1019.5, 726, 132), checked in the browser at 1920x1080: the tree's last frame and the list's first draw 0.203 at the same box (x 1009.8, y 729.8, 349.5 x 179 px, 132 px, #FFB547).
+- End frames, round 3: `$OUT5/list/r3/b4s{7,8,9,10}-{1920,1280}-end.png`.
 
 ## Open
-- FIGS: please add beat 4 `note_up` = "up {places_up} places" (appendix A's `note_rank` [C] is cut to its first clause for the eight-word legend; until then the scene takes that clause from `note_rank`).
-- TREE's measured ANSWER_AT: check block 1's start once TREE's round 2 is on polish.
+- Nothing asked of FIGS now (`note_up` is no longer needed: block 4 uses `note_rank` whole).
 
 ## Calls
 - [D] C114's second, smaller line does not fit the list: nine rows and the fold need rows of about 42 units, two lines need about 64. A centre row reads "Brilliant Convention Centre · food court" on one line, the part quiet (ours: amber). The rows come from `round4.bins.climb.moves` ("BCC Food Court"); the centre name and part come from loop.json `place_names` by the place's own words. (advisor: confirmed the budget)
 - [D] `sev_head` ("Severity, by department") is not drawn: the branch from the word "severity" names the list, and block 2 already lands more than 14 words, which the [F] content forces (eight departments with weights). Logged, not trimmed.
-- [C→D] The note, cut by the lead (23:40) to at most eight words: "(0.36 before the report: up 24 places)"; "rank 69 → 45" is left to the list. Earlier: [D] the note in two lines: "(0.36 before the report" stays where block 3 put it; its ")" turns to ":" and "up 24 places, rank 69 → 45)" writes in under it (one line would run into the severity list). Filled from `round5.note`, falling back to `round5.bins`. (advisor)
+- [C→D] The note, round 3: the before sum in block 3 and "(up 24 places, rank 69 → 45)" in block 4 (the lead, 23:44). Round 2 had cut it to "(0.36 before the report: up 24 places)" (the lead, 23:40). Round 1: [D] the note in two lines: "(0.36 before the report" stays where block 3 put it; its ")" turns to ":" and "up 24 places, rank 69 → 45)" writes in under it (one line would run into the severity list). Filled from `round5.note`, falling back to `round5.bins`. (advisor)
 - [D] Weight bars (filled to the weight, out of the highest; 28 units tall since round 2) beside each department's weight: the order of severity as a picture. No new figure: they draw `weight_n`.
 - [D] 1.2 is amber like 0.203 (the two figures the report changed); 2 is cream.
 - [D] Block 1: the equation's frame writes in as 0.203 lands (0.8 to 1.3 s), so the flying figure never crosses the outlines.
