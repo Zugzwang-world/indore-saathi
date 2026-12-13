@@ -18,6 +18,8 @@ import { Bar, Fly, RankList, Slip, type RankSlot } from '../../kit/info'
 import { FONT_UI, PT, TONE, WEIGHT, Words, est, write } from '../../kit/plain'
 import { hoursOf } from '../../words'
 import { ANSWER_AT } from './cues'
+// The tree screen's part (the seam b4/index.tsx composes): its last frame is drawn here, fading, as 0.203 leaves it.
+import { part as treePart } from './one'
 import { BLOCKS, CUE, LEN, endOf } from './climb.cues'
 
 const R = round5
@@ -135,9 +137,10 @@ function eqLayout(names: string[]) {
   return { vw, centres, signs, right: centres[3] + Math.max(vw[3], nw[3]) / 2 }
 }
 const NAME_Y = EQ.y + 52
-const SLIP = { size: 40, y: NAME_Y + 22 + 40 }
+/** Our report's slip sits above the open-here place (its bottom-left y), so 1.2 drops into the place crossing no words. */
+const SLIP = { size: 34, y: EQ.y - EQ.size * 0.84 - 8 }
 /** The sum before the report (block 3), then the note of the climb (block 4), under the equation. */
-const NOTE_Y = [NAME_Y + 110, NAME_Y + 152]
+const NOTE_Y = [NAME_Y + 70, NAME_Y + 112]
 
 // ---- the severity branch (top band, right): spine, mark, name, weight, weight bars, the officials' tag -------------------
 const PIP = { w: 10, h: 28, gap: 6 }
@@ -171,7 +174,8 @@ function Place({ cx, w, o, amber }: { cx: number; w: number; o: number; amber?: 
   return <rect x={cx - ww / 2} y={EQ.y - EQ.size * 0.84} width={ww} height={h} rx={10} fill="none" stroke={amber ? alpha(C.accent, 0.5) : alpha(C.fg, 0.36)} strokeWidth={2.5} strokeDasharray="8 8" opacity={o} />
 }
 
-function Scene({ t, say }: SceneArgs): ReactElement {
+function Scene(a: SceneArgs): ReactElement {
+  const { t, say } = a
   const names = [safe(() => say('s_expected')), safe(() => say('s_severity')), safe(() => say('s_open')), safe(() => say('s_priority'))]
   const L = eqLayout(names)
   const [c0, c1, c2, c3] = L.centres
@@ -189,8 +193,12 @@ function Scene({ t, say }: SceneArgs): ReactElement {
   const lit = write(t, CUE.light.at, CUE.light.dur)
   const branch = write(t, CUE.branch.at, CUE.branch.dur)
   const sevRow = LIT >= 0 ? SEV[LIT] : null
+  const treeK = 1 - inOut((t - CUE.treeOut.at) / CUE.treeOut.dur)
+  const TreeScene = treePart.Scene
   return (
     <g>
+      {/* the tree screen's last frame fades as 0.203 leaves its panel: the seam is one motion */}
+      {treeK > 0 && <g opacity={treeK}><TreeScene {...a} uid={`${a.uid}-tree`} t={treePart.len} step={(treePart.blocks?.length ?? 1) - 1} /></g>}
       {/* ---- the equation: 0.203 travels in from the tree screen's panel; the other places wait as outlines ---- */}
       <Fly text={B.after} x0={ANSWER_AT.x} y0={ANSWER_AT.y} x1={c0} y1={EQ.y} t={t} at={CUE.arrive.at} dur={CUE.arrive.dur} size={ANSWER_AT.size} size1={EQ.size} weight={WEIGHT.big} arc={90} />
       {arrived && <Words x={c0} y={EQ.y} text={B.after} size={EQ.size} weight={WEIGHT.big} tone="bright" anchor="middle" />}
@@ -210,10 +218,10 @@ function Scene({ t, say }: SceneArgs): ReactElement {
         </g>
       )}
       {/* our report's slip: the one open issue here, where 1.2 comes from */}
-      <g opacity={write(t, CUE.slip.at, CUE.slip.dur)} transform={`translate(0 ${(1 - write(t, CUE.slip.at, CUE.slip.dur)) * 14})`}>
+      <g opacity={write(t, CUE.slip.at, CUE.slip.dur)} transform={`translate(0 ${-(1 - write(t, CUE.slip.at, CUE.slip.dur)) * 12})`}>
         <Slip x={c2 - SLIP.size * 0.36} y={SLIP.y} size={SLIP.size} bright />
       </g>
-      <Fly text={B.open_after} x0={c2} y0={SLIP.y - SLIP.size - 8} x1={c2} y1={EQ.y} t={t} at={CUE.openFly.at} dur={CUE.openFly.dur} size={PT.head} size1={EQ.size} weight={WEIGHT.big} arc={16} trail={false} tone="bright" />
+      <Fly text={B.open_after} x0={c2} y0={SLIP.y + PT.head * 0.8} x1={c2} y1={EQ.y} t={t} at={CUE.openFly.at} dur={CUE.openFly.dur} size={PT.head} size1={EQ.size} weight={WEIGHT.big} arc={0} trail={false} tone="bright" />
       {/* the note: what the report changed (block 3), completed by the climb (block 4) */}
       {/* the same sum before the report (round5's own figures): the two parts the report changed lit, the 2 plain */}
       {beforeHead && <Line x={EQ.x} y={NOTE_Y[0]} parts={[{ text: `${beforeHead}:`, o: nk, tone: 'quiet' }]} />}
@@ -260,7 +268,7 @@ function Scene({ t, say }: SceneArgs): ReactElement {
           </g>
         )
       })}
-      {sevRow && <Fly text={sevRow.weight} x0={SV.weight - est(sevRow.weight, PT.body, WEIGHT.head) / 2} y0={sevY(LIT) + PT.body * 0.36} x1={c1} y1={EQ.y} t={t} at={CUE.sevFly.at} dur={CUE.sevFly.dur} size={PT.body} size1={EQ.size} weight={WEIGHT.big} arc={60} />}
+      {sevRow && <AlongBranch text={sevRow.weight} t={t} c1={c1} />}
 
       {/* ---- the chief's list: our row climbs ---- */}
       <List t={t} say={say} />
@@ -268,8 +276,28 @@ function Scene({ t, say }: SceneArgs): ReactElement {
   )
 }
 
+/** Sanitation's weight travelling back along the branch: from the spine at its row, up the spine, along the top and down
+ *  into the severity place, growing to the equation's size. The branch's own path, so it crosses no words. */
+function AlongBranch({ text, t, c1 }: { text: string; t: number; c1: number }) {
+  const { at, dur } = CUE.sevFly
+  if (t < at || t >= at + dur || LIT < 0) return null
+  const yb = sevY(0), yr = sevY(LIT), yEnd = EQ.y - EQ.size * 0.36
+  const pts: [number, number][] = [[SV.spine, yr], [SV.spine, yb], [c1, yb], [c1, yEnd]]
+  const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]))
+  const total = seg.reduce((x, y) => x + y, 0)
+  const k = inOut((t - at) / dur)
+  let d = k * total, i = 0
+  while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i += 1 }
+  const f = seg[i] > 0 ? Math.min(1, d / seg[i]) : 1
+  const x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f
+  const size = PT.body + (EQ.size - PT.body) * k
+  const o = Math.min(1, (t - at) / CUE.sevCopy.dur)
+  return <Words x={x} y={y + size * 0.36} text={text} size={size} weight={WEIGHT.big} tone="bright" anchor="middle" o={o} pace="off" />
+}
+
 function List({ t, say }: { t: number; say: (k: string) => string }) {
-  const lk = write(t, CUE.list.at, CUE.list.dur)
+  // the list comes in over 400 ms, in-out, with a small rise (the kit's write() eases out hard: it popped)
+  const lk = inOut((t - CUE.list.at) / CUE.list.dur)
   if (lk <= 0 || !OURS) return null
   const kc = clamp01((t - CUE.climb.at) / CUE.climb.dur)
   // the fold: a quiet gap with a small vertical ellipsis under the ranks; it slides one row as the rows between make way
@@ -277,7 +305,7 @@ function List({ t, say }: { t: number; say: (k: string) => string }) {
   const fy = fa + (fb - fa) * inOut(kc) + FOLD_GAP / 2
   const fx = LIST.x + COLS.rank - 12
   return (
-    <g>
+    <g transform={`translate(0 ${((1 - lk) * 16).toFixed(1)})`}>
       <Words x={LIST.x} y={LIST_HEAD} text={safe(() => say('list'))} size={PT.head} weight={WEIGHT.head} tone="plain" o={lk} />
       <g opacity={lk}>{[-10, 0, 10].map((d) => <circle key={d} cx={fx} cy={fy + d} r={3} fill={alpha(C.fg, 0.45)} />)}</g>
       <RankList x={LIST.x} y={LIST_Y} w={LIST.w} rowH={LIST.rowH} rows={ROWS} from={FROM} to={TO} k={kc} hold={OURS.key} first={FIRST} o={lk}
