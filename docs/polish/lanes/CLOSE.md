@@ -47,6 +47,18 @@ the cast in the middle, the opening where slips fly into and out of the loop.
 Checks: pace.mjs 6.1 to 6.6 pass (unchanged timings, 7.5 s of motion); check.mjs and check.mjs --words on b6-s1..s6 (see
 the hand-back); build clean. Frames: `$OUT5/close/r2/b6s{1..6}-{1920,1280}-end.png`.
 
+## Round 3 (the lead's list of 23:45), done 23:50 IST
+
+- 1. Ours's part sits with its place: the second line reads "Sanitation · food court" (C114), and every row's bar starts at
+  one x after the widest second line, so the four bars line up on one scale (shorter bars: about 150 units at full).
+- 2. The direction: one filled arrowhead between each pair of stations (34 units long, amber, a thin dark edge), drawn
+  with the ring, so Report → Signals → History → Models → Forecast → Report reads at a glance.
+- 3. The stations: the circles a little larger (radius 46, was 40; the ring's own size kept), each picture about 1.6 times
+  as large and clipped to its circle (scale 0.54 to 0.62, set per picture so none is cut).
+- 4. "Fixed tonight" and its three rows stay.
+
+Checks (23:54): pace.mjs 6.1 to 6.6 pass; check.mjs b6-s1..s6 numbers from the data, no banned word; --words within budget on all six (Forecast lands 2, and 18 in table rows); build clean. Frames: `$OUT5/close/r3/b6s{1..6}-{1920,1280}-end.png`.
+
 ## Calls
 
 - [D] The ring is drawn in the scene (flat, centred, five stations 72 degrees apart, Report at the top, clockwise), not the
