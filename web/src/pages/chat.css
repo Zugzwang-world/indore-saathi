@@ -62,6 +62,10 @@
   padding: 2px 9px 3px; border-radius: 999px; background: color-mix(in srgb, var(--ring) 22%, transparent); color: var(--fg);
   font: 700 11.5px/1.2 var(--font-text); flex: none;
 }
+/* B18 (C105): the recorded run's quiet tag, and the stall line over the composer. */
+.chat-head .ch-rec { margin-left: auto; background: color-mix(in srgb, var(--ring) 16%, transparent); color: var(--muted); }
+.chat-head .ch-rec + .ch-tools { margin-left: 0; }
+.chat-stall { flex: none; margin: 0; padding: 7px 16px 6px; text-align: center; font: 600 13px/1.4 var(--font-text); color: var(--muted); border-top: 1px solid var(--line); }
 .ch-tools { margin-left: auto; display: flex; gap: 2px; flex: none; }
 .icon-btn {
   width: 42px; height: 42px; border-radius: 50%; border: 0; background: none;
