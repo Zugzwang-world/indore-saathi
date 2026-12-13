@@ -20,7 +20,7 @@ import { enqueue, stopAll, unlockAudio } from '../lib/audio'
 import { pickFiller } from '../lib/content'
 import { DOING_AFTER } from '../lib/look'
 import { pollVisible } from '../lib/poll'
-import { chatWasReset, recordedRun, STAGE_WORDS, useStalled } from '../lib/tour'
+import { chatWasReset, recordedRun, roomSettled, STAGE_WORDS, useStalled } from '../lib/tour'
 import { Link, useRoom, withRoom } from '../lib/router'
 import { getUserId, loadChat, loadLastHeard, loadSpeaker, saveChat, saveLastHeard, saveSpeaker, saveTurn, useTurns, type StoredTurn } from '../lib/store'
 import { Icon, Mark } from '../components/bits'
@@ -319,6 +319,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
   useEffect(() => {
     threadFirst.current = true
     return pollVisible(async () => {
+      await roomSettled(room)
       const r = await getThread(room, user)
       const first = threadFirst.current
       threadFirst.current = false

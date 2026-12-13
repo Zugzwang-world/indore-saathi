@@ -180,6 +180,9 @@ export function resetSandbox(room: string, force = false): Promise<void> {
   p.catch(() => resets.delete(room))
   return p
 }
+/** B18 (the reviewer's read): settles once the room's latest reset has landed (at once when none ran), so a chat
+ *  emptied by Reset reads the thread only after the room is clear and an official's old "Fixed" cannot come back. */
+export const roomSettled = (room: string): Promise<void> => (resets.get(room) ?? Promise.resolve()).catch(() => undefined)
 
 // ---- The test notes (web/content/test-notes/notes.json, the benchmark's own) ----
 
