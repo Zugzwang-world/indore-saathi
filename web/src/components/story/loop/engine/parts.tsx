@@ -31,7 +31,8 @@ export interface Part {
   keys?: number[]
   /** Unused since B18 (the read-time rule is retired); kept so round 4's parts still compile. */
   figureAt?: number
-  /** The engine's Step.ring for the screen's first block; later blocks keep `large` only, unless their own Block.ring says. */
+  /** The engine's Step.ring for the screen's first block; later blocks hold large, scale, quiet and years as they stand,
+   *  unless their own Block.ring says otherwise. */
   ring?: Step['ring']
   /** B18: the screen's blocks in order, one press each. Absent: one block. */
   blocks?: Block[]
@@ -56,7 +57,10 @@ export function beatOfParts(parts: Part[], extra?: { handIn?: Anchor; handOut?: 
     const bl = blocksOf(p)
     let prev = 0
     bl.forEach((b, bi) => {
-      const ring = b.ring ?? (bi === 0 ? p.ring : p.ring?.large ? { large: true } : undefined)
+      // A later block holds the screen's ring as it stands: large, scale, quiet and years repeat (the store holds a value
+      // equal to the block before's still); the timed one-offs (at, dur, year, yearsLit, react) stay on the first block.
+      const held = p.ring ? { large: p.ring.large, ...(p.ring.scale !== undefined ? { scale: typeof p.ring.scale === 'number' ? p.ring.scale : { at: 0, dur: 1, k: p.ring.scale.k } } : {}), ...(p.ring.quiet ? { quiet: { at: 0, k: p.ring.quiet.k } } : {}), ...(p.ring.years === false ? { years: false } : {}) } : undefined
+      const ring = b.ring ?? (bi === 0 ? p.ring : held)
       const mid = Math.round(base + (prev + b.end) / 2)
       steps.push({ id: b.id, end: base + b.end, keys: [mid, base + b.end], figureAt: base + b.end, ...(ring ? { ring } : {}) })
       owner.push({ part: pi, block: bi })

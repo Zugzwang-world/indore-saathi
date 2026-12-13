@@ -262,3 +262,8 @@ function Answer({ t, say, held = false }: { t: number; say: (k: string) => strin
     </g>
   )
 }
+
+// ---- B18 (the lead's stand-in until TREE lands): the screen as a Part; b4/index.tsx imports only this. ----------------
+import type { Part } from '../../engine/parts'
+import type { SceneArgs } from '../../engine/types'
+export const part: Part = { id: 'one-tree', len: ONE.len, Scene: ({ t, say }: SceneArgs) => <OneTree t={t} say={say} /> }

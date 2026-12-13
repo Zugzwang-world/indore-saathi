@@ -28,7 +28,7 @@ Start **22:33**. T+15 **22:48** scene lanes dispatched. T+35 **23:08** FIGS's fi
 
 Commit on your branch (every commit builds: `cd web && npm run build`). Append to your lane file: what landed, what is hidden, the paths of your end frames (1920x1080 and 1280x720) under `$OUT5/<lane>/`. Then end your turn with a short report to the lead: what landed, the paths, your branch and last commit, what the lead must decide. The lead answers with one list (at most five items in round 1, three in the improve rounds, worst first) and you go on.
 
-## What the lead laid down on `polish` (22:55 IST)
+## What the lead laid down on `polish` (22:46 to 22:55 IST)
 
 - **Blocks in the engine** (`loop/engine/parts.tsx`). A screen is one `Part` with `blocks: { id, end, ring? }[]`: each block's id is loop.json's step id, its `end` is ms from the SCREEN's start, the last block's end is the part's `len`. Every block is an engine Step, so loopNext/loopPrev/playLoop step blocks as they stepped round 4's steps (a press during a block lands it; ← shows the block before at rest). Your Scene gets `t` in ms from the screen's start (one timeline for the whole screen) and `step` = the block on screen, from 0. `figureAt` is gone (optional, unused). Export your screen as `export const part: Part` from the file the brief names (below).
 - **Where each part is exported, and who composes it:**
@@ -43,3 +43,7 @@ Commit on your branch (every commit builds: `cd web && npm run build`). Append t
 - **Shared places.** TREE's `b4/cues.ts` exports `ANSWER_AT: { x, y, size }`, where 0.203 rests at the end of the tree screen (in the scene's 1600x900 units); LIST imports only that from TREE and starts its figure there. SORT's answers and crews share their table inside SORT. Nothing else is imported across lanes' folders.
 - **"Do it for me"** holds each end frame 1.6 s (was 1.2 s).
 - **Dev page:** `?beat=N&step=K` (K from 1, counting blocks within the beat: beat 4 step 7 is `list-arrive`), `&still`, `&capture`. `scripts/loop/capture.mjs` films and stills as before.
+- **Beat 4's seam.** `b4/index.tsx` imports only `part` from `one.tsx` and from `climb.tsx` (the lead put round 4's screens there as stand-in parts). `ANSWER_AT` is in `b4/cues.ts`. TREE keeps `cues.ts`'s and `one.tsx`'s exports that `climb.tsx` imports today compiling until LIST's first merge (LIST drops them at once); LIST imports only `ANSWER_AT` from `./cues` and keeps its own times in `climb.cues.ts`.
+- **The ring across blocks.** A part's `ring` applies to its first block; later blocks hold `large`, `scale`, `quiet` and `years` as they stand (the store holds a value equal to the block before's still). Give a later block its own `Block.ring` only to change something.
+- **Type floor.** `PT.min` (30 units) is 20 px at 1280x720; nothing that carries meaning under 27 units (18 px).
+- **Deletion is the lead's** (00:28): delete no shared file, and no round 3 or round 4 file another lane might import.
