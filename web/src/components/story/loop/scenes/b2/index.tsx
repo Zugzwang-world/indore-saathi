@@ -122,7 +122,7 @@ function Scene({ t, view: v, say: sayRaw, summit: sm, uid }: SceneArgs) {
       {/* the key to the yellow (the reads, 23:43: why are the values yellow?), with the first values; FIGS's words, nothing
           drawn until loop.json has them */}
       {(() => {
-        const key = say('values_key')
+        const key = say('yellow_key') || say('values_key')
         const k = write(t, GROUP_AT.recent + IN.sig, IN.sigDur)
         if (!key || k <= 0) return null
         const c = key.indexOf(':')
