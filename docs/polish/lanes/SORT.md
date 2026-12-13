@@ -64,3 +64,13 @@ Checks: `pace.mjs --steps 5.1..5.7` all pass (motion 1.5, 1.2, 1.5, 2.4, 1.3, 2.
 
 Checks (00:05): `pace.mjs --steps 5.1..5.7` all pass (motion 1.5, 1.2, 1.5, 2.4, 1.3, 2.4, 1.5 s; tails 100 to 200 ms). `check.mjs`: b5-s1 to s7, every number from its own data, no banned word. `--words`: all within budget (crews-ahead lands 2, crews-citizen 3, the rest 0; table rows apart). The seam: AE 0.12 at 0 ms below the band.
 Frames: `$OUT5/sort/r3/b5s{1..7}-{1920,1280}-end.png`, the seam `seam-answers-end.png`, `seam-crews-0ms.png`, `seam-crews-100ms.png`.
+
+## Round 4 (the press read r2, the lead's list of 23:59; hand-back about 00:18 IST)
+
+1. b5s5 (crews-room) in two moves, so nothing passes over text: the two answers, the sums' factors, the questions, the formula and Emergency fade in place (0 to 400 ms) while "Priority" and the products wait; then the priority slides left and the list narrows (400 to 1,150 ms); the city of lights, the chief and "Crews simulated" come in only once the sliding priorities have cleared the map's side (from 925 ms, 700 ms). One block, motion 1.7 s.
+2. b5s4: the red starts 150 ms before the last flight ends (it was 120 ms after), so it reads as the sort's end; block motion 2.1 s (was 2.4 s).
+3. b5s7: no row moves. "A citizen reported" stands over the citizen's crew as "Placed ahead" stands over theirs, in the empty crew cell of the row above (Chhatri Bagh's), so the gap under our row is gone. [D] If a crew ever sat in that cell, the gap comes back (the code checks).
+Also: FIGS's `red_key` has landed, so the key now reads "Red: Brilliant Convention Centre".
+
+Checks (00:15): `pace.mjs --steps 5.1..5.7` all pass (motion 1.5, 1.2, 1.5, 2.1, 1.7, 2.4, 1.5 s; tails 100 to 200 ms). `check.mjs`: b5-s1 to s7, every number from its own data, no banned word. `--words`: all within budget. The seam: AE 0.12 at 0 ms below the band.
+Frames: `$OUT5/sort/r4/` (dense sheets `b5s4-`, `b5s5-`, `b5s7-1280-sheet-dense.png`; end stills of all seven at 1920 and 1280; the seam).
