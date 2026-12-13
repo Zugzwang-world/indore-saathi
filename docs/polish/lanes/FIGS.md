@@ -97,3 +97,22 @@ Built from `docs/briefs/B18-final-polish.md` ("The one thing in his notes the mo
 
 - `beats[1].labels.yellow_key` is "Yellow: what the models get" (5 words, the same "Colour: words" shape as red_key), for TABLES. The b2 scene reads it at GROUP_AT.recent and it lands with the first values [D, the lead, 00:03].
 - `check.mjs --words` on the dev page (5703) passes with exit 0. signals-recent lands 10 words, which includes the key. The b2 blocks land 7, 0, 10, 3, 6, 5 and 12. build 0, tsc -p api 0, `figs.py --check` current, static `check.mjs` and `--words` pass.
+
+## Round 5 (00:22 to 00:30)
+
+### 1. The summit, 1.2 (commit 6e694638)
+
+- "The chief" now shows once at a time. The label left of his head fades out over the 400 ms before FOLLOW_AT, then the one right of his head fades in (B15's place, so "We follow this one." sits over the bins card). The third label, under him during the hold, is gone. The 1280 dense sheet shows the left label fading at 3.03 s, no label at 3.09 s, and the right label coming in at 3.20 s [D, the r2 press read].
+- "Sample reports" stays where 1.1 left it: bottom left, on the agents line's row, 30 units, at 0.85, clear of the rail (railEdgeOnStage() + 30), to the end. It no longer crosses to beside the card row, where it sat on Women safety. On the 1440x900 end frame it touches no figure, card or line [D; my reading of the lead's "e.g.": the tag's own place from 1.1, on the agents line's row, rather than a new line over the cards, which would sit on Women safety's head].
+- pace.mjs: 1.1 has 3.70 s of motion with a 260 ms tail; 1.2 has 3.60 s with a 300 ms tail. Both pass.
+
+### 2. The T+115 cleanup (commit 3ab2b795)
+
+- Deleted from loop.json, appendix A's list: signals' `legend` (beat 2; history's `legend` stays, b3 reads it after `legend_short`), `strip`, `count_c7`, `count_c28`, `count_c7_place`, `more_than`, `trees`, `s_before`, `list_places`, `list_departments`, `list_slots`, `list_rows`, `called`, `curve_head`, `curve_of`, `days_axis`, `cost_month`, `cost_about`, `cost_a_month`, `cost_ledger`, `cost_average`, `measured`, `basis`, `tile_*` (6) and `bar_*` (4). The step title "What it achieved" was already gone.
+- Also deleted: round 4's `cost_reports` and `simulated` (beat 6), which nothing reads.
+- figs.py's round4 block reads `count_*` and `tile_*` with .get, so it runs without them. The round4 figure stays: data.ts exports it, climb.tsx keeps it as a fallback, and info.dev.tsx reads it.
+- No figure is left that only the deleted words read. Their {{keys}} (BENCH_N, MODEL_DAY90_HITS_M, REPLAY_*) are numbers.json's and are read elsewhere.
+- Kept, because they are read even where check.mjs --unread says they are not: `ex_*`, `dept_*` and `meaning` (figs.py .get), `crews_label` (b5/cover w5), `bins_name`/`*_x` (b6/ready.tsx by suffix), `agent_*`, `why_*`, `words_*` (by prefix).
+- B18 words that no scene reads yet, kept for the lanes: `sev_head`, `note_up` (LIST), `cost_sum`, `cost_under_stage`, `to_pin_s`.
+- Keys nothing on screen reads (check.mjs --unread): 43. Eight (TONIGHT_2..5_PLACE/IN10) are read by nothing at all; the rest only by check.mjs's and figs.py's own round 4 checks. I left them alone, because removing them means removing round 4's checks too.
+- Checks: figs.py --check current; check.mjs and --cleanup pass (round 4's words kept: 0); --words static pass; build 0, tsc -p api 0. On the dev page (5703), check.mjs URL exits 0 and --words URL exits 0.
