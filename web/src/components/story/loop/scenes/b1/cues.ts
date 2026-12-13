@@ -27,19 +27,22 @@ function toNew(k: Knots, old: number): number {
   return n + (old - o)
 }
 
-/** 1.1's warp. Its three reports at about 1.3x (as round 3 played them), the evening between them faster, the pull back
- *  to the hold at 1x; the hold's three words land at 5.55 s, then 2 s of rest. */
+/** 1.1's warp. B18 (rule 1, the lead 22:59): round 4's warp at 0.66 of its length, so the block's motion is under 4 s
+ *  (its three reports at about 2x round 3, the pull back to the hold at 1.5x). Round 4's words: the hold's three words land at 5.55 s; B18 (rule 1, R99): the block ends 300 ms after
+ *  its last motion (5.85 s) and holds there, at rest: the evening's world at old 8,290 is the one 1.2 rises from. */
 export const WARP1: Knots = [
-  [0, 0], [600, 1000], [1700, 2500], [1950, 2950], [2900, 4150], [3900, 6050], [4650, 7050], [5550, 7990], [7550, 9990],
+  [0, 0], [400, 1000], [1120, 2500], [1290, 2950], [1910, 4150], [2570, 6050], [3070, 7050], [3660, 7990], [3960, 8290],
 ]
 export const oldOf1 = (ms: number) => toOld(WARP1, ms)
 export const newOf1 = (old: number) => toNew(WARP1, old)
 
-/** 1.2's warp. The rise and each throw take 0.9 s; the chief reads the bins card while his name is read; the poster pull
- *  back runs a little faster than round 3's; the last landing at 7.17 s, then 2 s of rest. */
+/** 1.2's warp. B18 (rule 1): the gaps between the throws close up (the read-time rule is retired inside a block), the
+ *  rise, the throws and the pull back near round 3's own pace; the last landing at 3.6 s, the block's end 300 ms after.
+ *  Round 4's words: the rise and each throw take 0.9 s; the chief reads the bins card while his name is read; the poster pull
+ *  back runs a little faster than round 3's; the last landing at 7.17 s; B18 (rule 1): the block ends 300 ms after it (7.47 s). */
 export const WARP: Knots = [
-  [0, 0], [450, 450], [1350, 1200], [2100, 2250], [3000, 2900], [3220, 3120], [3550, 3330], [4450, 3620], [4670, 3840],
-  [5370, 4600], [6270, 5050], [7170, 6300], [9170, 8300],
+  [0, 0], [150, 450], [750, 1200], [1050, 2250], [1550, 2900], [1700, 3120], [1800, 3330], [2050, 3620], [2200, 3840],
+  [2400, 4600], [2750, 5050], [3600, 6300], [3900, 6600],
 ]
 /** The old clock's last moment (the camera and every pose are at rest well before it). */
 export const OLD_END = WARP[WARP.length - 1][1]

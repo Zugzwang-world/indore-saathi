@@ -1,0 +1,73 @@
+{
+  "ok": true,
+  "date": "13 Dec 2026",
+  "measured_at": "2026-12-13T22:51:46+05:30",
+  "url": "https://indore-saathi-git-polish-hrizzup.vercel.app",
+  "room": "bench-20261213-2251",
+  "source": "scripts/bench/cost_split.py (B18, The cost measurement)",
+  "per_report_usd": {
+    "claude": 0.00975,
+    "hears": 0.000707,
+    "speaks": 0.00381,
+    "total": 0.014267
+  },
+  "parts": {
+    "claude": "Understands and replies: the anthropic delta / count",
+    "hears": "Hears: the transcribe seconds at the ledger's Scribe price / count",
+    "speaks": "Speaks: the elevenlabs delta less the hearing / count"
+  },
+  "count": 30,
+  "models": {
+    "understand": "claude-sonnet-5-5",
+    "reply": "claude-sonnet-5-5",
+    "plan": "claude-sonnet-5-5",
+    "stt": "scribe_v2",
+    "tts_live": "eleven_v4_turbo"
+  },
+  "prod_models": {
+    "understand": "claude-sonnet-5-5",
+    "reply": "claude-sonnet-5-5",
+    "plan": "claude-sonnet-5-5",
+    "stt": "scribe_v2",
+    "tts_live": "eleven_v4_turbo"
+  },
+  "prices": {
+    "source": "PRICES in web/server/spend.ts, parsed",
+    "scribe": {
+      "key": "scribe_v2_fal",
+      "per_hour": 0.48
+    },
+    "voice": {
+      "key": "eleven_v4_turbo",
+      "per_1k_chars": 0.04
+    }
+  },
+  "spend_before_usd": {
+    "anthropic": 11.9901,
+    "elevenlabs": 4.4625
+  },
+  "spend_after_usd": {
+    "anthropic": 12.2826,
+    "elevenlabs": 4.598
+  },
+  "delta_usd": {
+    "anthropic": 0.2925,
+    "elevenlabs": 0.1355,
+    "total": 0.428
+  },
+  "hearing": {
+    "audio_seconds": 159.0,
+    "usd": 0.0212
+  },
+  "time_to_pin": {
+    "median_ms": 3292,
+    "median_s": "3.3",
+    "pins": 26,
+    "how": "server to_pin_ms, else the client's, over the notes that made a pin (scripts/bench/run.py)"
+  },
+  "check_only": {
+    "voice_chars": 2324,
+    "speaks_by_chars_usd_per_report": 0.003099
+  },
+  "detail": "out/bench/cost-20261213-2251.json"
+}

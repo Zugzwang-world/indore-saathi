@@ -17,6 +17,8 @@ Writes back into web/content/numbers.json, next to the benchmark's keys (every o
     COST_MONTHLY_INR                "91,600"    that figure x the rate, to the nearest 100 rupees, Indian digit grouping
     COST_USD_INR_RATE               "92.4799"   the rate used
     COST_USD_INR_RATE_DATE          "26 Nov 2026"
+    COST_USD_INR_RATE_STAGE         "92.7024"   B18: the stage's rate (chapter 6 only), passed through
+    COST_USD_INR_RATE_STAGE_DATE    "13 Dec 2026"
 
 The benchmark rewrites numbers.json from scratch, so these keys vanish each time it runs: run this again after it (then
 fill.py, then the deck build). The deck, README and form read the keys; nothing here is typed into them by hand.
@@ -74,6 +76,11 @@ def main() -> None:
         "COST_USD_INR_RATE": str(inputs["COST_USD_INR_RATE"]),
         "COST_USD_INR_RATE_DATE": str(inputs["COST_USD_INR_RATE_DATE"]),
     }
+    # B18 (C107): the stage's own dated rate, passed through as it is (chapter 6's economics screen only; the source line
+    # stays in cost_inputs.json and never reaches numbers.json or the screen). The keys above do not change with it.
+    for k in ("COST_USD_INR_RATE_STAGE", "COST_USD_INR_RATE_STAGE_DATE"):
+        if k in inputs:
+            derived[k] = str(inputs[k])
     print(f"cost: {per} USD per report x {derived['COST_VOLUME_REPORTS_PER_MONTH']} reports a month = {usd:.2f} USD "
           f"-> {derived['COST_MONTHLY_USD']} USD, {derived['COST_MONTHLY_INR']} INR at {derived['COST_USD_INR_RATE']} "
           f"({derived['COST_USD_INR_RATE_DATE']})")  # fmt: skip
