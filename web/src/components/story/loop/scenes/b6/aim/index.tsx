@@ -38,14 +38,15 @@ function Arrow({ y, t, at, dur }: { y: number; t: number; at: number; dur: numbe
 }
 
 function Scene({ t, view, uid, fig, say, summit }: SceneArgs): ReactElement {
-  const back = write(t, 0, OPEN.back)
+  const out = write(t, 0, OPEN.out)
+  const back = write(t, OPEN.inAt, OPEN.inDur)
   const lit = write(t, OPEN.litAt, OPEN.litDur)
   const years = OPEN.yearsAt
   return (
     <g>
       <Ground view={view} uid={uid} />
       {/* the economics screen's end frame, letting go */}
-      {back < 1 && <Board t={ECON_LEN} say={say} o={1 - back} />}
+      {out < 1 && <Board t={ECON_LEN} say={say} o={1 - out} />}
       <Street view={view} uid={uid} fig={fig} summit={summit} k={back} dim={0.7} />
       <g opacity={back}>
         <rect x={PANEL.x} y={PANEL.y} width={PANEL.w} height={PANEL.h} rx={22} fill={alpha('#0c0a18', 0.93)} stroke={alpha(C.fg, 0.14)} strokeWidth={2} />

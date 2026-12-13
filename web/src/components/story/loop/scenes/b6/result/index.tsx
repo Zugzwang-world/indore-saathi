@@ -151,23 +151,48 @@ function CardFace({ id, w, h, say }: { id: PartId; w: number; h: number; say: Sa
   )
 }
 
-/** How far a part is through its block: `big` 0..1 while it is large at the centre, `home` 0..1 on its way back. */
+/** How far a part is through its block (the lead's press read, 00:01):
+ *  - `hide` 0..1: the figure, its label, its small print and its sum leave over the block's first 200 ms, before the card
+ *    shows (no frame reads a part's rupees with the figure's "per query", and nothing of the figure shows round the large
+ *    card), and come back only once the card is well on its way home;
+ *  - `show` 0..1: the large card fades in on the cleared ground (opaque), 150 to 450 ms;
+ *  - `inK` 0..1: its scale grows 1.5 to 1.6 over the first 450 ms;
+ *  - the way home moves across before it moves down (side cards) or shrinks before it moves down (the middle card), so a
+ *    moving card keeps at least 24 units from the cards at rest;
+ *  - `big` 0..1 while it is the one on stage, `home` 0..1 overall, `line` its line to its share. */
+const HOME = { side: { x: [0, 0.6], y: [0.3, 0.7], k: [0, 0.8] }, mid: { x: [0, 1], y: [0.2, 0.8], k: [0, 0.6] } } as const
 function phaseOf(id: PartId, t: number) {
   const at = START[id]
+  const back = at + PART.backAt
+  const span = ([a, d]: readonly [number, number]) => write(t, back + a * PART.backDur, d * PART.backDur)
+  const h = id === 'think' ? HOME.mid : HOME.side
+  const home = write(t, back, PART.backDur)
   const inK = write(t, at, PART.in)
-  const home = write(t, at + PART.backAt, PART.backDur)
-  return { shown: t >= at, inK, home, big: inK * (1 - home), line: write(t, at + PART.lineAt, PART.lineDur) }
+  const hide = write(t, at, 200) * (1 - write(t, back + PART.backDur * 0.5, 350))
+  return {
+    shown: t > at, inK, show: write(t, at + 150, 300), home, hx: span(h.x), hy: span(h.y), hk: span(h.k),
+    big: inK * (1 - home), hide, line: write(t, at + PART.lineAt, PART.lineDur),
+  }
+}
+
+/** The card's centre and scale at `t` (stage units). */
+export function cardAt(id: PartId, t: number) {
+  const ph = phaseOf(id, t)
+  const s = SLOT[id]
+  const k0 = BIG.from + (BIG.k - BIG.from) * ph.inK
+  return {
+    k: k0 + (1 - k0) * ph.hk,
+    cx: BIG.x + (s.x + s.w / 2 - BIG.x) * ph.hx,
+    cy: BIG.y + (s.y + s.h / 2 - BIG.y) * ph.hy,
+    w: s.w, h: s.h,
+  }
 }
 
 function OnePart({ id, t, say, dim }: { id: PartId; t: number; say: Say; dim: number }): ReactElement | null {
   const ph = phaseOf(id, t)
-  if (!ph.shown || ph.inK <= 0) return null
+  if (!ph.shown || ph.show <= 0) return null
   const s = SLOT[id]
-  // large at the centre, then back to its slot: the card's centre and scale move together
-  const k0 = BIG.from + (BIG.k - BIG.from) * ph.inK
-  const k = k0 + (1 - k0) * ph.home
-  const cx = BIG.x + (s.x + s.w / 2 - BIG.x) * ph.home
-  const cy = BIG.y + (s.y + s.h / 2 - BIG.y) * ph.home
+  const { k, cx, cy } = cardAt(id, t)
   const L = lineOf(id)
   const lk = ph.line
   return (
@@ -178,7 +203,7 @@ function OnePart({ id, t, say, dim }: { id: PartId; t: number; say: Say; dim: nu
           <rect x={L[0][0] - 5} y={L[0][1] - 5} width={10} height={10} rx={5} fill={alpha(C.fg, 0.75)} />
         </g>
       )}
-      <g opacity={ph.inK * (ph.home >= 1 ? dim : 1)} transform={`translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${k.toFixed(4)}) translate(${-s.w / 2} ${-s.h / 2})`}>
+      <g opacity={ph.show * (ph.home >= 1 ? dim : 1)} transform={`translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${k.toFixed(4)}) translate(${-s.w / 2} ${-s.h / 2})`}>
         <CardFace id={id} w={s.w} h={s.h} say={say} />
       </g>
     </g>
@@ -269,9 +294,10 @@ export function Board({ t, say, o = 1 }: { t: number; say: Say; o?: number }): R
   // while a part is large at the centre, everything else steps back so it is the one thing to read
   const big = Math.max(0, ...PART_IDS.map((id) => phaseOf(id, t).big))
   const dim = 1 - 0.78 * big
+  const hide = Math.max(0, ...PART_IDS.map((id) => phaseOf(id, t).hide))
   return (
     <g opacity={o}>
-      <Figure t={t} say={say} dim={dim} />
+      <Figure t={t} say={say} dim={1 - hide} />
       <Bar t={t} dim={dim} />
       {PART_IDS.map((id) => {
         const mine = phaseOf(id, t)
