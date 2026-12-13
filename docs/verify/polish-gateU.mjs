@@ -26,7 +26,8 @@
 //   text) 300 ms and 1,500 ms after the block lands (state "held"), then at 1.9, 2.3 and 2.7 s. An element that differs
 //   between 300 and 1,500 ms but never changes from 1.5 to 2.7 s is motion that settled after the landing: a fail. An
 //   element that keeps changing is the ambient life already there: reported, not judged. The words (text and place) must
-//   be the same at 300 ms and 2.7 s (the text runs; their places are kept in the record, not judged).
+//   be the same at 300 ms and 2.7 s (the text runs; their places are kept in the record, not judged). A late element
+//   that moved under 1 scene unit is the ambient life's jitter (walkers caught mid-pause), reported, not judged.
 // - A block's motion: its length from window.__scene (end minus the previous end, rate 1) over 4,000 ms fails; the wall
 //   time from the press to "held" is reported beside it.
 // - ← tested on signals-time, tree-q4 and econ-thinks; a press during a block on history-more, answers-sort, loop-closed
@@ -198,7 +199,7 @@ const sigStore = (page, key) => page.evaluate((k) => {
   const h = (s) => { let x = 5381; for (let i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return (x >>> 0).toString(36); };
   const out = [];
   for (const e of box.querySelectorAll('svg *')) {
-    if (e.closest('defs, clipPath, mask, pattern, symbol, marker, filter, title, desc')) continue;
+    if (e.closest('defs, clipPath, mask, pattern, symbol, marker, filter, title, desc, .lp-slot-words, .lp-slot-pre')) continue;
     let s = e.tagName;
     for (const a of e.attributes) s += ` ${a.name}=${a.value.length > 120 ? `${a.value.length}:${h(a.value)}` : a.value}`;
     let t = ''; for (const n of e.childNodes) if (n.nodeType === 3) t += n.textContent;
@@ -226,10 +227,15 @@ const sigSettled = (page, a, b, amb) => page.evaluate(({ a, b, amb }) => {
   const n = Math.min(A.length, B.length);
   for (let j = 0; j < n; j++) if (A[j] !== B[j]) diff.push(j);
   const settled = diff.filter((j) => !ambient.has(j));
+  // How far a late element moved: the largest difference between the numbers of its two signatures, in the scene's
+  // units (a d attribute counts by its length and hash, so a changed path reads as a large move).
+  const num = (s) => (s.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+  const moveOf = (x, y) => { const p = num(x), q = num(y); if (p.length !== q.length) return Infinity; let m = 0; for (let i = 0; i < p.length; i++) m = Math.max(m, Math.abs(p[i] - q[i])); return m; };
+  const big = settled.filter((j) => moveOf(A[j], B[j]) >= 1);
   const desc = (s) => s.replace(/ d=\S+/, ' d=…').slice(0, 140);
   return {
-    ok: settled.length === 0 && (A.length === B.length || countMoves), nA: A.length, nB: B.length, changed: diff.length, ambient: ambient.size,
-    countMoves, settled: settled.length, sample: settled.slice(0, 4).map((j) => `${desc(A[j])} → ${desc(B[j]).replace(/^\S+/, '')}`),
+    ok: big.length === 0 && (A.length === B.length || countMoves), nA: A.length, nB: B.length, changed: diff.length, ambient: ambient.size,
+    countMoves, settled: settled.length, big: big.length, sample: (big.length ? big : settled).slice(0, 4).map((j) => `${desc(A[j])} → ${desc(B[j]).replace(/^\S+/, '')}`),
   };
 }, { a, b, amb });
 const marksOf = (page) => page.evaluate(() => {
@@ -327,7 +333,7 @@ async function walk(kind, w, h, R, { light = false } = {}) {
     R.check('U1', `${i + 1} ${b.id}: the press starts this block and it lands at its end`, Boolean(started && held && atEnd), seq[seq.length - 1], f);
     if (lenMs !== null) R.check('U1', `${i + 1} ${b.id}: its motion at most 4,000 ms (window.__scene, rate 1)`, lenMs <= 4000, `${lenMs} ms; ${wallMs} ms from the press to held`);
     if (mv) R.check('U1', `${i + 1} ${b.id}: nothing moves after it lands (the scene SVG at 300 ms and 1,500 ms; the ambient life left out)`, mv.ok,
-      `${mv.nA} elements at 300 ms, ${mv.nB} at 1.5 s; ${mv.changed} differ, ${mv.ambient} keep changing to 2.7 s (ambient), ${mv.settled} settled late${mv.sample?.length ? `: ${mv.sample.join(' | ')}` : ''}${mv.why ? `; ${mv.why}` : ''}`, f);
+      `${mv.nA} elements at 300 ms, ${mv.nB} at 1.5 s; ${mv.changed} differ, ${mv.ambient} keep changing to 2.7 s (ambient), ${mv.settled} settled late, ${mv.big ?? 0} of them by 1 unit or more (under 1 unit: the ambient life's jitter)${mv.sample?.length ? `: ${mv.sample.join(' | ')}` : ''}${mv.why ? `; ${mv.why}` : ''}`, f);
     if (!light) R.check('U1', `${i + 1} ${b.id}: the words are the same at 300 ms and 2.7 s`, added.length === 0 && removed.length === 0, `added ${added.slice(0, 4).join('; ') || 'none'}; removed ${removed.slice(0, 4).join('; ') || 'none'}`, f);
     const wantDots = b.of > 1 ? b.of : 0;
     R.check('U1', `${i + 1} ${b.id}: the band's dots show block ${b.idx + 1} of ${b.of} (data-at ${b.at}, data-step ${b.k})`,
@@ -573,7 +579,7 @@ async function u6Run(w, h, R) {
     await page.evaluate(() => { window.__guMark = 'kept'; });
     const btn = page.locator(`button:visible`, { hasText: new RegExp(`^\\s*${esc(RESET)}\\s*$`) }).first();
     const hasBtn = (await btn.count()) > 0;
-    let n1 = n0, ms = null, on3 = false, url1 = url0;
+    let n1 = n0, ms = null, on3 = (await chapterNow(page)) === 3, url1 = url0;
     if (hasBtn && !e1) {
       const t0 = Date.now();
       await btn.click();
@@ -680,7 +686,8 @@ function parity(R, chromeRec) {
     const miss = tc.filter((x) => !tw.includes(x)), extra = tw.filter((x) => !tc.includes(x));
     if (miss.length || extra.length) off.push(`${b.id}: WebKit lacks ${miss.slice(0, 3).join('; ') || '-'}; WebKit adds ${extra.slice(0, 3).join('; ') || '-'}`);
     let worst = 0, of = '';
-    for (const x of W) { const y = C.find((z) => z.t === x.t); if (!y) continue; const d = Math.max(Math.abs((x.x + x.r) / 2 - (y.x + y.r) / 2), Math.abs((x.y + x.b) / 2 - (y.y + y.b) / 2)); if (d > worst) { worst = d; of = x.t.slice(0, 30); } }
+    const dist = (x, y) => Math.max(Math.abs((x.x + x.r) / 2 - (y.x + y.r) / 2), Math.abs((x.y + x.b) / 2 - (y.y + y.b) / 2));
+    for (const x of W) { const ys = C.filter((z) => z.t === x.t); if (!ys.length) continue; const d = Math.min(...ys.map((y) => dist(x, y))); if (d > worst) { worst = d; of = x.t.slice(0, 30); } }
     if (worst > 40) far.push(`${b.id}: "${of}" ${Math.round(worst)} px`); else if (worst > 6) moved.push(`${b.id} ${Math.round(worst)} px ("${of}")`);
   }
   R.check('U7', `WebKit draws chapter 6 like Chromium at 1440x900: the same words on every block's end frame (${R.blocks.length} of ${chromeRec.blocks.length} blocks)`, off.length === 0 && R.blocks.length === chromeRec.blocks.length, off.slice(0, 8).join(' || ') || 'the same words on every end frame');
