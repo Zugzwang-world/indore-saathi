@@ -4,10 +4,13 @@
 // the fallback video's path. B8: step 5 opens the story at `/` in the demo room, with a link per chapter; step 6 is the
 // scripted path through the tools if the story misbehaves. B9: step 5's run-sheet follows the final build's chapters. Under them, the last 20 WhatsApp outbox entries (hidden while /api/wa-outbox does not exist).
 // B10: WhatsApp is the next channel, not live, so the room switch (step 2) and the outbox show, and fetch, only with `?wa=1` on the address.
+// B18 (COST): the live check under the lights: one button sends one committed test note through POST /api/turn in a
+// fresh bench- room and lights four steps with their times (heard, understood, replied, spoken). Client only, never a fixture.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import './presenter.css'
-import type { HealthResponse, OutboxResponse, ResetResponse, WaOutboxEntry } from '../../shared/types'
-import { fetchJSON, forceMock, getHealth, getWhatsappRoom, Missing, resetRoom, setWhatsappRoom, type Source } from '../lib/api'
+import type { HealthResponse, OutboxResponse, ResetResponse, TurnEvent, WaOutboxEntry } from '../../shared/types'
+import { fetchJSON, forceMock, getHealth, getWhatsappRoom, Missing, readNdjson, resetRoom, setWhatsappRoom, type Source } from '../lib/api'
+import liveNoteUrl from '../../content/test-notes/audio/n03.mp3?url'
 import { getOpsState, setAutoCrew } from '../lib/ops'
 import { pollVisible } from '../lib/poll'
 import { withRoom } from '../lib/router'
@@ -94,6 +97,150 @@ const ExpandIcon = () => (
     <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
   </svg>
 )
+
+// ---- B18: the live check ----
+
+type CheckKey = 'heard' | 'understood' | 'replied' | 'spoken'
+interface CheckLight { tone: Tone; word: string; detail: string }
+/** The four lights, each lit by its step in the turn's trace. */
+const CHECK_STEPS: { key: CheckKey; name: string; step: string }[] = [
+  { key: 'heard', name: 'Heard', step: 'transcribe' },
+  { key: 'understood', name: 'Understood', step: 'understand' },
+  { key: 'replied', name: 'Replied', step: 'reply' },
+  { key: 'spoken', name: 'Spoken', step: 'voice' },
+]
+/** Display names for the model ids /api/health and the trace report. */
+const MODEL_NAME: Record<string, string> = {
+  scribe_v2: 'Scribe v2', scribe_v3: 'Scribe v3', 'claude-sonnet-5-5': 'Claude Sonnet 5.5', eleven_v4_turbo: 'Eleven v4 Turbo', eleven_v4: 'Eleven v4',
+}
+const CHECK_TIMEOUT_MS = 45_000
+const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`
+const randomId = (n: number) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('')
+/** A fresh bench room per press (ROOM_RE: bench- and up to 20 of [a-z0-9-]), so the note always makes a new pin. */
+const checkRoom = (d: Date) => `bench-live-${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`
+
+type CheckState = {
+  s: 'idle' | 'busy' | 'done' | 'error'
+  lights: Record<CheckKey, CheckLight>
+  room?: string
+  heard?: string
+  pinAt?: number
+  audioBytes?: number
+  totalAt?: number
+  message?: string
+}
+const checkLights = (tone: Tone, word: string): Record<CheckKey, CheckLight> =>
+  Object.fromEntries(CHECK_STEPS.map((c) => [c.key, { tone, word, detail: '' }])) as Record<CheckKey, CheckLight>
+const CHECK_IDLE: CheckState = { s: 'idle', lights: checkLights('grey', 'Not run') }
+
+/** Bytes of a data: URL's payload, without decoding it. */
+function dataUrlBytes(url: string): number | undefined {
+  const i = url.indexOf('base64,')
+  if (!url.startsWith('data:') || i < 0) return undefined
+  const b64 = url.slice(i + 7)
+  return Math.floor((b64.length * 3) / 4) - (b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0)
+}
+
+function LiveCheck({ onDone }: { onDone: () => void }) {
+  const [check, setCheck] = useState<CheckState>(CHECK_IDLE)
+  const abort = useRef<AbortController | null>(null)
+  useEffect(() => () => abort.current?.abort(), [])
+
+  const run = async () => {
+    if (check.s === 'busy') return
+    const ctl = new AbortController()
+    abort.current = ctl
+    const room = checkRoom(new Date())
+    let state: CheckState = { s: 'busy', room, lights: checkLights('amber', 'Working…') }
+    const put = (next: Partial<CheckState>) => { state = { ...state, ...next }; setCheck(state) }
+    const light = (key: CheckKey, l: CheckLight) => put({ lights: { ...state.lights, [key]: l } })
+    setCheck(state)
+    const timer = setTimeout(() => ctl.abort(), CHECK_TIMEOUT_MS)
+    const t0 = performance.now()
+    const at = () => performance.now() - t0
+    try {
+      const audio = new Blob([await (await fetch(liveNoteUrl)).arrayBuffer()], { type: 'audio/mpeg' })
+      const fd = new FormData()
+      fd.set('room', room)
+      fd.set('user', `u-${randomId(10)}`)
+      fd.set('voice', '1')
+      fd.set('audio', audio, 'n03.mp3')
+      const r = await fetch('/api/turn', { method: 'POST', body: fd, signal: ctl.signal, cache: 'no-store' })
+      const ct = r.headers.get('content-type') ?? ''
+      if (!r.ok || !ct.includes('json')) {
+        put({ s: 'error', lights: checkLights('red', 'Not reached'), message: `The live API answered ${r.status}${ct.includes('json') ? '' : ' without a turn (under plain vite /api does not run)'}.` })
+        return
+      }
+      await readNdjson<TurnEvent>(r, (e) => {
+        if (e.type === 'step') {
+          const c = CHECK_STEPS.find((x) => x.step === e.step.step)
+          if (!c) return
+          const model = e.step.model ? MODEL_NAME[e.step.model] ?? e.step.model : ''
+          const d = e.step.detail ?? {}
+          const why = d.reason === 'cap' ? 'stopped at the spend cap' : String(d.error ?? d.reason ?? 'failed')
+          light(c.key, e.step.ok
+            ? { tone: 'green', word: `at ${secs(at())}`, detail: `${model}, took ${secs(e.step.ms)}` }
+            : { tone: 'red', word: 'Failed', detail: `${model}: ${why}` })
+        } else if (e.type === 'heard') put({ heard: e.text })
+        else if (e.type === 'pin') put({ pinAt: at() })
+        else if (e.type === 'audio') put({ audioBytes: dataUrlBytes(e.audio_url) })
+        else if (e.type === 'cap') put({ message: e.message.text })
+        else if (e.type === 'error') put({ message: e.message })
+        else if (e.type === 'done') put({ totalAt: at() })
+      })
+      const lights = { ...state.lights }
+      for (const c of CHECK_STEPS) if (lights[c.key].tone === 'amber') lights[c.key] = { tone: 'red', word: 'Did not run', detail: 'The turn ended without this step.' }
+      const allGreen = CHECK_STEPS.every((c) => lights[c.key].tone === 'green')
+      put({ s: allGreen && state.pinAt !== undefined ? 'done' : 'error', lights })
+    } catch {
+      const lights = { ...state.lights }
+      for (const c of CHECK_STEPS) if (lights[c.key].tone === 'amber') lights[c.key] = { tone: 'red', word: 'No answer', detail: '' }
+      put({ s: 'error', lights, message: ctl.signal.aborted ? `No answer in ${secs(CHECK_TIMEOUT_MS)}.` : 'Saathi could not be reached from this page.' })
+    } finally {
+      clearTimeout(timer)
+      onDone()
+    }
+  }
+
+  return (
+    <section className="live-check" aria-labelledby="lc-h">
+      <div className="lc-head">
+        <div>
+          <h2 id="lc-h">Live check</h2>
+          <p className="pr-help">Sends one recorded test note (the bins at BCC Food Court) through the live AI, in a test room of its own, as a visitor’s voice note goes. One paid turn: run it once before going on stage.</p>
+        </div>
+        <button type="button" className="btn primary big" onClick={run} disabled={check.s === 'busy'}>
+          <Icon name="mic" size={20} />{check.s === 'busy' ? 'Checking…' : check.s === 'idle' ? 'Run the live check' : 'Run it again'}
+        </button>
+      </div>
+      <div className="lights four">
+        {CHECK_STEPS.map((c) => {
+          const l = check.lights[c.key]
+          return (
+            <div key={c.key} className={`light ${l.tone}`}>
+              <span className="lamp" aria-hidden="true" />
+              <div>
+                <p className="light-head"><b>{c.name}</b><span>{l.word}</span></p>
+                {l.detail && <p className="light-detail">{l.detail}</p>}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      <div role="status" aria-live="polite">
+        {check.s === 'done' && (
+          <p className="ok-line">
+            All four answered. Pin stored at {secs(check.pinAt ?? 0)}, the whole turn {secs(check.totalAt ?? 0)}
+            {check.audioBytes !== undefined && `, ${Math.round(check.audioBytes / 1024)} KB of voice`}.
+          </p>
+        )}
+        {check.s === 'error' && <p className="err-line">The live check did not pass{check.message ? `: ${check.message}` : '.'} Shift+F in the story plays the recorded run.</p>}
+        {check.s === 'done' && check.message && <p className="pr-help small">{check.message}</p>}
+        {check.heard && <p className="pr-help small">Heard: “{check.heard}” · room {check.room}</p>}
+      </div>
+    </section>
+  )
+}
 
 type ResetState =
   | { s: 'idle' }
@@ -229,6 +376,8 @@ export default function PresenterPage() {
       </section>
       {healthRead && !health && <p className="pr-note">/api/health did not answer from this page, so all three lights are unknown.</p>}
       {anyRed && <p className="pr-note warn">A light is red. Read “If something fails” in the runbook before anything else.</p>}
+
+      <LiveCheck onDone={() => void readHealth()} />
 
       <ol className="steps">
         <li className={resetDone ? 'step done' : 'step'}>
