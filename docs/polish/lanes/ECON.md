@@ -67,3 +67,23 @@ Fallback (C106: `round5.cost.ok` false or a part's `rupees` null): the same moti
   - `b6s7` to `b6s13`, each at 1920 and 1280;
   - `fallback-b6s7` to `fallback-b6s10`;
   - the contact sheets for 6.8 to 6.10.
+
+## Round 3 (the lead's press read, 00:01), committed de5fff0
+
+The two phases are kept, [F]: each part comes on large, then goes back to its place.
+
+1. **No false sentence.** While a part is large, the figure group leaves completely: "₹X", "per query", the small print and the sum go to 0 over the block's first 200 ms, before the card shows. They return only from halfway along the card's way home, when the card is well below "per query". No frame puts a part's rupees on the figure's line.
+2. **The large card.** It fades in from 150 to 450 ms, opaque, on the cleared ground, so nothing of ₹1.32 or the sum shows through it or past its edges. Its share of the bar stays lit under it.
+3. **The way home.**
+   - The side cards move across before they move down: across over 0 to 60% of the 650 ms, down over 30 to 100%, shrinking over 0 to 80%.
+   - The middle card shrinks first (0 to 60%), then moves down (20 to 100%).
+   - Simulated every 10 ms, the closest a moving card comes to a card at rest is 30 units (Speaks to Understands and replies) and 43 units (Understands and replies to Hears). Both clear the 24 required.
+4. **By 2036.** The economics end frame is gone by 250 ms. The street and the panel come up from 150 to 500 ms, and the panel's first word ("Our aim") starts at 300 ms. At 0.06 s only the economics frame shows, letting go.
+
+- `pace.mjs`: all seven blocks pass, with the same lengths as round 2.
+- `check.mjs`: every number on 6.7 to 6.13 comes from its own data, and none shows a banned word.
+- `check.mjs --words`: all seven are within budget. 6.7's 17 words now pass the check.
+- Frames, in `$OUT5/econ/r3/`:
+  - the films' sheets: `b6s8` to `b6s11`, `-1280-sheet.png`;
+  - end frames: `b6s7` to `b6s13` at 1920 and 1280;
+  - the fallback state: `fallback-b6s7` and `fallback-b6s10`.
