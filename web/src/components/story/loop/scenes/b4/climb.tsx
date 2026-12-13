@@ -137,7 +137,7 @@ function Scene({ t, say }: SceneArgs): ReactElement {
   return (
     <g>
       {/* ---- the equation: 0.203 travels in from the tree screen's panel; the other places wait as outlines ---- */}
-      <Fly text={B.after} x0={ANSWER_AT.x} y0={ANSWER_AT.y} x1={c0} y1={EQ.y} t={t} at={CUE.arrive.at} dur={CUE.arrive.dur} size={ANSWER_AT.size} size1={EQ.size} weight={WEIGHT.big} arc={70} />
+      <Fly text={B.after} x0={ANSWER_AT.x} y0={ANSWER_AT.y} x1={c0} y1={EQ.y} t={t} at={CUE.arrive.at} dur={CUE.arrive.dur} size={ANSWER_AT.size} size1={EQ.size} weight={WEIGHT.big} arc={90} />
       {arrived && <Words x={c0} y={EQ.y} text={B.after} size={EQ.size} weight={WEIGHT.big} tone="bright" anchor="middle" />}
       <g opacity={frame}>
         {L.signs.map((sx, i) => <Words key={i} x={sx} y={EQ.y} text={i === 2 ? '=' : '×'} size={EQ.size} weight={WEIGHT.big} tone="quiet" anchor="middle" />)}
@@ -147,7 +147,7 @@ function Scene({ t, say }: SceneArgs): ReactElement {
       <Place cx={c2} w={L.vw[2]} o={frame * (1 - write(t, endOf(CUE.openFly) - 200, 200))} />
       <Place cx={c3} w={L.vw[3] - 24} o={frame * (1 - prod)} amber />
       {sevLanded && <Words x={c1} y={EQ.y} text={B.severity} size={EQ.size} weight={WEIGHT.big} tone="plain" anchor="middle" />}
-      {openLanded && <Words x={c2} y={EQ.y} text={B.open_after} size={EQ.size} weight={WEIGHT.big} tone="plain" anchor="middle" />}
+      {openLanded && <Words x={c2} y={EQ.y} text={B.open_after} size={EQ.size} weight={WEIGHT.big} tone="bright" anchor="middle" />}
       {prod > 0 && (
         <g opacity={prod} transform={`translate(${c3} ${EQ.y}) scale(${0.92 + 0.08 * prod}) translate(${-c3} ${-EQ.y})`}>
           <rect x={c3 - L.vw[3] / 2 - 2} y={EQ.y - EQ.size * 0.84} width={L.vw[3] + 4} height={EQ.size * 1.12} rx={10} fill={alpha(C.accent, 0.12)} stroke={alpha(C.accent, 0.6)} strokeWidth={2.5} />
@@ -158,7 +158,7 @@ function Scene({ t, say }: SceneArgs): ReactElement {
       <g opacity={write(t, CUE.slip.at, CUE.slip.dur)} transform={`translate(0 ${(1 - write(t, CUE.slip.at, CUE.slip.dur)) * 14})`}>
         <Slip x={c2 - SLIP.size * 0.36} y={SLIP.y} size={SLIP.size} bright />
       </g>
-      <Fly text={B.open_after} x0={c2} y0={SLIP.y - SLIP.size - 8} x1={c2} y1={EQ.y} t={t} at={CUE.openFly.at} dur={CUE.openFly.dur} size={PT.head} size1={EQ.size} weight={WEIGHT.big} arc={16} trail={false} tone="plain" />
+      <Fly text={B.open_after} x0={c2} y0={SLIP.y - SLIP.size - 8} x1={c2} y1={EQ.y} t={t} at={CUE.openFly.at} dur={CUE.openFly.dur} size={PT.head} size1={EQ.size} weight={WEIGHT.big} arc={16} trail={false} tone="bright" />
       {/* the note: what the report changed (block 3), completed by the climb (block 4) */}
       {noteBefore && <Line x={EQ.x} y={NOTE_Y[0]} parts={[{ text: `(${noteBefore}`, o: nk, tone: 'plain' }, noteRank && rk >= 0.5 ? { text: ':', o: rk * 2 - 1 } : { text: ')', o: nk * (1 - Math.min(1, rk * 2)) }]} />}
       {noteBefore && noteRank && <Line x={EQ.x} y={NOTE_Y[1]} parts={[{ text: `${noteRank})`, o: rk, tone: 'bright', weight: WEIGHT.head }]} />}

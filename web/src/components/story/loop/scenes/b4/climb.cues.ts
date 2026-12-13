@@ -6,7 +6,7 @@
 // Block 1  list-arrive    0 → 1400
 //   0        0.203 rests where the tree screen left it (TREE's ANSWER_AT), unrounded
 //   0-1200   it travels to the equation's first place, shrinking to the equation's size              lands 1200
-//   150-650  the equation's frame: three empty outlines, × × =, the four names under the places    lands 650
+//   800-1300 the equation's frame writes in around it: three empty outlines, × × =, the four names    lands 1300
 // Block 2  list-severity  1400 → 3700
 //   1400-1900  a branch line draws from the severity place up and right to a spine beside the list
 //   1500-2290  the eight departments write in, most severe first (icon in its colour, name, pips, weight;
@@ -33,7 +33,7 @@ export const endOf = (q: Cue) => q.at + q.dur
 export const CUE = {
   // block 1
   arrive: c(0, 1200),
-  frame: c(150, 500),
+  frame: c(800, 500),
   // block 2
   branch: c(1400, 500),
   rows: c(1500, 300),
