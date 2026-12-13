@@ -153,6 +153,30 @@ export function say(beat: number, key: string): string {
   return fill(s)
 }
 
+/** B18: say(beat, key) with each {name} filled from `vars` (round5's strings: say(4, 'note_rank') with round5.note).
+ *  {{KEY}} is still fig()'s. In dev a {name} left unfilled throws; in production the label is ''. */
+export function sayWith(beat: number, key: string, vars: Record<string, string>): string {
+  let gone = false
+  const out = say(beat, key).replace(/\{(\w+)\}/g, (_, k: string) => {
+    const v = vars[k]
+    if (v === undefined || v === '') { gone = true; return '' }
+    return v
+  })
+  if (gone && import.meta.env.DEV) throw new Error(`sayWith: ${key} for beat ${beat} has a {name} vars does not fill`)
+  return gone ? '' : out
+}
+
+/** B18: a top-level word map of loop.json (`place_names`, `tech_names`, `stage`), one entry, filled. '' when absent. */
+export function sayTop(map: 'place_names' | 'tech_names' | 'stage', key: string): string {
+  const m = (WORDS as unknown as Record<string, Record<string, string> | undefined>)[map]
+  const s = m?.[key]
+  if (typeof s !== 'string') {
+    if (import.meta.env.DEV) throw new Error(`sayTop: no ${map}.${key}`)
+    return ''
+  }
+  return fill(s)
+}
+
 /** A beat's steps (1..6), each with its words filled: id, name, line, rate (C26: on stage a step lasts its length / rate)
  *  and hold (C35: false plays on into the next step). [] outside 1..6. */
 export function stepsOf(beat: number): StepWords[] {
