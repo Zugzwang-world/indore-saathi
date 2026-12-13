@@ -3,20 +3,14 @@
 //   tree  6 blocks, TREE: `export const part: Part` from one.tsx (blocks tree-q1 .. tree-q5, tree-answer)
 //   list  4 blocks, LIST: `export const part: Part` from climb.tsx (blocks list-arrive, list-severity, list-priority,
 //         list-climb)
-// The backdrop (the machine sky) is drawn here, behind both: a screen's Scene draws no backdrop of its own. Until a lane
-// exports its `part`, round 4's step stands in, cut into loop.json's blocks (asScreen).
+// The backdrop (the machine sky) is drawn here, behind both: a screen's Scene draws no backdrop of its own. This file
+// imports only `part` from each; until a lane's part has its blocks, asScreen cuts it into loop.json's.
 import type { ReactElement } from 'react'
 import { TIME } from '../../art'
-import { asScreen, beatOfParts, type Part } from '../../engine/parts'
+import { asScreen, beatOfParts } from '../../engine/parts'
 import type { SceneArgs, SceneModule } from '../../engine/types'
-import * as climbMod from './climb'
-import { CLIMB, ONE } from './cues'
-import * as oneMod from './one'
-
-const legacyTree: Part = { id: 'one-tree', len: ONE.len, Scene: ({ t, say }: SceneArgs) => <oneMod.OneTree t={t} say={say} /> }
-const legacyList: Part = { id: 'climb', len: CLIMB.len, Scene: ({ t, say }: SceneArgs) => <climbMod.Climb t={t} say={say} /> }
-const tree = (oneMod as unknown as { part?: Part }).part ?? legacyTree
-const list = (climbMod as unknown as { part?: Part }).part ?? legacyList
+import { part as list } from './climb'
+import { part as tree } from './one'
 
 function Sky({ v, uid }: { v: SceneArgs['view']; uid: string }) {
   const sky = TIME.machine.sky

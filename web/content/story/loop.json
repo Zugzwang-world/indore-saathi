@@ -27,7 +27,10 @@
         "agent_streetlights": "Streetlights",
         "agent_event_ops": "Event ops",
         "follow": "We follow this one.",
-        "agents_label": "{{AGENTS_N_WORD_CAP}} AI agents · {{SUMMIT_AGENTS_N_WORD_CAP}} on tonight's reports"
+        "agents_label": "{{AGENTS_N_WORD_CAP}} AI agents · {{SUMMIT_AGENTS_N_WORD_CAP}} on tonight's reports",
+        "word_garbage": "Bins overflowing",
+        "word_traffic": "Jam at Gate 2",
+        "word_dark": "Dark road"
       },
       "steps": [
         {
@@ -71,7 +74,8 @@
         "why_now": "What is already open here?",
         "legend": "Bright: changed by this report.",
         "end": "{{SIGNALS_N}} signals for the models. Every report becomes the same {{SIGNALS_N}}.",
-        "end_label": "{{SIGNALS_N}} signals for the models"
+        "end_label": "{{SIGNALS_N}} signals for the models",
+        "photo": "Sample photo"
       },
       "steps": [
         {
@@ -160,7 +164,10 @@
         "legend_short": "Highlighted: real places and dates. Reports simulated.",
         "q_reports": "Reports tonight?",
         "q_fix": "Hours to fix?",
-        "h_fix": "Hours to fix"
+        "h_fix": "Hours to fix",
+        "ex_1": "Bins overflowing at the food court.",
+        "ex_2": "Dustbin bhar gaye, kachra bahar.",
+        "ex_5": "Garbage piling up behind the stalls."
       },
       "steps": [
         {
@@ -226,7 +233,12 @@
         "list_places": "places",
         "list_departments": "departments",
         "list_slots": "slots",
-        "list_rows": "rows"
+        "list_rows": "rows",
+        "tonight": "Tonight:",
+        "meaning": "bins · BCC Food Court · {slot}",
+        "sev_head": "Severity, by department",
+        "note_before": "{priority_before} before the report",
+        "note_rank": "up {places_up} places, rank {rank_before} → {rank_after}"
       },
       "steps": [
         {
@@ -455,7 +467,16 @@
         "tile_named": "trouble spots named ahead",
         "tile_named_origin": "of {{MODEL_DAY90_HITS_M}}, nights it never saw",
         "tile_fix": "report to fix",
-        "tile_fix_origin": "{{REPLAY_TEST_DAYS}} nights, {{REPLAY_CREWS_N}} crews"
+        "tile_fix_origin": "{{REPLAY_TEST_DAYS}} nights, {{REPLAY_CREWS_N}} crews",
+        "per_query": "per query",
+        "rate_date": "({{COST_STAGE_RATE_DATE}})",
+        "cost_sum": "{{COST_STAGE_USD}} USD × {{COST_STAGE_RATE}} ₹ per USD",
+        "cost_under_stage": "AI cost. Measured on {{COST_STAGE_N}} test reports.",
+        "part_hear": "Hears",
+        "part_think": "Understands and replies",
+        "part_speak": "Speaks",
+        "to_pin": "voice note to pin",
+        "to_pin_s": "{{COST_STAGE_TO_PIN_S}} s"
       },
       "steps": [
         {
@@ -595,7 +616,6 @@
   "labels": {
     "start": "Start"
   },
-  "signals_show": "all",
   "pace": 1,
   "_note_pace": "B16: `pace` multiplies every step's rate on stage (0.85 plays the whole chapter 15% slower). One number for the founder.",
   "bcc_rows": "model_top",
@@ -607,5 +627,18 @@
     "recorded": "Recorded run",
     "recorded_tag": "Recorded",
     "stall": "Slow connection. Shift+F plays the recorded run."
-  }
+  },
+  "place_names": {
+    "centre": "Brilliant Convention Centre",
+    "part_food_court": "food court",
+    "part_parking_road": "parking road",
+    "part_gate_2": "Gate 2"
+  },
+  "tech_names": {
+    "scribe_v2": "Scribe v2",
+    "scribe_v3": "Scribe v3",
+    "claude-sonnet-5-5": "Claude Sonnet 5.5",
+    "eleven_v4_turbo": "Eleven v4 Turbo"
+  },
+  "_note_b18_figs": "B18 FIGS: `place_names` (C114: a centre row reads `centre`, its part on a second line), `tech_names` (/api/health's `models` ids to the names on the economics screen), beat 1 word_*, beat 3 ex_* (the history's three examples, six words at most), appendix A's words in beats 2, 4 and 6. `{name}` in a label is filled by sayWith() from round5's strings; `{{KEY}}` by fig(). `signals_show` is retired: all 18 show, none is marked."
 }
