@@ -248,6 +248,7 @@ export function Aside({ o = 1, y = EM_Y }: { o?: number; y?: number }): ReactEle
   )
 }
 
+/** Rows that climb step a little to the right as they pass the ones going down (so the two streams read apart). */
 /** Row i's top at sort progress k (round5.rows' order at 0, round5.sorted's at 1). */
 export const rowYAt = (i: number, k: number) => rowTop(i) + (rowTop(POS[i]) - rowTop(i)) * k
 
@@ -263,7 +264,7 @@ export function Table({ s, fold = 0, right = GEOM.right, dy, extra, emO = 1 }: {
       {order.map(({ r, i, d }) => {
         const y = rowYAt(i, s.sort) + (dy ? dy(POS[i]) : 0)
         return (
-          <g key={r.key}>
+          <g key={r.key} transform={moving && POS[i] < i ? `translate(${(28 * Math.sin(s.sort * Math.PI)).toFixed(1)} 0)` : undefined}>
             <TableRow r={r} y={y} s={s} i={i} fold={fold} right={right} plate={moving && d > 0 ? Math.sin(s.sort * Math.PI) : 0} />
             {extra?.(r, i, y)}
           </g>
