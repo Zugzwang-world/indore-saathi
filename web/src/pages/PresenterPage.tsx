@@ -168,7 +168,7 @@ function LiveCheck({ onDone }: { onDone: () => void }) {
       const r = await fetch('/api/turn', { method: 'POST', body: fd, signal: ctl.signal, cache: 'no-store' })
       const ct = r.headers.get('content-type') ?? ''
       if (!r.ok || !ct.includes('json')) {
-        put({ s: 'error', lights: checkLights('red', 'Not reached'), message: `The live API answered ${r.status}${ct.includes('json') ? '' : ' without a turn (under plain vite /api does not run)'}.` })
+        put({ s: 'error', lights: checkLights('red', 'Not reached'), message: `the live API answered ${r.status}${ct.includes('json') ? '' : ' without a turn (under plain vite /api does not run)'}.` })
         return
       }
       await readNdjson<TurnEvent>(r, (e) => {
@@ -191,11 +191,13 @@ function LiveCheck({ onDone }: { onDone: () => void }) {
       const lights = { ...state.lights }
       for (const c of CHECK_STEPS) if (lights[c.key].tone === 'amber') lights[c.key] = { tone: 'red', word: 'Did not run', detail: 'The turn ended without this step.' }
       const allGreen = CHECK_STEPS.every((c) => lights[c.key].tone === 'green')
-      put({ s: allGreen && state.pinAt !== undefined ? 'done' : 'error', lights })
+      const red = CHECK_STEPS.filter((c) => lights[c.key].tone === 'red').map((c) => c.name.toLowerCase())
+      const why = state.message ?? (!allGreen ? `${red.join(', ')} did not pass` : state.pinAt === undefined ? 'no pin was stored' : undefined)
+      put({ s: allGreen && state.pinAt !== undefined ? 'done' : 'error', lights, message: why })
     } catch {
       const lights = { ...state.lights }
       for (const c of CHECK_STEPS) if (lights[c.key].tone === 'amber') lights[c.key] = { tone: 'red', word: 'No answer', detail: '' }
-      put({ s: 'error', lights, message: ctl.signal.aborted ? `No answer in ${secs(CHECK_TIMEOUT_MS)}.` : 'Saathi could not be reached from this page.' })
+      put({ s: 'error', lights, message: ctl.signal.aborted ? `no answer in ${secs(CHECK_TIMEOUT_MS)}.` : 'Saathi could not be reached from this page.' })
     } finally {
       clearTimeout(timer)
       onDone()
@@ -234,7 +236,7 @@ function LiveCheck({ onDone }: { onDone: () => void }) {
             {check.audioBytes !== undefined && `, ${Math.round(check.audioBytes / 1024)} KB of voice`}.
           </p>
         )}
-        {check.s === 'error' && <p className="err-line">The live check did not pass{check.message ? `: ${check.message}` : '.'} Shift+F in the story plays the recorded run.</p>}
+        {check.s === 'error' && <p className="err-line">The live check did not pass{check.message ? `: ${check.message.replace(/[.!?]?$/, '.')}` : '.'} Shift+F in the story plays the recorded run.</p>}
         {check.s === 'done' && check.message && <p className="pr-help small">{check.message}</p>}
         {check.heard && <p className="pr-help small">Heard: “{check.heard}” · room {check.room}</p>}
       </div>
