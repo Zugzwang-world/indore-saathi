@@ -606,7 +606,7 @@ async function mp4() {
     const { ctx, page, errors } = await open(w, h, 'chapter&capture')
     errs = errors
     i = await holdFor(page, dir, i, (built ?? 0) + holdMs, 0)
-    for (let guard = 0; guard < 16; guard++) {
+    for (let guard = 0; guard < 64; guard++) {
       await page.evaluate(() => window.__loop.next())
       const s = await page.evaluate(() => window.__loop.snap())
       if (s.at >= 7) {
@@ -760,7 +760,7 @@ async function words() {
     // The arrival, built (life well on).
     await page.evaluate(() => window.__seek(0, 8000))
     if (want('arrival')) await measure('arrival')
-    for (let i = 1; i <= 15; i++) {
+    for (let i = 1; i <= 60; i++) {
       await page.evaluate(() => window.__loop.next())
       const s0 = await page.evaluate(() => window.__loop.snap())
       if (s0.at >= 1 && s0.at <= 6) {
