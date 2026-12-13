@@ -783,6 +783,8 @@ export default function StoryPage() {
     stop()
     stopAll()
     clearStall()
+    // The spotlight's queue of his old reports' beats goes too (the one on screen ends with stop's clear).
+    handQ.current = []
     pinsQuiet.current = Infinity
     let failed: string | undefined
     try { await resetSandbox(room, true) } catch (e) { failed = errText(e) }
