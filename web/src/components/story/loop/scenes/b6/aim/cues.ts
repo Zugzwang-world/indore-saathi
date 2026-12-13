@@ -1,9 +1,12 @@
-// Press 10's cue sheet, "The result, 2036" (B16 RESULT; beat 6 step 3, `aim`). Written before the scene (C79). The three
-// pairs are rows of one table (today on the left, 2036 on the right) under its header row, "Our aim": the header has its
-// read time, the pairs land 1.4 s apart (the brief's row rule). Times come from `lay` (result/cues.ts), so paceOf() passes by construction.
-import type { CueSheet } from '../../../kit/info'
+// "By 2036" (B18 ECON; beat 6's third screen; docs/briefs/B18-final-polish.md, "By 2036"). The cue sheet: three blocks,
+// one press each (R99), every time in ms from the screen's start; words and layout as round 4.
+//
+//   1 aim-1  0 .. 1500     the economics end frame lets go, the street comes up behind, the panel; "Our aim"; 2026 and
+//                          2036 (2036 lights, and the loop's year row lights 2036 with it); the first pair
+//   2 aim-2  1500 .. 2200  the second pair: its arrow draws, both sides write in
+//   3 aim-3  2200 .. 2900  the third pair
+import type { Block } from '../../../engine/parts'
 import { fig, say } from '../../../figs'
-import { bare, lay, lastOf, type Item } from '../result/cues'
 
 const safe = (f: () => string) => { try { return f() } catch { return '' } }
 const s6 = (k: string) => safe(() => say(6, k))
@@ -19,25 +22,23 @@ export const PAIRS: [string, string][] = [
   [s6('pair3_now'), s6('pair3_then')],
 ]
 
-/** Press 10 at most 7 s at rate 1 (lead, 00:28). "Our aim" is the header row of the pairs table; the two column heads
- *  (2026, 2036) land with the first pair; the pairs land 1.4 s apart (lead, 00:34). Every write is 450 ms on the 100 ms
- *  grid, so the gaps are exact and need no margin. */
-export const ITEMS: Item[] = lay(50, [
-  { id: 'head', kind: 'row', table: 'pairs', dur: 450, words: s6('aim') },
-  // the second pair takes 1350 ms: "180 days" lifts out of press 9's strip, below the card, into the row (a 900 ms travel,
-  // R74), then the rest writes in beside it
-  ...PAIRS.map(([a, b], i) => ({
-    id: `pair${i + 1}`, kind: 'row' as const, table: 'pairs', dur: i === 1 ? 1350 : 450,
-    words: i === 0 ? `${NOW} ${THEN} ${a} ${b}` : `${a} ${b}`,
-  })),
-], 0)
-
-export const AT: Record<string, number> = Object.fromEntries(ITEMS.map((x) => [x.id, x.at]))
-export const DUR: Record<string, number> = Object.fromEntries(ITEMS.map((x) => [x.id, x.dur]))
-
-export const SHEET: CueSheet = {
-  id: 'aim',
-  len: Math.ceil((lastOf(ITEMS) + 2000) / 100) * 100,
-  // the words as the rule reads them: signs are not words (bare), so paceOf agrees with pace.mjs before KIT matches it
-  cues: ITEMS.map(({ id: _id, gap: _gap, ...cue }) => ({ ...cue, words: bare(cue.words).replace(/\s+/g, " ").trim(), note: _id })),
+/** Block 1's landings. */
+export const OPEN = {
+  /** the economics end frame lets go; the street and the panel come up */
+  back: 500,
+  headAt: 300, headDur: 450,
+  yearsAt: 550, yearsDur: 450,
+  /** 2036 lights (and the ring's year row with it) */
+  litAt: 800, litDur: 500,
 }
+/** A pair, from its block's start: the arrow draws, both sides write in. */
+export const PAIR = { arrowAt: 0, arrowDur: 450, wordsAt: 50, wordsDur: 450 }
+/** Each pair's start (pair 1 lands inside block 1). */
+export const PAIR_AT = [800, 1500, 2200]
+
+export const BLOCKS: Block[] = [
+  { id: 'aim-1', end: 1500 },
+  { id: 'aim-2', end: 2200 },
+  { id: 'aim-3', end: 2900 },
+]
+export const LEN = BLOCKS[BLOCKS.length - 1].end
