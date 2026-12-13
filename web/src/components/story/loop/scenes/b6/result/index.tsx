@@ -60,14 +60,18 @@ function cardH(id: PartId): number {
   const r = rowsOf(id)
   return ROW.head + ROW.tech + (r.rupees ? ROW.rupees : 0) + (r.pin ? ROW.pin : 0) + ROW.foot
 }
-const SIDE_H = Math.max(cardH('hear'), cardH('speak'))
+/** The three cards stand on one row under the bar, one height, equal gaps (the lead's round 2 list, item 1). */
+const CARD_H = Math.max(...PART_IDS.map(cardH))
+const CARD_Y = 590
 const SLOT: Record<PartId, { x: number; y: number; w: number; h: number }> = {
-  hear: { x: 20, y: 540, w: 420, h: SIDE_H },
-  think: { x: 480, y: 540 + SIDE_H - cardH('think'), w: 640, h: cardH('think') },
-  speak: { x: 1160, y: 540, w: 420, h: SIDE_H },
+  hear: { x: 0, y: CARD_Y, w: 420, h: CARD_H },
+  think: { x: 480, y: CARD_Y, w: 640, h: CARD_H },
+  speak: { x: 1180, y: CARD_Y, w: 420, h: CARD_H },
 }
-/** Where a part sits large, held at the centre before it goes back. */
-const BIG = { x: 800, y: 450, from: 1.5, k: 1.6 }
+/** Where a part sits large, held at the centre before it goes back: just above the bar, so its own share, lit under it,
+ *  shows which part of the figure it is. */
+const BIG_K = 1.6
+const BIG = { x: 800, y: Math.round(BAR.y - 18 - (CARD_H * BIG_K) / 2), from: 1.5, k: BIG_K }
 
 /** Each part's share of the bar, left to right in the order a query goes through them (Hears, Understands and replies,
  *  Speaks). The rupees are read as numbers only for the lengths; what is drawn is the string. */
@@ -84,14 +88,30 @@ const SHARES: Record<PartId, { x0: number; x1: number }> = (() => {
   })
   return out
 })()
-/** Where a part's line leaves the bar (its share's middle, under the bar) and where it meets the card. Unmeasured: the
- *  bar's two ends and its middle, so nothing suggests an amount. */
-function lineOf(id: PartId): { x0: number; y0: number; x1: number; y1: number } {
+/** Where the side cards' lines turn, between the bar and the cards. */
+const ELBOW_Y = Math.round((BAR.y + BAR.h + CARD_Y) / 2)
+/** A part's line: it leaves its own share's centre, under the bar, and meets its card's top. The middle card's runs
+ *  straight down; the side cards' turn once each way (down, across, down to the card's centre). Unmeasured: the bar's
+ *  two ends and its middle, so nothing suggests an amount. */
+function lineOf(id: PartId): [number, number][] {
   const s = SLOT[id]
   const mid = MEASURED ? (SHARES[id].x0 + SHARES[id].x1) / 2 : id === 'hear' ? BAR.x + 24 : id === 'speak' ? BAR.x + BAR.w - 24 : BAR.x + BAR.w / 2
   const y0 = BAR.y + BAR.h + 2
-  if (id === 'think') return { x0: mid, y0, x1: Math.min(s.x + s.w - 40, Math.max(s.x + 40, mid)), y1: s.y }
-  return { x0: mid, y0, x1: id === 'hear' ? s.x + s.w - 70 : s.x + 70, y1: s.y }
+  if (id === 'think' && mid > s.x + 30 && mid < s.x + s.w - 30) return [[mid, y0], [mid, s.y]]
+  const cx = s.x + s.w / 2
+  return [[mid, y0], [mid, ELBOW_Y], [cx, ELBOW_Y], [cx, s.y]]
+}
+/** The first `k` (0..1) of a polyline, by length. */
+function partial(pts: [number, number][], k: number): string {
+  const segs = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]))
+  let left = segs.reduce((x, y) => x + y, 0) * k
+  const out: [number, number][] = [pts[0]]
+  for (let i = 0; i < segs.length && left > 0; i++) {
+    const u = Math.min(1, left / (segs[i] || 1))
+    out.push([pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u])
+    left -= segs[i]
+  }
+  return out.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ')
 }
 
 // ---- one part ------------------------------------------------------------------------------------------------------------
@@ -154,8 +174,8 @@ function OnePart({ id, t, say, dim }: { id: PartId; t: number; say: Say; dim: nu
     <g>
       {lk > 0 && (
         <g opacity={dim}>
-          <line x1={L.x0} y1={L.y0} x2={L.x0 + (L.x1 - L.x0) * lk} y2={L.y0 + (L.y1 - L.y0) * lk} stroke={alpha(C.fg, 0.5)} strokeWidth={2.5} strokeLinecap="round" />
-          <rect x={L.x0 - 5} y={L.y0 - 5} width={10} height={10} rx={5} fill={alpha(C.fg, 0.7)} />
+          <path d={partial(L, lk)} fill="none" stroke={alpha(C.fg, 0.5)} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+          <rect x={L[0][0] - 5} y={L[0][1] - 5} width={10} height={10} rx={5} fill={alpha(C.fg, 0.75)} />
         </g>
       )}
       <g opacity={ph.inK * (ph.home >= 1 ? dim : 1)} transform={`translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${k.toFixed(4)}) translate(${-s.w / 2} ${-s.h / 2})`}>
@@ -219,19 +239,25 @@ function Figure({ t, say, dim }: { t: number; say: Say; dim: number }): ReactEle
   )
 }
 
-/** The bar that is the whole figure: its outline draws as the first part goes back to its place, and each part's share
- *  fills as that part goes back (unmeasured: the outline alone, whole). */
+/** The bar that is the whole figure. Its outline draws as the first part comes on; each part's share fills and lights as
+ *  that part comes on large (it stands a little taller and full bright while its card is the one on stage), then settles
+ *  as the card goes back to its place (the lead's round 2 list, item 2). Unmeasured: the outline alone, whole. */
 function Bar({ t, dim }: { t: number; dim: number }): ReactElement | null {
-  const k = write(t, START.hear + PART.backAt, PART.backDur)
+  const k = write(t, START.hear, PART.in)
   if (k <= 0) return null
   return (
-    <g opacity={dim}>
-      <rect x={BAR.x} y={BAR.y} width={BAR.w * k} height={BAR.h} rx={BAR.h / 2} fill="none" stroke={alpha(C.accent, 0.45)} strokeWidth={2} />
+    <g>
+      <rect x={BAR.x} y={BAR.y} width={BAR.w * k} height={BAR.h} rx={BAR.h / 2} fill="none" stroke={alpha(C.accent, 0.45)} strokeWidth={2} opacity={dim} />
       {MEASURED && PART_IDS.map((id) => {
-        const f = write(t, START[id] + PART.backAt, PART.backDur)
-        if (f <= 0) return null
+        const ph = phaseOf(id, t)
+        const f = ph.inK
+        if (!ph.shown || f <= 0) return null
         const s = SHARES[id]
-        return <rect key={id} x={s.x0} y={BAR.y} width={Math.max(0, (s.x1 - s.x0) * f)} height={BAR.h} rx={Math.min(BAR.h / 2, (s.x1 - s.x0) / 2)} fill={C.accent} opacity={0.9} />
+        const lift = 8 * ph.big
+        return (
+          <rect key={id} x={s.x0} y={BAR.y - lift / 2} width={Math.max(0, (s.x1 - s.x0) * f)} height={BAR.h + lift}
+            rx={Math.min((BAR.h + lift) / 2, (s.x1 - s.x0) / 2)} fill={C.accent} opacity={ph.big > 0 ? 0.9 + 0.1 * ph.big : 0.9 * dim} />
+        )
       })}
     </g>
   )

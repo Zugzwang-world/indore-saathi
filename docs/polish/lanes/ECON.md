@@ -53,3 +53,17 @@ Fallback (C106: `round5.cost.ok` false or a part's `rupees` null): the same moti
 ## Frames (round 1)
 
 `$OUT5/econ/r1/` (`OUT5=/Users/hrishikesh/code/indore-saathi/.claude/worktrees/polish/out/polish`): `b6s7` to `b6s13`, each `-1920-end.png` and `-1280-end.png` (the measured state, round5 at polish 6e62f0b); `fallback-b6s7` to `fallback-b6s10` (C106's state, from `?econ=fallback`). Before: `$OUT5/econ/before/`.
+
+## Round 2 (the lead's list, 23:24), committed a27b921
+
+1. The cards stand on one row: one top, one height, equal 60-unit gaps, spanning the full width (0 to 1600). Understands and replies' line drops straight down from its share. The side cards' lines turn: down, across, then down to the card's centre.
+2. Each line leaves its own share's centre, marked with a small dot. While a part is large, it sits just above the bar, not over it. Its share fills, stands 8 units taller and lights at full strength under it while everything else is at 22%. The share settles as the card goes back. The outline draws as the first part comes on.
+3. "voice note to pin:" is now drawn apart from its "3.3 s", inside the Hears card, at 32 units (about 21 px at 1280x720). [ask] FIGS could carry "3.3 s" with its unit, so the scene writes no " s".
+4. The seam between the two screens: the economics end frame and By 2036's first frame were captured at the same beat ms (26750) at 1920x1080 and compared. The scene is identical. 0.11% of pixels differ, all in the band (the lead's): the ring's dots, the block dots and the band's rule. One frame later, 4.9% differ as the economics frame begins to let go. Files are in `$OUT5/econ/r2/seam/`: `econ-end-1920.png`, `aim-first-1920.png`, `aim-first+1f-1920.png`, `diff-first.png`, `diff-1f.png`.
+- `pace.mjs` passes all seven blocks: 6.7 1.70 s; 6.8 to 6.10 2.25 s each; 6.11 1.50 s; 6.12 and 6.13 0.70 s each. Each By 2036 block now ends 200 ms after its last motion: the next pair drew an empty group at its block's very first ms, which the probe read as motion.
+- `check.mjs`: every number on 6.7 to 6.13 comes from its own data, and none shows a banned word.
+- `check.mjs --words`: only 6.7 fails, at 17 words. The lead accepted that at 23:24 [D].
+- Frames in `$OUT5/econ/r2/`:
+  - `b6s7` to `b6s13`, each at 1920 and 1280;
+  - `fallback-b6s7` to `fallback-b6s10`;
+  - the contact sheets for 6.8 to 6.10.
