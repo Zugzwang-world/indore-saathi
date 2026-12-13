@@ -115,3 +115,8 @@ export const CLIMB: Timed = lay('climb', [
 export const PACE = [...paceOf(ONE.sheet), ...paceOf(CLIMB.sheet)]
 /** The sum's one landing, as KIT's sumTimes() has it (a check that the sheet and the kit agree). */
 export const SUM_LANDS = sumTimes({ factors: [{ value: '', name: '' }, { value: '', name: '' }, { value: '', name: '' }], at: CLIMB.at('sum'), step: 0, slide: SUM_SLIDE, productAt: CLIMB.at('sum') })
+
+/** B18 (the lead, shared with LIST): where 0.203 rests at the end of the tree screen, in the scene's 1600x900 units: the
+ *  centre of the figure's baseline and its font size. TREE moves it to its answer panel and keeps the name; LIST starts
+ *  its figure here and imports nothing else from this file. */
+export const ANSWER_AT = { x: 1260, y: 700, size: 120 }

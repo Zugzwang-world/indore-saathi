@@ -213,3 +213,8 @@ function Row({ r, t, x, y, ours, rank }: { r: ClimbMove; t: number; x: number; y
     </g>
   )
 }
+
+// ---- B18 (the lead's stand-in until LIST lands): the screen as a Part; b4/index.tsx imports only this. ----------------
+import type { Part } from '../../engine/parts'
+import type { SceneArgs } from '../../engine/types'
+export const part: Part = { id: 'climb', len: CLIMB.len, Scene: ({ t, say }: SceneArgs) => <Climb t={t} say={say} /> }

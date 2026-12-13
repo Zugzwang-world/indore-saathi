@@ -328,6 +328,8 @@ export function ringQuiet(s: LoopSnap): number {
   const own = q ? q.k * ease((s.t - start - q.at) / (q.dur ?? 600)) : 0
   const before = s.step > 0 ? stepsOf(s.at)[s.step - 1] : s.at > 1 ? stepsOf(s.at - 1)[stepsOf(s.at - 1).length - 1] : undefined
   const was = before?.ring?.quiet?.k ?? 0
+  // B18: a screen's later blocks repeat its quiet; the same k as the block before holds still (no re-ease each press).
+  if (q && was === q.k) return q.k
   const out = was * (1 - ease((s.t - start) / QUIET_OUT))
   return Math.max(own, out)
 }
