@@ -1,13 +1,15 @@
 // B18 LIST: "The forecast moves the chief's list" (beat 4's second screen; docs/briefs/B18-final-polish.md; R94, R95).
-// A full-width top band: on the left the equation, large, on one line (reports expected × severity × open here = priority),
-// on the right the severity branch, every department with its own mark, most severe first. Below, the chief's list as round
-// 4 had it (kept [F]): our row climbs from 69 to 45. Four blocks, one press each; times in climb.cues.ts. Every figure is a
-// round5 / round4 string, every word a loop.json label. The lead's b4/index.tsx draws the sky: no backdrop here.
+// Two bands. The top band, full width: on the left the equation, large, on one line (reports expected × severity × open
+// here = priority); on the right the severity branch, every department with its own mark, most severe first. The lower
+// band: the chief's list as round 4 had it (kept [F]): our row climbs from 69 to 45. Four blocks, one press each; times in
+// climb.cues.ts. Every figure is a round5 (or round4) string, every word a loop.json label. The lead's b4/index.tsx draws
+// the sky: no backdrop here.
 import type { ReactElement } from 'react'
 import WORDS from '../../../../../../content/story/loop.json'
 import { alpha } from '../../art'
 import { AGENT_COLOR, AGENT_ICON, Icon } from '../../cast/system'
-import { round4, round5, type ClimbMove } from '../../data'
+import { round4, round5 } from '../../data'
+import type { AgentId } from '../../../../../../shared/types'
 import { C, clamp01, ease } from '../../engine/kit'
 import type { Part } from '../../engine/parts'
 import type { SceneArgs } from '../../engine/types'
@@ -20,7 +22,7 @@ import { BLOCKS, CUE, LEN, endOf } from './climb.cues'
 
 const R = round5
 const B = R.bins
-/** A label, or '' while FIGS's new keys are not merged (say() throws in dev on a missing key). */
+/** A label, or '' while a key is not merged (say() throws in dev on a missing key). */
 const safe = (f: () => string) => { try { return f() } catch { return '' } }
 /** {name} in a label filled from round5's strings (never formatted here). */
 const fillVars = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? '')
@@ -32,10 +34,19 @@ const W = WORDS as unknown as { severity_show?: string; place_names?: Record<str
 const SHOW = (R as unknown as { severity_show?: string }).severity_show ?? W.severity_show ?? 'all'
 const SEV = R.severity.filter((s) => SHOW !== 'public' || !s.officials_only)
 const DEPT: Record<string, string> = Object.fromEntries(R.severity.map((s) => [s.agent, s.name]))
+/** est() runs a little short on Nunito (measured: about 8%); columns are sized with this margin. */
+const wide = (text: string, size: number, weight: number = WEIGHT.body) => est(text, size, weight) * 1.08
 
-// ---- C114: a centre row reads "Brilliant Convention Centre", its part after it (quiet) ----------------------------------
+// ---- the list's rows: round5.climb (FIGS, C114 names), else round4's moves with the centre's name mapped -------------------
+interface ListRow {
+  key: string; agent: AgentId; dept: string; place: string; part?: string; slot: string; ours: boolean
+  rank: { before: number; after: number }; s: { before: string; after: string }; p: { before: number; after: number }
+}
+type R5Move = { key: string; agent: AgentId; dept: string; place: string; part?: string; slot: string; rank: { before: number; after: number }; priority: { before: string; after: string }; p: { before: number; after: number }; ours: boolean }
+const R5CLIMB = (R as unknown as { climb?: { moves?: R5Move[] } }).climb?.moves
 const PN = W.place_names ?? {}
 const CENTRE = PN.centre ?? R.rows.find((r) => r.centre)?.place ?? ''
+/** Round 4's place words ("BCC Food Court") as C114 writes them, by loop.json's place_names. */
 function placeOf(place: string): { name: string; part?: string } {
   const m = /^BCC (.+)$/.exec(place)
   if (!m || !CENTRE) return { name: place }
@@ -43,13 +54,78 @@ function placeOf(place: string): { name: string; part?: string } {
   const part = PN[`part_${slug}`] ?? R.rows.find((r) => r.part && r.part.replace(/\s+/g, '_') === slug)?.part
   return part ? { name: CENTRE, part } : { name: place }
 }
+const MOVES: ListRow[] = R5CLIMB?.length
+  ? R5CLIMB.map((m) => ({ key: m.key, agent: m.agent, dept: m.dept, place: m.place, ...(m.part ? { part: m.part } : {}), slot: m.slot, ours: m.ours, rank: m.rank, s: m.priority, p: m.p }))
+  : (round4.bins.climb.moves ?? []).map((m) => {
+    const P = placeOf(m.place)
+    return { key: m.key, agent: m.agent, dept: DEPT[m.agent] ?? m.agent, place: P.name, ...(P.part ? { part: P.part } : {}), slot: hoursOf(m.slot), ours: Boolean(m.ours), rank: m.rank, s: m.s, p: m.priority }
+  })
+const OURS = MOVES.find((m) => m.ours) ?? null
+const OURS_BEFORE = OURS?.rank.before ?? 0, OURS_AFTER = OURS?.rank.after ?? 0
+const byRank = (which: 'before' | 'after', r: number) => MOVES.find((m) => m.rank[which] === r)?.key
+/** The fold between the two groups of rows: a quiet gap (no stripes), with a small vertical ellipsis drawn here. */
+const FOLD_GAP = 40
+/** The slice as round 4 drew it: from the climb's target to just below it, the rows between folded, then the rows around
+ *  the rank it leaves. Ranks are read from the rows, never typed. */
+function slots(which: 'before' | 'after'): RankSlot[] {
+  const ranks = MOVES.map((m) => m.rank[which]).sort((a, b) => a - b)
+  const top = ranks.filter((r) => r <= OURS_AFTER + (which === 'before' ? 1 : 2))
+  const low = ranks.filter((r) => r >= OURS_BEFORE - (which === 'before' ? 3 : 2))
+  const k = (r: number) => byRank(which, r)
+  const foldN = Math.max(0, low[0] - top[top.length - 1] - 1)
+  const fold: RankSlot = { fold: foldN, key: 'between', gap: FOLD_GAP }
+  return [...top.map(k), fold, ...low.map(k)].filter((s): s is RankSlot => Boolean(s))
+}
+const FROM = slots('before'), TO = slots('after')
+const ROWS: Record<string, ListRow> = Object.fromEntries(MOVES.map((m) => [m.key, m]))
+const SHOWN = [...new Set([...FROM, ...TO].filter((s): s is string => typeof s === 'string'))].map((k) => ROWS[k]).filter(Boolean)
+const FIRST = typeof FROM[0] === 'string' ? ROWS[FROM[0]]?.rank.before ?? 1 : 1
+const topCount = (order: RankSlot[]) => order.findIndex((s) => typeof s !== 'string')
+
+// ---- the vertical rhythm: two bands, equal outer margins, a clear gap between ---------------------------------------------
+const M = 24
+const SV_ROW = 40
+const BAND = { top: M, bottom: M + SV_ROW * SEV.length }
+const LIST = { x: 84, rowH: 40, w: 1600 - 84 - 30 }
+const LIST_H = 9 * LIST.rowH + FOLD_GAP
+const LIST_Y = 900 - M - LIST_H
+const LIST_HEAD = LIST_Y - 18
+const MARGIN = { label: 50, line: 62 }
+
+// ---- the list's columns: each as wide as its longest entry, one equal gap between --------------------------------------
+const GAP = 30
+const ICON_W = 34
+function columns() {
+  const rankW = Math.max(...SHOWN.flatMap((r) => [String(r.rank.before), String(r.rank.after)]).map((s) => wide(s, PT.body, WEIGHT.head)))
+  const deptW = ICON_W + Math.max(...SHOWN.map((r) => wide(r.dept, PT.min)))
+  const placeW = Math.max(...SHOWN.map((r) => wide(r.place, PT.min) + (r.part ? 12 + wide(`· ${r.part}`, PT.min) : 0)))
+  const slotW = Math.max(...SHOWN.map((r) => wide(r.slot, PT.min)))
+  const valueW = Math.max(...SHOWN.flatMap((r) => [r.s.before, r.s.after]).map((s) => wide(s, PT.body, WEIGHT.head)))
+  const barW = LIST.w - (rankW + deptW + placeW + slotW + valueW + 5 * GAP)
+  const rank = rankW, dept = rank + GAP, place = dept + deptW + GAP, slot = place + placeW + GAP, bar = slot + slotW + GAP
+  return { rank, dept, place, slot, bar, barW, value: LIST.w }
+}
+const COLS = columns()
+/** The bars' scale (every row on the slice is under it): a length only, never drawn. */
+const SCALE = 0.55
+
+/** A slot's top as RankList lays it (a gap is its own height). */
+function slotY(order: RankSlot[], key: string): number | undefined {
+  let y = LIST_Y
+  for (const s of order) {
+    if (typeof s === 'string') { if (s === key) return y; y += LIST.rowH } else y += s.gap ?? (Math.min(12, Math.max(1, s.fold)) + 1) * 4
+  }
+  return undefined
+}
+/** RankList's in-out (a fold slides with it). */
+const inOut = (u: number) => { const k = clamp01(u); return k * k * k * (k * (k * 6 - 15) + 10) }
 
 // ---- the equation (top band, left) -----------------------------------------------------------------------------------
-const EQ = { x: 64, y: 178, size: 64, name: PT.body, gap: 22 }
+const EQ = { x: 64, y: 150, size: 64, name: PT.body, gap: 22 }
 const VALS = [B.after, B.severity, B.open_after, B.p_after]
 function eqLayout(names: string[]) {
   const vw = VALS.map((v, i) => est(v, EQ.size, WEIGHT.big) + (i === 3 ? 24 : 0))
-  const nw = names.map((n) => est(n, EQ.name, WEIGHT.body))
+  const nw = names.map((n) => wide(n, EQ.name))
   const sw = est('×', EQ.size, WEIGHT.big)
   const centres = [EQ.x + Math.max(vw[0], nw[0]) / 2]
   for (let i = 1; i < VALS.length; i++) {
@@ -57,48 +133,26 @@ function eqLayout(names: string[]) {
     centres.push(centres[i - 1] + d)
   }
   const signs = centres.slice(1).map((c, i) => (centres[i] + vw[i] / 2 + c - vw[i + 1] / 2) / 2)
-  return { vw, centres, signs }
+  return { vw, centres, signs, right: centres[3] + Math.max(vw[3], nw[3]) / 2 }
 }
 const NAME_Y = EQ.y + 52
 const SLIP = { size: 40, y: NAME_Y + 22 + 40 }
-const NOTE_Y = [306, 348]
+const NOTE_Y = [NAME_Y + 70, NAME_Y + 112]
 
-// ---- the severity branch (top band, right) ---------------------------------------------------------------------------
-const SV = { top: 14, rowH: 44, spine: 930, icon: 962, name: 992, weight: 1246, pip: 1268, pipGap: 22, tag: 1390 }
-const sevY = (i: number) => SV.top + SV.rowH * i + SV.rowH / 2
+// ---- the severity branch (top band, right): spine, mark, name, weight, weight bars, the officials' tag -------------------
+const PIP = { w: 10, h: 28, gap: 6 }
 const PIPS = Math.max(...SEV.map((s) => s.weight_n), 1)
+const SV = (() => {
+  const spine = 920, icon = spine + 32, name = icon + 30
+  const nameW = Math.max(...SEV.map((s) => wide(s.name, PT.min)))
+  const weightW = Math.max(...SEV.map((s) => wide(s.weight, PT.body, WEIGHT.head)))
+  const weight = name + nameW + 20 + weightW
+  const pip = weight + 20
+  const tag = pip + PIPS * (PIP.w + PIP.gap) + 14
+  return { spine, icon, name, weight, pip, tag }
+})()
+const sevY = (i: number) => BAND.top + SV_ROW * i + SV_ROW / 2
 const LIT = SEV.findIndex((s) => s.agent === 'sanitation')
-
-// ---- the chief's list (below), round 4's rows -------------------------------------------------------------------------
-const LIST = { x: 88, y: 456, w: 1482, rowH: 42, foldH: 4, head: 436 }
-const COLS = { rank: 58, icon: 86, dept: 108, place: 322, slot: 944, bar: 1166, barW: 220, value: 1410 }
-const MARGIN = { label: 50, line: 64 }
-/** The bars' scale (every row on the slice is under it): a length only, never drawn. */
-const SCALE = 0.55
-const moves: ClimbMove[] = round4.bins.climb.moves ?? []
-const OURS = moves.find((m) => m.ours) ?? null
-const byRank = (which: 'before' | 'after', r: number) => moves.find((m) => m.rank[which] === r)?.key
-const OURS_BEFORE = OURS?.rank.before ?? 0, OURS_AFTER = OURS?.rank.after ?? 0
-/** The slice as round 4 drew it: rows from the climb's target down to the rank before it, the rows between folded, then
- *  the rows around the rank it leaves. Ranks are read from the moves, never typed. */
-function slots(which: 'before' | 'after'): RankSlot[] {
-  const ranks = moves.map((m) => m.rank[which]).sort((a, b) => a - b)
-  const top = ranks.filter((r) => r <= OURS_AFTER + (which === 'before' ? 1 : 2))
-  const low = ranks.filter((r) => r >= OURS_BEFORE - (which === 'before' ? 3 : 2))
-  const k = (r: number) => byRank(which, r)
-  const foldN = Math.max(0, low[0] - top[top.length - 1] - 1)
-  return [...top.map(k), { fold: foldN, key: 'between' }, ...low.map(k)].filter((s): s is RankSlot => Boolean(s))
-}
-const FROM = slots('before'), TO = slots('after')
-const ROWS: Record<string, ClimbMove> = Object.fromEntries(moves.map((m) => [m.key, m]))
-const FIRST = typeof FROM[0] === 'string' ? ROWS[FROM[0]]?.rank.before ?? 1 : 1
-function slotY(order: RankSlot[], key: string): number | undefined {
-  let y = LIST.y
-  for (const s of order) {
-    if (typeof s === 'string') { if (s === key) return y; y += LIST.rowH } else y += (Math.min(12, Math.max(1, s.fold)) + 1) * LIST.foldH
-  }
-  return undefined
-}
 
 /** Text in the UI face (a tspan-able <text>, for the note whose tail changes). */
 function Line({ x, y, parts, size = PT.body }: { x: number; y: number; size?: number; parts: { text: string; o?: number; tone?: 'quiet' | 'plain' | 'bright'; weight?: number }[] }) {
@@ -183,17 +237,19 @@ function Scene({ t, say }: SceneArgs): ReactElement {
         const y = sevY(i), by = y + PT.min * 0.36, on = i === LIT
         const d = s.icon || AGENT_ICON[s.agent] || ''
         const col = s.color || AGENT_COLOR[s.agent] || C.fg
+        const bright = on && lit > 0.5
         return (
           <g key={s.agent} opacity={k} transform={`translate(${(1 - k) * 10} 0)`}>
-            {on && lit > 0 && <rect x={SV.spine + 14} y={y - SV.rowH / 2 + 3} width={SV.tag - SV.spine - 18} height={SV.rowH - 6} rx={8} fill={alpha(C.accent, 0.16 * lit)} stroke={alpha(C.accent, 0.55 * lit)} strokeWidth={2} />}
+            {on && lit > 0 && <rect x={SV.spine + 14} y={y - SV_ROW / 2 + 3} width={SV.tag - SV.spine - 24} height={SV_ROW - 6} rx={8} fill={alpha(C.accent, 0.16 * lit)} stroke={alpha(C.accent, 0.55 * lit)} strokeWidth={2} />}
             <line x1={SV.spine} x2={SV.icon - 17} y1={y} y2={y} stroke={alpha(C.fg, 0.42)} strokeWidth={2.5} strokeLinecap="round" />
             <circle cx={SV.icon} cy={y} r={15} fill={alpha(col, 0.16)} stroke={col} strokeWidth={2} />
             {d ? <g transform={`translate(${SV.icon} ${y})`}><Icon d={d} size={20} color={col} w={1.6} /></g> : <circle cx={SV.icon} cy={y} r={6} fill={col} />}
-            <Words x={SV.name} y={by} text={s.name} size={PT.min} tone={on && lit > 0.5 ? 'bright' : 'plain'} />
-            <Words x={SV.weight} y={by} text={s.weight} size={PT.body} weight={WEIGHT.head} tone={on && lit > 0.5 ? 'bright' : 'plain'} anchor="end" />
-            {Array.from({ length: PIPS }, (_, p) => (
-              <circle key={p} cx={SV.pip + p * SV.pipGap} cy={y} r={6.5} fill={p < s.weight_n ? col : 'none'} stroke={p < s.weight_n ? 'none' : alpha(C.fg, 0.28)} strokeWidth={1.5} />
-            ))}
+            <Words x={SV.name} y={by} text={s.name} size={PT.min} tone={bright ? 'bright' : 'plain'} />
+            <Words x={SV.weight} y={y + PT.body * 0.36} text={s.weight} size={PT.body} weight={WEIGHT.head} tone={bright ? 'bright' : 'plain'} anchor="end" />
+            {Array.from({ length: PIPS }, (_, p) => {
+              const on = p < s.weight_n
+              return <rect key={p} x={SV.pip + p * (PIP.w + PIP.gap)} y={y - PIP.h / 2} width={PIP.w} height={PIP.h} rx={3} fill={on ? col : 'none'} stroke={on ? 'none' : alpha(C.fg, 0.3)} strokeWidth={1.5} />
+            })}
             {s.officials_only && <Words x={SV.tag} y={by} text={officials} size={PT.min} tone="quiet" />}
           </g>
         )
@@ -210,10 +266,15 @@ function List({ t, say }: { t: number; say: (k: string) => string }) {
   const lk = write(t, CUE.list.at, CUE.list.dur)
   if (lk <= 0 || !OURS) return null
   const kc = clamp01((t - CUE.climb.at) / CUE.climb.dur)
+  // the fold: a quiet gap with a small vertical ellipsis under the ranks; it slides one row as the rows between make way
+  const fa = LIST_Y + topCount(FROM) * LIST.rowH, fb = LIST_Y + topCount(TO) * LIST.rowH
+  const fy = fa + (fb - fa) * inOut(kc) + FOLD_GAP / 2
+  const fx = LIST.x + COLS.rank - 12
   return (
     <g>
-      <Words x={LIST.x} y={LIST.head} text={safe(() => say('list'))} size={PT.head} weight={WEIGHT.head} tone="plain" o={lk} />
-      <RankList x={LIST.x} y={LIST.y} w={LIST.w} rowH={LIST.rowH} foldH={LIST.foldH} rows={ROWS} from={FROM} to={TO} k={kc} hold={OURS.key} first={FIRST} o={lk}
+      <Words x={LIST.x} y={LIST_HEAD} text={safe(() => say('list'))} size={PT.head} weight={WEIGHT.head} tone="plain" o={lk} />
+      <g opacity={lk}>{[-10, 0, 10].map((d) => <circle key={d} cx={fx} cy={fy + d} r={3} fill={alpha(C.fg, 0.45)} />)}</g>
+      <RankList x={LIST.x} y={LIST_Y} w={LIST.w} rowH={LIST.rowH} rows={ROWS} from={FROM} to={TO} k={kc} hold={OURS.key} first={FIRST} o={lk}
         draw={(r, key, pos) => <Row r={r} t={t} y={pos.y} x={pos.x} ours={key === OURS.key} rank={pos.rank ?? r.rank.before} />} />
       <Trail t={t} />
     </g>
@@ -223,7 +284,7 @@ function List({ t, say }: { t: number; say: (k: string) => string }) {
 /** The climb's trail in the margin: from the rank our row left (a faint amber number) up to its new place. */
 function Trail({ t }: { t: number }) {
   if (!OURS || t < CUE.climb.at) return null
-  const y0 = (slotY(FROM, OURS.key) ?? LIST.y) + LIST.rowH / 2, y1 = (slotY(TO, OURS.key) ?? LIST.y) + LIST.rowH / 2
+  const y0 = (slotY(FROM, OURS.key) ?? LIST_Y) + LIST.rowH / 2, y1 = (slotY(TO, OURS.key) ?? LIST_Y) + LIST.rowH / 2
   const k = ease(clamp01((t - CUE.climb.at) / CUE.climb.dur))
   const yt = y0 + (y1 - y0) * k, x = MARGIN.line
   const lab = write(t, CUE.noteRank.at, CUE.noteRank.dur)
@@ -240,29 +301,27 @@ function Trail({ t }: { t: number }) {
 }
 
 /** One row: rank, the department (its mark and name), the place (C114 for a centre row), the slot, a bar, the priority. */
-function Row({ r, t, x, y, ours, rank }: { r: ClimbMove; t: number; x: number; y: number; ours: boolean; rank: number }) {
+function Row({ r, t, x, y, ours, rank }: { r: ListRow; t: number; x: number; y: number; ours: boolean; rank: number }) {
   const X = (c: number) => x + c
   const by = y + LIST.rowH / 2, ty = by + PT.min * 0.36, tb = by + PT.body * 0.36
   const tone = ours ? 'bright' : 'plain'
-  const P = placeOf(r.place)
   const col = AGENT_COLOR[r.agent] ?? C.fg
   const climbing = ours && t >= CUE.climb.at
   const swap = ours ? write(t, endOf(CUE.climb) - 300, 300) : 0
   return (
     <g>
-      {ours && <rect x={X(0)} y={y + 2} width={LIST.w} height={LIST.rowH - 4} rx={8} fill={alpha(C.accent, 0.14)} />}
+      {ours && <rect x={X(-10)} y={y + 2} width={LIST.w + 20} height={LIST.rowH - 4} rx={8} fill={alpha(C.accent, 0.14)} />}
       <Words x={X(COLS.rank)} y={tb} text={String(rank)} size={PT.body} weight={WEIGHT.head} tone={tone} anchor="end" />
-      <circle cx={X(COLS.icon)} cy={by} r={12} fill={alpha(col, 0.16)} stroke={col} strokeWidth={1.5} />
-      {AGENT_ICON[r.agent] && <g transform={`translate(${X(COLS.icon)} ${by})`}><Icon d={AGENT_ICON[r.agent]} size={15} color={col} w={1.6} /></g>}
-      <Words x={X(COLS.dept)} y={ty} text={DEPT[r.agent] ?? r.agent} size={PT.min} tone={tone} />
-      <Words x={X(COLS.place)} y={ty} text={P.name} size={PT.min} tone={tone} />
-      {P.part && <Words x={X(COLS.place) + est(P.name, PT.min) + 14} y={ty} text={`· ${P.part}`} size={PT.min} tone={ours ? 'bright' : 'quiet'} />}
-      <Words x={X(COLS.slot)} y={ty} text={hoursOf(r.slot)} size={PT.min} tone={tone} />
+      <circle cx={X(COLS.dept + 12)} cy={by} r={12} fill={alpha(col, 0.16)} stroke={col} strokeWidth={1.5} />
+      {AGENT_ICON[r.agent] && <g transform={`translate(${X(COLS.dept + 12)} ${by})`}><Icon d={AGENT_ICON[r.agent]} size={15} color={col} w={1.6} /></g>}
+      <Words x={X(COLS.dept + ICON_W)} y={ty} text={r.dept} size={PT.min} tone={tone} />
+      <Line x={X(COLS.place)} y={ty} size={PT.min} parts={[{ text: r.place, tone }, ...(r.part ? [{ text: ` · ${r.part}`, tone: ours ? 'bright' as const : 'quiet' as const }] : [])]} />
+      <Words x={X(COLS.slot)} y={ty} text={r.slot} size={PT.min} tone={tone} />
       {climbing
-        ? <Bar x={X(COLS.bar)} y={by} w={COLS.barW} h={14} value={r.priority.after} from={r.priority.before} max={SCALE} t={t} at={CUE.climb.at} dur={CUE.climb.dur} track />
-        : <Bar x={X(COLS.bar)} y={by} w={COLS.barW} h={14} value={r.priority.before} max={SCALE} t={t} at={CUE.list.at} dur={CUE.list.dur} color={ours ? C.accent : alpha(C.fg, 0.5)} track />}
-      {ours && swap > 0 && swap < 1 && <Words x={X(COLS.value)} y={tb} text={r.s.before} size={PT.body} weight={WEIGHT.head} tone={tone} o={1 - swap} />}
-      <Words x={X(COLS.value)} y={tb} text={ours ? (swap > 0 ? r.s.after : r.s.before) : r.s.after} size={PT.body} weight={WEIGHT.head} tone={tone} o={ours && swap > 0 ? swap : 1} />
+        ? <Bar x={X(COLS.bar)} y={by} w={COLS.barW} h={14} value={r.p.after} from={r.p.before} max={SCALE} t={t} at={CUE.climb.at} dur={CUE.climb.dur} track />
+        : <Bar x={X(COLS.bar)} y={by} w={COLS.barW} h={14} value={r.p.before} max={SCALE} t={t} at={CUE.list.at} dur={CUE.list.dur} color={ours ? C.accent : alpha(C.fg, 0.5)} track />}
+      {ours && swap > 0 && swap < 1 && <Words x={X(COLS.value)} y={tb} text={r.s.before} size={PT.body} weight={WEIGHT.head} tone={tone} o={1 - swap} anchor="end" />}
+      <Words x={X(COLS.value)} y={tb} text={ours ? (swap > 0 ? r.s.after : r.s.before) : r.s.after} size={PT.body} weight={WEIGHT.head} tone={tone} o={ours && swap > 0 ? swap : 1} anchor="end" />
     </g>
   )
 }
