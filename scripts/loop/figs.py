@@ -1392,7 +1392,34 @@ def round5_block(room: dict, numbers: dict, agents: dict, words: dict, path: dic
     missing_tech = [p["model"] for p in cost["parts"] if p["model"] not in tech]
     if tech and missing_tech:
         sys.exit(f"figs: loop.json tech_names has no name for {missing_tech}")
-    block = {"bins": bins5, "rows": rows5, "sorted": sorted5, "severity": sev5, "crews": crews5, "tree": tree5, "recap": recap5,
+    # the chief's list (LIST's climb; the lead 23:15): the rows shown before (around 69) and after (around 45), and every
+    # row whose place lies in the window before or after (`moves`), from room.mjs's list read; C114 names; parity kept
+    def named(c: dict) -> dict:
+        centre = c["place_id"] in bcc
+        pk = BCC_PART.get(c["place_id"]) if centre else None
+        return {"place": (pn.get("centre") or "Brilliant Convention Centre") if centre else c["place"],
+                **({"part": pn.get(pk) or pk} if pk else {}), "centre": centre}
+
+    def climb_row(c: dict) -> dict:
+        return {"key": c["key"], "rank": c["rank"], "rank_s": thousands(c["rank"]), "agent": c["agent"], "dept": dept(c["agent"]),
+                **named(c), "slot": hours(c["slot"]), "priority": dstr(c["priority"], DP), "p": c["priority"],
+                "ours": c["key"] == B["ours"]}
+
+    cl = B["climb"]
+    moves5 = []
+    for m in B["moves"]:
+        moves5.append({"key": m["key"], "agent": m["agent"], "dept": dept(m["agent"]), **named(m), "slot": hours(m["slot"]),
+                       "rank": {"before": m["rank"]["before"], "after": m["rank"]["after"]},
+                       "rank_s": {"before": thousands(m["rank"]["before"]), "after": thousands(m["rank"]["after"])},
+                       "priority": {"before": dstr(m["priority"]["before"], DP), "after": dstr(m["priority"]["after"], DP)},
+                       "p": {"before": m["priority"]["before"], "after": m["priority"]["after"]}, "ours": m["key"] == B["ours"]})
+    om = next(m for m in moves5 if m["ours"])
+    if (om["rank"]["before"], om["rank"]["after"]) != (cb["rank"], ca["rank"]) or (om["priority"]["before"], om["priority"]["after"]) != (wb["priority"], wa["priority"]):
+        sys.exit(f"figs: PARITY FAIL: the climb's own row {om['rank']} {om['priority']} is not our cell's")
+    climb5 = {"before": [climb_row(c) for c in cl["before"]], "after": [climb_row(c) for c in cl["after"]], "moves": moves5}
+    log.append("climb: before " + ", ".join(f"#{r['rank']} {r['dept']} {r['place']}{' ' + r['part'] if r.get('part') else ''} {r['priority']}{' OURS' if r['ours'] else ''}" for r in climb5["before"]))
+    log.append("climb: after " + ", ".join(f"#{r['rank']} {r['dept']} {r['place']}{' ' + r['part'] if r.get('part') else ''} {r['priority']}{' OURS' if r['ours'] else ''}" for r in climb5["after"]))
+    block = {"bins": bins5, "rows": rows5, "sorted": sorted5, "climb": climb5, "severity": sev5, "crews": crews5, "tree": tree5, "recap": recap5,
              "cost": cost5,
              # FIGS's own (optional): the switches as built, the forms, the examples for the history table, the note's
              # parts, and the parity read

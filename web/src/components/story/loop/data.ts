@@ -507,6 +507,19 @@ export interface Round5 {
   note?: { priority_before: string; rank_before: string; rank_after: string; places_up: string }
   history?: { examples: R5Example[]; tonight: Partial<HistRow> }
   parity?: { rank: { list: BA<number>; forecast: BA<number> | null }; fourth_crew_citizen: boolean; crews_what: string[] }
+  /** FIGS (optional, the lead 23:15): the chief's list for LIST's climb, from the same read as `rows` (parity: our row
+   *  69 → 45). `before`: the rows shown around our row before the report (ranks 66 to 70); `after`: around it after (43 to
+   *  47); `moves`: every row whose place lies in that window before or after, with both ranks and both priorities. Names
+   *  follow C114 (`place` "Brilliant Convention Centre", `part` "food court"). `p` is a bar's length only, never drawn. */
+  climb?: { before: R5ClimbRow[]; after: R5ClimbRow[]; moves: R5ClimbMove[] }
+}
+export interface R5ClimbRow {
+  key: string; rank: number; rank_s: string; agent: AgentId; dept: string; place: string; part?: string; centre: boolean
+  slot: string; priority: string; p: number; ours: boolean
+}
+export interface R5ClimbMove {
+  key: string; agent: AgentId; dept: string; place: string; part?: string; centre: boolean; slot: string
+  rank: BA<number>; rank_s: BA<string>; priority: BA<string>; p: BA<number>; ours: boolean
 }
 
 const r5row = (agent: AgentId, dept: string, place: string, part: string | undefined, slot: string, reports: string, fix: string, sev: string, open: string, priority: string, rank: number, centre = false, ours = false): R5Row => ({
