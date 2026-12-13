@@ -1,115 +1,72 @@
-// Press 8, "The loop closes" (B16 CLOSE; beat 6 step 1, `closes`): the cue sheet, written before the scene (C79). Every
-// landing and every travel in order, ms from the step's start at rate 1. The scene and the part's ring read their times
-// from here (one source). paceOf(SHEET) must return [] (kit/info.tsx). Story (docs/briefs/B16-loop-round-4.md, press 8):
-//   1. BCC as forecast: the street, the crews at work; three fixes land as ticks where they happen (bins, Gate 2, the lamp)
-//   2. the street steps back and the loop grows large; the three ticked report slips travel to the chief at its centre
-//   3. the chief passes them on: three new rows on the small history table beside the History stop
-//   4. the model improves: beside the Models stop the claim lands, then five bars rise with their days and counts
-//   5. the light makes one lap through the five stops, each lighting as it is reached; "The loop, closed."
-// Round 1 (the lead, 00:28 to 00:58): press 8 at most 18 s at rate 1. The curve's words land in two landings (the claim
-// with the rows' head; then, as the last bar lands, the days, the axis and the counts); the 3.2 s lap covers most of the
-// second's read time. The bars rise one at a time inside one move (the feed), their counts half-bright until they land.
-import { paceOf, type Cue, type CueSheet } from '../../../kit/info'
-import { round4 } from '../../../data'
-import { say } from '../../../figs'
+// "The loop closes" (B18 CLOSE; R98 [F]; docs/briefs/B18-final-polish.md, "The loop closes"): the cue sheet, written
+// before the scene. One screen, six blocks, one press each (R99). Times are ms from the SCREEN's start at rate 1; each
+// block's `end` is where it holds. The scene reads every time from here (one source).
+//
+//   1 loop-report    the ring draws itself in the centre (the loop becomes the centre); Report lights; its card lands
+//   2 loop-signals   the light runs Report → Signals along the ring; Signals lights; its card lands
+//   3 loop-history   Signals → History; History lights; its card lands
+//   4 loop-models    History → Models; Models lights; its card lands
+//   5 loop-forecast  Models → Forecast; Forecast lights; its card lands
+//   6 loop-closed    a light runs one lap, Report to Forecast and home, lighting the return arc; "The loop, closed."
+//
+// Rule 1: a block's motion is at most 4,000 ms (these: 1,050, 850 and 2,400), and it ends 100 ms after its last motion.
+// Nothing moves between presses: the scene's only clock is `t` (no ambient life on this screen).
 
 type At = { at: number; dur: number }
 
-/** The lap: the light rests at a stop LAP_REST ms after reaching it, then travels LAP_TRAVEL ms to the next (the Ring's
- *  hits mode uses the same two numbers, ring/geom.ts). Five legs, 640 ms each: Report → Signals → History → Models →
- *  Forecast → home to Report, 3.2 s. */
-export { LAP_REST, LAP_TRAVEL } from '../../../ring/geom'
-import { LAP_REST, LAP_TRAVEL } from '../../../ring/geom'
-const LEG = LAP_REST + LAP_TRAVEL
+/** Block 1: the ring draws clockwise from Report; each station comes in (unlit) as the sweep passes it. */
+const DRAW: At = { at: 0, dur: 600 }
+/** Block 1: Report lights. */
+const LIGHT0: At = { at: 450, dur: 300 }
+/** Block 1: Report's card lands (fade and a short rise from its station). */
+const CARD0: At = { at: 600, dur: 450 }
+const END0 = CARD0.at + CARD0.dur + 100
 
+/** Blocks 2 to 5, each from its start: the light travels the arc from the station before; this station lights; its card
+ *  lands while the card before steps back (its heading cream, its edge quiet). */
+const LEG = { travel: { at: 0, dur: 450 }, light: { at: 350, dur: 300 }, card: { at: 400, dur: 450 }, back: { at: 400, dur: 350 } }
+const STEP_LEN = LEG.card.at + LEG.card.dur + 100
+
+/** Block 6, from its start: the last card steps back; one lap of the light, 400 ms a leg, each station answering as it is
+ *  reached and the return arc (Forecast → Report) lighting as it passes; then the words land in the middle. */
+const LAP = { back: { at: 0, dur: 300 }, lap: { at: 100, dur: 2000 }, words: { at: 2050, dur: 350 } }
+const LAP_LEN = LAP.words.at + LAP.words.dur + 100
+
+/** Each block's start and end (ms from the screen's start). */
+export const STARTS: number[] = [0]
+for (let i = 1; i < 6; i++) STARTS.push(i === 1 ? END0 : STARTS[i - 1] + STEP_LEN)
+export const ENDS: number[] = STARTS.map((s, i) => (i === 0 ? END0 : i < 5 ? s + STEP_LEN : s + LAP_LEN))
+export const LEN = ENDS[5]
+export const IDS = ['loop-report', 'loop-signals', 'loop-history', 'loop-models', 'loop-forecast', 'loop-closed'] as const
+
+const off = (b: number, a: At): At => ({ at: STARTS[b] + a.at, dur: a.dur })
+
+/** Every landing, screen ms. Station i (0 Report .. 4 Forecast) is block i. */
 export const T = {
-  /** "Crews simulated" is carried from press 7's end frame (same words, same place, the honest label, not read). */
-  caption: { at: 0, dur: 0 },
-  /** Sanitation empties the bins (ours, first): the bin empties at 0.35 s, the tick lands as the crew turns to the cart. */
-  bins: { at: 0, dur: 800 },
-  /** Traffic waves Gate 2 open and the jam moves: the tick over the cars as they roll. */
-  gate: { at: 800, dur: 750 },
-  /** The electrician relights the dead lamp: the tick at the lamp as it comes on. */
-  lamp: { at: 1550, dur: 750 },
-  /** The street steps back (the night over it) and the loop grows large, the chief at its centre. */
-  ring: { at: 2300, dur: 600 },
-  /** The three slips, one after another, each lifting off from its tick and travelling to the chief. */
-  slip: [{ at: 2900, dur: 900 }, { at: 3800, dur: 900 }, { at: 4700, dur: 900 }] as At[],
-  /** The chief passes them on: the three slips travel together to three new rows on the history table. */
-  pass: { at: 5600, dur: 900 },
-  /** "Fixed tonight" over the new rows, and the claim beside the Models stop ("More history, better forecasts", "trouble
-   *  spots named ahead", press 9's words): one landing, 10 words, 3.9 s. 18.3 s in all (the lead's 0.3 s, round 2). */
-  curve: { at: 6500, dur: 250 },
-  /** History feeds the model: a light runs along the ring from History to Models (FEED_LIGHT ms), then the five bars rise
-   *  out of it one at a time, left to right, each count riding half-bright on its bar. One move, no new words. */
-  feed: { at: 9350, dur: 1300 },
-  /** As the last bar lands: the days, "days of history", the five counts and "of 560" under 222 brighten together (15
-   *  words, 5.4 s). */
-  counts: { at: 10350, dur: 300 },
-  /** One lap of the light, landing at the counts' read time. */
-  lap: { at: 12850, dur: 5 * LEG },
-  /** "The loop, closed.", as the light settles home at Report. */
-  closed: { at: 12850 + 5 * LEG, dur: 250 },
+  draw: DRAW,
+  /** The arc from station i-1 into station i (none for Report: the ring is drawn whole in block 1). */
+  travel: [null, ...[1, 2, 3, 4].map((i) => off(i, LEG.travel))] as (At | null)[],
+  /** Station i lights. */
+  light: [LIGHT0, ...[1, 2, 3, 4].map((i) => off(i, LEG.light))] as At[],
+  /** Station i's card lands. */
+  card: [CARD0, ...[1, 2, 3, 4].map((i) => off(i, LEG.card))] as At[],
+  /** Station i steps back from current to visited (when the next one takes over; the last one in block 6). */
+  back: [1, 2, 3, 4].map((i) => off(i, LEG.back)).concat([off(5, LAP.back)]) as At[],
+  /** Block 6: one lap, Report → Signals → History → Models → Forecast → home. */
+  lap: off(5, LAP.lap),
+  /** Block 6: "The loop, closed." in the middle. */
+  words: off(5, LAP.words),
 }
-/** The feed's light, History to Models along the ring; the bars rise in the rest of the feed. */
-export const FEED_LIGHT = 450
+/** One leg of the lap. */
+export const LAP_LEG = LAP.lap.dur / 5
 
-/** The lap's pops (Report, Signals, History, Models, Forecast): each stop lights as the light reaches it. */
-export const POPS: number[] = [0, 1, 2, 3, 4].map((i) => T.lap.at + i * LEG)
-/** The light is home at Report. */
-export const HOME = T.lap.at + 5 * LEG
-/** The rest after the last landing: 2 s. */
-export const LEN = T.closed.at + T.closed.dur + 2000
-/** The step's figure is whole once "The loop, closed." has landed. */
-export const FIGURE_AT = T.closed.at + T.closed.dur
-/** Presses: the street's three ticks; the rows; the curve; the end. */
-export const KEYS = [T.lamp.at + T.lamp.dur, T.pass.at + T.pass.dur, T.counts.at + T.counts.dur, LEN]
-
-/** The words the screen writes, from loop.json beat 6's labels and round4 (the scene draws these same strings). */
-export const W = {
-  caption: say(6, 'crews_label'),
-  head: say(6, 'curve_head'),
-  /** Press 9's tile's words, the same key (one name for one thing), then "of 560" on the next line. */
-  named: say(6, 'tile_named'),
-  of: say(6, 'curve_of'),
-  simulated: say(6, 'simulated'),
-  /** The days axis, once, under the day numbers. */
-  axis: say(6, 'days_axis'),
-  fixed: say(6, 'fixed_head'),
-  /** Press 1's honest tag for the three reports, the same key: with their words on screen, it is there too. */
-  sample: say(1, 'sample'),
-  days: round4.curve.map((p) => String(p.day)),
-  counts: round4.curve.map((p) => String(p.hits)),
-  closed: say(6, 'closed'),
-}
-
-/** The words each landing puts on screen, as the screen writes them (a number counts as a word). */
-export interface SheetWords { caption: string; claim: string; axis: string; closed: string }
-
-export function sheetOf(w: SheetWords): CueSheet {
-  const cues: Cue[] = [
-    { ...T.caption, words: w.caption, kind: 'text', off: true, note: 'Crews simulated, carried from press 7 (quiet, the honest label)' },
-    { ...T.bins, words: '', kind: 'shape', note: 'the bins emptied, tick (ours, first)' },
-    { ...T.gate, words: '', kind: 'shape', note: 'the jam at Gate 2 moving, tick' },
-    { ...T.lamp, words: '', kind: 'shape', note: 'the light back on, tick' },
-    { ...T.ring, words: '', kind: 'shape', note: 'street steps back; loop grows large (stop names are the Ring\'s); table frame (sample words: off)' },
-    ...T.slip.map((s, i): Cue => ({ ...s, words: '', kind: 'travel', note: `slip ${i + 1} to the chief` })),
-    { ...T.pass, words: '', kind: 'travel', note: 'the chief passes them on: three new rows (the reports\' own words: off)' },
-    { ...T.curve, words: w.claim, kind: 'text', note: 'Fixed tonight (the rows head); the claim: header, of 560' },
-    { ...T.feed, words: '', kind: 'travel', note: 'a light History to Models along the ring; the bars rise out of it one at a time, counts half-bright' },
-    { ...T.counts, words: w.axis, kind: 'number', note: 'days, days of history, the five counts brighten (Simulated, the chart tag on its heading line: off, the honest label)' },
-    { ...T.lap, words: '', kind: 'travel', note: 'one lap: Report, Signals, History, Models, Forecast, home' },
-    { ...T.closed, words: w.closed, kind: 'text', note: 'The loop, closed.' },
-  ]
-  return { id: 'closes', len: LEN, cues }
-}
-
-/** The step's cue sheet with the screen's own words. */
-export const SHEET: CueSheet = sheetOf({
-  caption: W.caption,
-  claim: [W.fixed, W.head, W.named].join(' '),
-  axis: [W.axis, ...W.days, ...W.counts, W.of].join(' '),
-  closed: W.closed,
-})
-/** The pacing rule's problems on this sheet: [] when it passes (checked in dev on load). */
-export const PACE: string[] = paceOf(SHEET)
+/** For the record (pace.mjs reads blocks from the part): each block's landings, with the words each puts on screen
+ *  counted as the brief counts them (the sample report's own words are not judged by length, C78). */
+export const SHEET = [
+  { id: IDS[0], end: ENDS[0], lands: ['ring', 'Report lit', 'card: Report · Sample report · 19:10 · the report\'s words'], words: 4 },
+  { id: IDS[1], end: ENDS[1], lands: ['light Report → Signals', 'Signals lit', 'card: Signals · Where, When, What'], words: 14 },
+  { id: IDS[2], end: ENDS[2], lands: ['light → History', 'History lit', 'card: History · Fixed tonight · three ticked · Sample reports'], words: 13 },
+  { id: IDS[3], end: ENDS[3], lands: ['light → Models', 'Models lit', 'card: Models · the tree, its path lit · 0.203 reports expected tonight'], words: 5 },
+  { id: IDS[4], end: ENDS[4], lands: ['light → Forecast', 'Forecast lit', 'card: Forecast · four rows with bars, red at the centre'], words: 14 },
+  { id: IDS[5], end: ENDS[5], lands: ['one lap of the light, the return arc lit', 'The loop, closed.'], words: 3 },
+]
