@@ -16,7 +16,8 @@ import { SAMPLE_PHOTO_SRC } from '../../../../issue/photo'
 import { CAP_Y, CARD, PHOTO, PLAN, SZ, TOP, layout, mw } from './lay'
 import { GroupView, Read } from './parts'
 import { Plan } from './plan'
-import { BLOCKS2, END_AT, END_DUR, GROUP_AT, T2 } from './cues'
+import { BLOCKS2, END_AT, END_DUR, GROUP_AT, IN, T2 } from './cues'
+import { C } from '../../engine/kit'
 
 const GEOM = cardGeom('garbage')
 /** The card's lines of words, in scene units: the reading sweep passes under them in order. */
@@ -62,6 +63,9 @@ function Photo({ k, uid }: { k: number; uid: string }) {
     </g>
   )
 }
+
+/** The key's line: in the Recent reports column, under its last signal. */
+const KEY_Y = (gs: ReturnType<typeof layout>) => { const g = gs.find((x) => x.id === 'recent'); const last = g?.sigs[g.sigs.length - 1]; return (last ? last.y + last.vLine * 36 : 660) + 72 }
 
 const PN = (words as unknown as { place_names?: Record<string, string> }).place_names ?? {}
 
@@ -114,6 +118,24 @@ function Scene({ t, view: v, say: sayRaw, summit: sm, uid }: SceneArgs) {
 
       {/* blocks 3 to 7: the five groups, one a press, in his order */}
       {groups.map((g) => <GroupView key={g.id} g={g} name={say(g.id)} why={say(`why_${g.id}`)} t={t} at={GROUP_AT[g.id]} clock={clock} />)}
+
+      {/* the key to the yellow (the reads, 23:43: why are the values yellow?), with the first values; FIGS's words, nothing
+          drawn until loop.json has them */}
+      {(() => {
+        const key = say('values_key')
+        const k = write(t, GROUP_AT.recent + IN.sig, IN.sigDur)
+        if (!key || k <= 0) return null
+        const c = key.indexOf(':')
+        const head = c > 0 ? key.slice(0, c + 1) : ''
+        const rest = c > 0 ? key.slice(c + 1).trim() : key
+        const y = KEY_Y(groups)
+        return (
+          <g>
+            {head && <Words x={0} y={y} text={head} size={SZ.sig} weight={WEIGHT.head} fill={C.accent} o={k} />}
+            <Words x={head ? mw(`${head} `, SZ.sig, true) : 0} y={y} text={rest} size={SZ.sig} tone="plain" o={k} />
+          </g>
+        )
+      })()}
 
       {/* the figure, with the last group */}
       {endA && <Words x={0} y={810} text={endA} size={mw(endA, SZ.end, true) <= (groups[0]?.w ?? 640) ? SZ.end : PT.head} weight={WEIGHT.big} o={write(t, END_AT, END_DUR)} />}
