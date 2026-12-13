@@ -15,12 +15,13 @@ import { Carry } from './carry'
 import { CARD, DEPTH, FRAME, SPOT, onFrame } from './staging'
 import { railEdgeOnStage } from '../../engine/stage'
 import { WARP1, newOf1, oldOf1 } from './cues'
+import { say } from '../../figs'
 
 /** The agent each report goes to (the dark road's goes to two; its card glows in Women safety's colour). */
 const AGENT_OF = { garbage: 'sanitation', traffic: 'traffic', dark: 'women_safety' } as const
 
 // B15 (C53): 8,500 to 8,000; B16 (R81): the step's clock is cues.ts WARP1 over round 3's (below, in round 3's ms): the
-// hold's three words land at 5.8 s, then 2 s of rest before 1.2 rises (docs/loop4/lanes/EDGE.md)
+// hold's three words land at 5.55 s; B18 (rule 1): the block ends 300 ms after its last motion, 5.85 s, and holds
 export const LEN = WARP1[WARP1.length - 1][0]
 /** Round 3's ms of the hold (the camera's drift starts there). */
 const OLD_FIG = 7950
@@ -166,7 +167,8 @@ export function openingWords(id: SummitReportId, text: string): string {
 }
 /** Each report's one word in the hold: the step line's own words ("Bins at the food court. A jam at Gate 2. A dark parking
  * road."). It sits in the dark sky over its writer (frame units, y), above the lamps, never over them. */
-export const WORD: Record<SummitReportId, string> = { garbage: 'Bins overflowing', traffic: 'Jam at Gate 2', dark: 'Dark road' }
+/** The hold's three words (B18 rule 3: loop.json beat 1 word_garbage, word_traffic, word_dark; never typed here). */
+export const WORD: Record<SummitReportId, string> = { garbage: say(1, 'word_garbage'), traffic: say(1, 'word_traffic'), dark: say(1, 'word_dark') }
 /** Across the width, each over its own place in the hold (frame x): the dark road at left, the gate, the stalls. */
 const WORD_X: Record<SummitReportId, number> = { dark: 330, traffic: 790, garbage: 1290 }
 const WORD_Y = 84
