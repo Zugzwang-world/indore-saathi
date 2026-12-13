@@ -60,8 +60,19 @@ Checks (dev page on 5704):
 
 End frames, every block at 1920x1080 and 1280x720: `$OUT5/tables/r1/b2s1..7-{1920,1280}-end.png`, `$OUT5/tables/r1/b3s1..4-{1920,1280}-end.png`.
 
+## Round 2 (hand-back 23:40 IST): the lead's list of 23:24
+
+1. History block 3 reads as rows: five squeezed rows under row 3 (36, 27, 20, 15, 10 units high), each fainter than the one above (0.78 down to 0.22), the column lines running through them and a faint bar where each cell's words would be; the three counts on their own clear band under them, nothing through it. No new words needed. [D]
+2. Signals' top row shares one top and one bottom edge: the row is the card's own height (195); the photo and the plan frames match it; Where, When, What are a fourth column, a small table of three rows between rules on the row's top and bottom edges (label quiet, value beside it, the label column sized from the widest label). The plan is 372 wide to give that table room; "Brilliant Convention Centre" still fits under it. [D]
+3. Recent reports is 668 wide (gaps 44), so "Reports at neighbouring places, last 7 days" keeps one line at 1920 and 1280, at 30 units. A group's question now starts at the column's left edge under its icon, so the longest ("What is the weather doing?") stays inside its 422-wide column. [D]
+4. History at 1280x720: "Tonight", the red questions and the legend sit inside the frame, clear of the footer line. To make room: example rows 100 high (two lines; the weather column is 300 wide so "Rain the day before" keeps one line), tonight's row 120 (the report's own sentence in three lines), the pad 14 each side, 64 units between the counts and tonight's row. [D]
+
+Checks: `pace.mjs` on 2.1 to 2.7 and 3.1 to 3.4: all pass (signals 9.1 s, history 4.5 s of motion). `check.mjs`: every number on b2-s1 to b3-s4 from its own data, no banned word. `check.mjs --words`: every block of mine within budget (the failures it prints are on beats 1, 4 and 6). `npm run build` passes.
+
+Frames: `$OUT5/tables/r2/b2s1..7-{1920,1280}-end.png`, `$OUT5/tables/r2/b3s1..4-{1920,1280}-end.png`.
+
 ## Open
 
-- History: the thin rules of block 3 are dense and few; a stranger may not read them as "many more rows like these" (round 4's `fold` line is gone from loop.json). A short line there would need a word from FIGS.
-- History: "Event at BCC" wraps as "Event" / "at BCC"; the weather cell on monsoon nights takes three lines (it sets the row height).
+- History: if a reader still takes the squeezed rows for decoration, a short label there would need a word from FIGS (none asked yet).
+- History: "Event at BCC" wraps as "Event" / "at BCC" (the column is 184 wide).
 - Signals: the plan's "food court" label sits on a halo over the roads; the plan has no north mark or scale (not needed for the read, left out).

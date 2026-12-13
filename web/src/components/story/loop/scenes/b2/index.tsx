@@ -75,6 +75,8 @@ function Scene({ t, view: v, say: sayRaw, summit: sm, uid }: SceneArgs) {
     { label: say('when'), value: rec.when },
     { label: say('what'), value: rec.what },
   ]
+  // the labels' column: the widest label and a clear gap
+  const labelW = Math.max(...reads.map((r) => mw(r.label, SZ.label, true))) + 22
   const ours = round5.rows.find((r) => r.ours)
   const centre = PN.centre || ours?.place || ''
   const part = PN.part_food_court || ours?.part || ''
@@ -108,7 +110,7 @@ function Scene({ t, view: v, say: sayRaw, summit: sm, uid }: SceneArgs) {
 
       {/* block 2: Claude reads it: where, when, what */}
       <Sweep t={t} />
-      {reads.map((r, i) => r.label && r.value ? <Read key={r.label} i={i} label={r.label} value={r.value} t={t} at={T2.read[i]} dur={T2.readDur} /> : null)}
+      {reads.map((r, i) => r.label && r.value ? <Read key={r.label} i={i} label={r.label} value={r.value} t={t} at={T2.read[i]} dur={T2.readDur} labelW={labelW} /> : null)}
 
       {/* blocks 3 to 7: the five groups, one a press, in his order */}
       {groups.map((g) => <GroupView key={g.id} g={g} name={say(g.id)} why={say(`why_${g.id}`)} t={t} at={GROUP_AT[g.id]} clock={clock} />)}

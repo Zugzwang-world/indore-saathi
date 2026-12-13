@@ -10,7 +10,7 @@ import { C } from '../../engine/kit'
 import { beatOfParts, screenIds, type Part } from '../../engine/parts'
 import type { SceneArgs } from '../../engine/types'
 import { PT, RealMark, WEIGHT, Words, write } from '../../kit/plain'
-import { BODY, ColLines, Header, LINE, NCOL, PAD, ROW_H, Row, Rule, SIZE, W, X0, cellsOf, colW, colX, measure, wrap } from './table'
+import { BODY, ColLines, Header, LINE, NCOL, PAD, ROW_H, Row, Rule, SIZE, TONIGHT_H, W, X0, cellsOf, colW, colX, inner, measure, wrap } from './table'
 import { BLOCKS3, T3 } from './cues'
 
 /** The one red (C112): Emergency's own colour, on the two "?" boxes and their questions only. */
@@ -46,27 +46,27 @@ const ROWS: { row: HistRow; key: string }[] = EX.length >= 3
 // ---- the geometry (safe-area units, 1600 x 900)
 const rowTop = (r: number) => BODY + r * ROW_H
 const ROWS_END = rowTop(ROWS.length)
-/** The table's length: thin rules under the rows, a band in their middle for the three counts. */
-const LEN_H = 132
-const BAND = 66
+/** The table's length (the lead's list 1): more rows like these, squeezed, each a little shorter and fainter than the one
+ *  above, the column lines running through them and a faint bar where each cell's words would be; then the three counts
+ *  on their own clear band. */
+const SQ = [36, 27, 20, 15, 10]
+const SQ_K = [0.78, 0.6, 0.45, 0.33, 0.22]
 const LEN_TOP = ROWS_END
-const LEN_END = LEN_TOP + LEN_H
-const BAND_Y = LEN_TOP + (LEN_H - BAND) / 2
-const PITCH = 6
-const THIN: number[] = (() => {
-  const ys: number[] = []
-  for (let y = LEN_TOP + PITCH; y < BAND_Y - 3; y += PITCH) ys.push(y)
-  for (let y = BAND_Y + BAND + PITCH; y < LEN_END - 3; y += PITCH) ys.push(y)
-  return ys
-})()
+const SQ_TOP = SQ.map((_, i) => LEN_TOP + SQ.slice(0, i).reduce((s, h) => s + h, 0))
+const SQ_END = LEN_TOP + SQ.reduce((s, h) => s + h, 0)
+const BAND = 80
+const BAND_Y = SQ_END
+const LEN_END = BAND_Y + BAND
+/** A cell's bar: its share of the cell's room, varied by column and row so the rows read as words, not stripes. */
+const share = (c: number, i: number) => 0.42 + 0.42 * (((c * 7 + i * 3) % 5) / 4)
 /** Tonight's row, with room above it for its name. */
-const TONIGHT_TOP = LEN_END + 54
-const TONIGHT_END = TONIGHT_TOP + ROW_H
-const ASK_Y = TONIGHT_END + 44
+const TONIGHT_TOP = LEN_END + 64
+const TONIGHT_END = TONIGHT_TOP + TONIGHT_H
+const ASK_Y = TONIGHT_END + 42
 const LEGEND_Y = 874
 
 /** Where tonight's row sits on the last frame (for beat 4): its box and each column's left edge. */
-export const HIST_OUT = { x: X0, y: TONIGHT_TOP, w: W, h: ROW_H, cols: Array.from({ length: NCOL }, (_, c) => ({ x: colX(c), w: colW(c) })) }
+export const HIST_OUT = { x: X0, y: TONIGHT_TOP, w: W, h: TONIGHT_H, cols: Array.from({ length: NCOL }, (_, c) => ({ x: colX(c), w: colW(c) })) }
 
 function Scene({ t, view, say: sayRaw, fig, summit, uid }: SceneArgs) {
   // Never throw on a missing word: an empty string draws nothing.
@@ -119,10 +119,20 @@ function Scene({ t, view, say: sayRaw, fig, summit, uid }: SceneArgs) {
       {/* block 2: row 3's column lines */}
       {ROWS.length > 2 && <ColLines t={t} at={T3.rows[2]} dur={T3.rowDur} y0={twoEnd} y1={ROWS_END} />}
 
-      {/* block 3: the table's length: thin rules written fast, top to bottom, the column lines through them; the counts */}
-      {THIN.map((y, j) => <Rule key={`l${j}`} t={t} at={T3.rules + (j * (T3.rulesDur - 250)) / THIN.length} dur={250} y={y} color={LINE.thin} sw={1.4} />)}
-      <ColLines t={t} at={T3.rules} dur={T3.rulesDur / 2} y0={LEN_TOP} y1={BAND_Y} />
-      <ColLines t={t} at={T3.rules + T3.rulesDur / 2} dur={T3.rulesDur / 2} y0={BAND_Y + BAND} y1={LEN_END} />
+      {/* block 3: the table's length: more rows like these, squeezed and fading, the column lines through them; the counts */}
+      {SQ.map((h, i) => {
+        const k = write(t, T3.rules + i * 90, 260)
+        if (k <= 0) return null
+        const y = SQ_TOP[i], o = SQ_K[i] * k
+        const bh = Math.max(3, h * 0.22)
+        return (
+          <g key={`sq${i}`} opacity={o}>
+            {Array.from({ length: NCOL + 1 }, (_, c) => (c === NCOL ? X0 + W : colX(c))).map((x) => <line key={x} x1={x} x2={x} y1={y} y2={y + h} stroke={LINE.col} strokeWidth={LINE.colW} />)}
+            {Array.from({ length: NCOL }, (_, c) => <rect key={c} x={colX(c) + PAD} y={y + h / 2 - bh / 2} width={inner(c) * share(c, i)} height={bh} rx={bh / 2} fill={alpha(C.fg, 0.5)} />)}
+            <line x1={X0} x2={X0 + W} y1={y + h} y2={y + h} stroke={LINE.row} strokeWidth={LINE.rowW} />
+          </g>
+        )
+      })}
       {counts.map((text, i) => {
         const x = cx
         cx += cw[i] + cgap
@@ -138,20 +148,20 @@ function Scene({ t, view, say: sayRaw, fig, summit, uid }: SceneArgs) {
       {/* block 4: tonight, in the citizen's amber; its last two cells empty, in the one red */}
       {tonightK > 0 && (
         <g opacity={tonightK}>
-          <rect x={X0} y={TONIGHT_TOP} width={W} height={ROW_H} fill={alpha(C.accent, 0.08)} />
+          <rect x={X0} y={TONIGHT_TOP} width={W} height={TONIGHT_H} fill={alpha(C.accent, 0.08)} />
           <line x1={X0} x2={X0 + W} y1={TONIGHT_TOP} y2={TONIGHT_TOP} stroke={LINE.head} strokeWidth={LINE.headW} />
           <line x1={X0} x2={X0 + W} y1={TONIGHT_END} y2={TONIGHT_END} stroke={LINE.head} strokeWidth={LINE.headW} />
         </g>
       )}
       <ColLines t={t} at={T3.tonight} dur={T3.tonightDur} y0={TONIGHT_TOP} y1={TONIGHT_END} />
       {say('tonight') && <Words x={X0 + PAD} y={TONIGHT_TOP - 16} text={say('tonight')} size={PT.body} weight={WEIGHT.head} tone="bright" o={tonightK} />}
-      <Row t={t} cells={cellsOf(TONIGHT, w3, TONIGHT.words || say('words_1'))} at={T3.cells} dur={T3.cellsDur} top={TONIGHT_TOP} tone="bright" ask={{ at: T3.ask, dur: T3.askDur, fill: RED }} />
+      <Row t={t} cells={cellsOf(TONIGHT, w3, TONIGHT.words || say('words_1'))} at={T3.cells} dur={T3.cellsDur} top={TONIGHT_TOP} h={TONIGHT_H} tone="bright" ask={{ at: T3.ask, dur: T3.askDur, fill: RED }} />
       {Q.map(({ c, text }) => {
         const x = colX(c), w = colW(c)
         const lines = wrap(text, w - 8, PT.head, WEIGHT.head, 2)
         return (
           <g key={c} opacity={askK}>
-            <rect x={x + 10} y={TONIGHT_TOP + 10} width={w - 20} height={ROW_H - 20} rx={10} fill={alpha(RED, 0.1)} stroke={RED} strokeWidth={3} />
+            <rect x={x + 10} y={TONIGHT_TOP + 10} width={w - 20} height={TONIGHT_H - 20} rx={10} fill={alpha(RED, 0.1)} stroke={RED} strokeWidth={3} />
             {lines.map((l, j) => <Words key={j} x={x + w / 2} y={ASK_Y + j * (PT.head + 6)} text={l} size={PT.head} weight={WEIGHT.head} anchor="middle" fill={RED} />)}
           </g>
         )
@@ -169,4 +179,4 @@ export const part: Part = {
 }
 
 // Tonight's row on the last frame: the centre of its box (HIST_OUT), at scale 1.
-export default beatOfParts([part], { handOut: { x: X0 + W / 2, y: TONIGHT_TOP + ROW_H / 2, s: 1 } })
+export default beatOfParts([part], { handOut: { x: X0 + W / 2, y: TONIGHT_TOP + TONIGHT_H / 2, s: 1 } })

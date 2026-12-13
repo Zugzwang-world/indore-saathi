@@ -8,16 +8,19 @@ import { HEAD, ICON, LINE_H, READ, SZ, type Group } from './lay'
 import { GroupIcon } from './icons'
 import { IN } from './cues'
 
-/** One fact read off the card: its label (quiet) over its value (plain), fading in together. */
-export function Read({ i, label, value, t, at, dur }: { i: number; label: string; value: string; t: number; at: number; dur: number }) {
+/** One fact read off the card: a row of a small table, its label (quiet) and its value (plain), fading in together; the
+ *  rule under it writes in with it. The table's top rule is drawn with the first row. */
+export function Read({ i, label, value, t, at, dur, labelW }: { i: number; label: string; value: string; t: number; at: number; dur: number; labelW: number }) {
   const k = write(t, at, dur)
   if (k <= 0) return null
-  const y = READ.y + i * READ.pitch + 26
-  const dx = 18 * (1 - k)
+  const rh = READ.h / 3
+  const y = READ.y + rh * i + rh / 2 + SZ.label * 0.36
   return (
     <g>
-      <Words x={READ.x + dx} y={y} text={label} size={SZ.label} weight={WEIGHT.head} tone="quiet" o={k} pace="row" />
-      <Words x={READ.x + dx} y={y + READ.value} text={value} size={SZ.value} tone="plain" o={k} pace="row" />
+      {i === 0 && <line x1={READ.x} x2={READ.x + READ.w * k} y1={READ.y} y2={READ.y} stroke={RULE_HEAD} strokeWidth={2} />}
+      <line x1={READ.x} x2={READ.x + READ.w * k} y1={READ.y + rh * (i + 1)} y2={READ.y + rh * (i + 1)} stroke={i === 2 ? RULE_HEAD : RULE} strokeWidth={i === 2 ? 2 : 1.5} />
+      <Words x={READ.x} y={y} text={label} size={SZ.label} weight={WEIGHT.head} tone="quiet" o={k} pace="row" />
+      <Words x={READ.x + labelW} y={y} text={value} size={SZ.label} tone="plain" o={k} pace="row" />
     </g>
   )
 }
@@ -32,7 +35,7 @@ export function GroupView({ g, name, why, t, at, clock }: { g: Group; name: stri
     <g>
       <GroupIcon id={g.id} x={g.x} y={g.y + 2} s={ICON} k={hk} at={clock} />
       <Words x={nx} y={g.y + HEAD.name} text={name} size={SZ.head} weight={WEIGHT.head} o={hk} />
-      <Words x={nx} y={g.y + HEAD.why} text={why} size={SZ.why} fill={C.muted} o={hk} />
+      <Words x={g.x} y={g.y + HEAD.why} text={why} size={SZ.why} fill={C.muted} o={hk} />
       <line x1={g.x} x2={g.x + g.w * rk} y1={g.y + HEAD.rule} y2={g.y + HEAD.rule} stroke={RULE_HEAD} strokeWidth={2} />
       {g.sigs.map((s, j) => {
         const sa = at + IN.sig + j * IN.each
