@@ -745,7 +745,9 @@ const look = async (name, strict = null, screen = null) => {
       if (/\{[a-z_]+\}/.test(s)) words.push({ word: 'an unfilled {name}', text: s.slice(0, 120) });
       if ((screen === 'answers' || screen === 'crews') && /\bBCC\b/.test(s)) words.push({ word: 'U2: "BCC" on the answers or crews screen (C114)', text: s.slice(0, 120) });
       if (screen === 'signals' && /\S\s*→\s*\S/.test(s)) words.push({ word: 'U2: "→" between two values on the signals screen', text: s.slice(0, 120) });
-      if (screen !== 'economics' && new RegExp(`\\b${(NUMBERS.TIME_TO_PIN_MEDIAN_S ?? '2.6').replace('.', '\\.')} s\\b`).test(s)) words.push({ word: 'U2: the time to pin outside the Hears part', text: s.slice(0, 120) });
+      for (const pin of new Set([NUMBERS.TIME_TO_PIN_MEDIAN_S, FIGS.round5?.cost?.to_pin].filter(Boolean))) {
+        if (screen !== 'economics' && new RegExp(`\\b${String(pin).replace('.', '\\.')} s\\b`).test(s)) words.push({ word: 'U2: the time to pin outside the Hears part', text: s.slice(0, 120) });
+      }
     }
     for (const tok of (ok.b16 ? unjudged(s) : s).match(NUM) ?? []) {
       const c = canon(tok);

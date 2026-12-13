@@ -1114,23 +1114,39 @@ def cost_block(numbers: dict, log: list[str]) -> tuple[dict, dict]:
     models = (split or {}).get("models") or models_in_code()
     parts_out = [{"id": pid, "models": [models.get(k) for k in ks], "model": models.get(ks[0])} for pid, ks in PARTS]
     if why is None:
-        pr = split.get("per_report") or {}
+        # cost_split.json (scripts/bench/cost_split.py, COST, 13 Dec 22:51): per_report_usd {claude, hears, speaks, total},
+        # count, time_to_pin.median_s, models
+        pr = split.get("per_report_usd") or split.get("per_report") or {}
         get = lambda *ks: next((pr[k] for k in ks if pr.get(k) is not None), None)  # noqa: E731
-        usd = {"hear": get("hears_usd", "hear_usd", "hears"), "think": get("claude_usd", "claude", "understands_usd"),
-               "speak": get("speaks_usd", "speak_usd", "speaks")}
-        total = get("total_usd", "total")
-        n = split.get("n") or split.get("count")
-        pin = split.get("time_to_pin_median_s") or split.get("pin_median_s")
+        usd = {"hear": get("hears", "hears_usd", "hear_usd"), "think": get("claude", "claude_usd"), "speak": get("speaks", "speaks_usd", "speak_usd")}
+        total = get("total", "total_usd")
+        n = split.get("count") or split.get("n")
+        tp = split.get("time_to_pin") or {}
+        pin = tp.get("median_s") if isinstance(tp, dict) else None
+        pin = pin if pin is not None else (tp.get("median_ms") / 1000 if isinstance(tp, dict) and tp.get("median_ms") else split.get("time_to_pin_median_s"))
         if None in usd.values() or total is None or not n or pin is None:
             # "ok": true with a field this script cannot read is a contract break, never a quiet fallback
-            sys.exit(f"figs: cost_split.json is ok but lacks per_report.hears_usd, claude_usd, speaks_usd, total_usd, n or "
-                     f"time_to_pin_median_s: per_report has {sorted(pr)}, the file {sorted(split)}")
+            sys.exit(f"figs: cost_split.json is ok but lacks per_report_usd.hears, claude, speaks, total, count or "
+                     f"time_to_pin.median_s: per_report_usd has {sorted(pr)}, the file {sorted(split)}")
+        if abs(sum(float(v) for v in usd.values()) - float(total)) > 1e-6:
+            sys.exit(f"figs: cost_split.json's parts {usd} do not add up to its total {total}")
     if why is None:
-        usd_s = dstr(float(total), 4)
-        inr_s = dstr(Decimal(usd_s) * Decimal(rate_s), DR)  # the sum as written: U × 92.70 = X
-        if not multiplies([usd_s, rate_s], inr_s):
-            sys.exit(f"figs: {usd_s} × {rate_s} does not give ₹{inr_s}")
-        parts_inr = split_paise(inr_s, [Decimal(repr(float(usd[p]))) * Decimal(rate_s) for p, _ in PARTS])
+        rate_full = Decimal(str(rate))
+        inr_s = dstr(Decimal(repr(float(total))) * rate_full, DR)  # the figure: the measured USD at the stage's rate, to the paisa
+        # The sum on screen, "U USD × 92.70 ₹ per USD", must multiply out to the figure as written: U takes the fewest
+        # decimals (4 to 6) that do (C101's rupees two decimals; the USD as few as work)
+        usd_s = next((u for u in (dstr(float(total), d) for d in (4, 5, 6)) if multiplies([u, rate_s], inr_s)), None)
+        if usd_s is None:
+            sys.exit(f"figs: no written form of {total} USD × {rate_s} gives ₹{inr_s}")
+        if len(usd_s.split(".")[1]) > 4:
+            log.append(f"cost: the USD is written {usd_s}: at four decimals {dstr(float(total), 4)} × {rate_s} would give "
+                       f"₹{dstr(Decimal(dstr(float(total), 4)) * Decimal(rate_s), DR)}, not ₹{inr_s}")
+        raw_parts = [Decimal(repr(float(usd[p]))) * rate_full for p, _ in PARTS]
+        parts_inr = split_paise(inr_s, raw_parts)
+        for (pid, _), raw, got in zip(PARTS, raw_parts, parts_inr):
+            own = str(raw.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+            if own != got:
+                log.append(f"cost: part {pid} moved one paisa by largest remainder: {own} -> {got}")
         for po, s_ in zip(parts_out, parts_inr):
             po["usd"] = float(usd[po["id"]])
             po["s"] = s_
@@ -1138,7 +1154,8 @@ def cost_block(numbers: dict, log: list[str]) -> tuple[dict, dict]:
         cost = {"measured": True, "date": split.get("date"), "n": int(n), "usd": float(total), "rate": float(rate),
                 "s": {"per_query": inr_s, "usd": usd_s, "rate": rate_s, "rate_date": date_short, "n": str(int(n)), "to_pin": pin_s},
                 "parts": parts_out}
-        log.append(f"cost: measured {split.get('date')}: {usd_s} USD × {rate_s} = ₹{inr_s} = " + " + ".join(p["s"] for p in parts_out) + f"; to pin {pin_s} s")
+        log.append(f"cost: measured {split.get('date')}: {total} USD × {rate} = ₹{inr_s}; on screen {usd_s} USD × {rate_s} = ₹{inr_s} = "
+                   + " + ".join(f"{p['id']} {p['s']}" for p in parts_out) + f"; to pin {pin_s} s")
     else:
         usd_s, n = numbers["COST_PER_REPORT_USD"], numbers["BENCH_N"]
         inr_s = dstr(Decimal(usd_s) * Decimal(rate_s), DR)
