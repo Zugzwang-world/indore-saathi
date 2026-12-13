@@ -24,3 +24,32 @@ Fallback (C106: `round5.cost.ok` false or a part's `rupees` null): the same moti
 | 1 | `aim-1` | 1500 | 0 to 500: the economics end frame fades out, the street comes up behind (as round 4), the panel fades in. 300 to 750: "Our aim". 550 to 1000: "2026" and "2036". 800 to 1250: pair 1's arrow draws and both sides write in. Ring: 2036 lights on the year row, 700 to 1300. |
 | 2 | `aim-2` | 2200 | +0 to +550: pair 2's arrow and both sides. |
 | 3 | `aim-3` | 2900 | +0 to +550: pair 3's arrow and both sides. |
+
+### Changed while drawing (round 1)
+
+- [D] The lead's note (23:00): the parts are very unequal (0.90 is two thirds), so the break-up shows each part's share. A thin bar under the figure is the whole figure; it draws as the first part goes back, and each part's share fills as that part goes back. The cards sit round it: Hears on the left, Understands and replies BELOW (not above, so its line runs straight down from its share and crosses nothing), Speaks on the right. Each card's line leaves its own share. Unmeasured: the bar is an outline, whole, and the lines leave its two ends and its middle.
+- [D] Block 1 lands no bar; the bar comes with the first part.
+- Final times: econ-figure 1700, econ-hears 3950, econ-thinks 6200, econ-speaks 8450; aim-1 1500, aim-2 2200, aim-3 2900. `pace.mjs` passes all seven (tails 0 to 200 ms).
+
+## Done (round 1, 23:30)
+
+- `b6/result/` (cues.ts, index.tsx; marks.tsx gains `Bubble`): four blocks as above, from `round5.cost` (figure, usd, rate, rate_date, n, parts, to_pin) and loop.json (`per_query`, `cost_under`, `rate_date`, `part_*`, `to_pin`, `cost_usd`, `cost_rate`), each read through a try/catch with the old key as a stand-in (`cost_per_query`, `tile_pin`, the block's own name).
+- Both states drawn. Measured: `round5.cost.ok` and every part's rupees. Otherwise (C106) no amount anywhere and the bar whole. In development `?econ=fallback` draws the fallback, so both can be looked at.
+- `b6/aim/` (cues.ts, index.tsx, street.tsx): three blocks; its first frame is the economics end frame, which lets go as the street comes up (round 4's street, moved here from `result/`, at round 4's dim) and the panel comes in. The loop's year row lights 2036 in aim-1.
+- `check.mjs` on 5709: my seven blocks have every number from their own data and no banned word.
+- `check.mjs --words`: one fail left, econ-figure lands 17 words (below). The sum is drawn as its terms and "voice note to pin:" apart from its "3.3 s", so the screen has one legend.
+
+## Calls
+
+- [D] "By 2036": round 4's strip under the card ("Simulated: 180 days · 56 places · 20,155 reports") and the "180 days" that lifted out of it are gone. The economics screen's strip is gone [D], and its key `basis` leaves loop.json at 00:28. Otherwise the words and layout are as round 4.
+- [D] The economics ground is dark (no street), with one faint warm pool under the figure. The figure is the only amber at rest, together with the bar's shares (they are the figure's own money). The cards' rupees are cream.
+- [D] The time to pin is drawn as `round5.cost.to_pin` + " s" (the figure has no unit). This is the one unit letter I write in a scene; FIGS could carry "3.3 s" instead.
+- [D] Each part comes on large (1.6 times its size at rest) at the centre and is held about 1 s. Everything else steps back to 22% meanwhile.
+
+## Open
+
+- econ-figure lands 17 words, against the limit of 14. They are the brief's own words for block 1: "₹1.32" and "per query" (3), "AI cost. Measured on 30 test reports." (7), and "0.01427 USD × 92.70 ₹ per USD (13 Dec)" (7). For the lead: accept it, or have FIGS shorten `cost_under` to "Measured on {{BENCH_N}} test reports." That gives exactly 14 and keeps U5's "Measured on 30 test reports", but drops "AI cost."
+
+## Frames (round 1)
+
+`$OUT5/econ/r1/` (`OUT5=/Users/hrishikesh/code/indore-saathi/.claude/worktrees/polish/out/polish`): `b6s7` to `b6s13`, each `-1920-end.png` and `-1280-end.png` (the measured state, round5 at polish 6e62f0b); `fallback-b6s7` to `fallback-b6s10` (C106's state, from `?econ=fallback`). Before: `$OUT5/econ/before/`.
