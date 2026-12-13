@@ -202,5 +202,7 @@
   "MODEL_DOUBT_AUC": "0.71",
   "MODEL_DOUBT_N": "428",
   "MODEL_FALSE_SHARE_PCT": "9.3",
-  "MODEL_LABEL": "On simulated history: it proves the method, not the city's numbers"
+  "MODEL_LABEL": "On simulated history: it proves the method, not the city's numbers",
+  "COST_USD_INR_RATE_STAGE": "92.7024",
+  "COST_USD_INR_RATE_STAGE_DATE": "13 Dec 2026"
 }
