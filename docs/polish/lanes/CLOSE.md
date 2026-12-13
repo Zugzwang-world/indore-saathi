@@ -39,6 +39,10 @@ the cast in the middle, the opening where slips fly into and out of the loop.
 - [D] Leaders meet a card's edge level with the station where they can, else clamped clear of its rounded corners (Signals
   and Forecast now meet their cards a little above the station's level).
 - [D] The cards are opaque (their face is the surface colour over the night), so the knockout behind "food court" matches.
+- Fixed: the current card's amber edge did not draw (an rgba colour fed to mixLab); it is now an amber edge laid over the
+  card's own, so the station on stage has its card edged in amber, as its heading.
+- Checks (23:50): pace.mjs 6.1 to 6.6 pass; check.mjs b6-s1..s6: numbers from the data, no banned word; check.mjs
+  --words: within budget on all six (the Forecast block lands 2, and 16 in table rows).
 
 Checks: pace.mjs 6.1 to 6.6 pass (unchanged timings, 7.5 s of motion); check.mjs and check.mjs --words on b6-s1..s6 (see
 the hand-back); build clean. Frames: `$OUT5/close/r2/b6s{1..6}-{1920,1280}-end.png`.

@@ -182,7 +182,9 @@ function CardFrame({ i, t, children }: { i: number; t: number; children: ReactEl
       <line x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke={mixLab(C.fg, C.accent, cur)} strokeOpacity={0.35 + 0.4 * cur} strokeWidth={2.5}
         strokeDasharray={`${len} ${len}`} strokeDashoffset={len * (1 - land)} />
       <g transform={dx || dy ? `translate(${dx.toFixed(1)} ${dy.toFixed(1)})` : undefined}>
-        <rect x={c.x} y={c.y} width={CW} height={CH} rx={16} fill={CARD_FILL} stroke={cur > 0.01 ? mixLab(RULE_HEAD, C.accent, cur) : RULE_HEAD} strokeWidth={2 + cur} />
+        <rect x={c.x} y={c.y} width={CW} height={CH} rx={16} fill={CARD_FILL} stroke={RULE_HEAD} strokeWidth={2} />
+        {/* the current card's edge in amber (RULE_HEAD is a see-through colour, so the two are laid over, not mixed) */}
+        {cur > 0.01 && <rect x={c.x} y={c.y} width={CW} height={CH} rx={16} fill="none" stroke={C.accent} strokeOpacity={0.75 * cur} strokeWidth={3} />}
         <Words x={c.x + PAD} y={c.y + 46} text={W.stop[i]} size={PT.head} weight={WEIGHT.head} tone="plain" />
         {cur > 0.01 && <Words x={c.x + PAD} y={c.y + 46} text={W.stop[i]} size={PT.head} weight={WEIGHT.head} tone="bright" o={cur} />}
         {children}
