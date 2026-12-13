@@ -114,7 +114,7 @@ const MODEL_NAME: Record<string, string> = {
   scribe_v2: 'Scribe v2', scribe_v3: 'Scribe v3', 'claude-sonnet-5-5': 'Claude Sonnet 5.5', eleven_v4_turbo: 'Eleven v4 Turbo', eleven_v4: 'Eleven v4',
 }
 const CHECK_TIMEOUT_MS = 45_000
-const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`
+const secs = (ms: number) => `${(ms / 1000).toFixed(1)}\u00a0s`
 const randomId = (n: number) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('')
 /** A fresh bench room per press (ROOM_RE: bench- and up to 20 of [a-z0-9-]), so the note always makes a new pin. */
 const checkRoom = (d: Date) => `bench-live-${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`
