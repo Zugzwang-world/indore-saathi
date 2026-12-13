@@ -357,5 +357,11 @@
   },
   "signals_show": "all",
   "pace": 1,
-  "_note_pace": "B16: `pace` multiplies every step's rate on stage (0.85 plays the whole chapter 15% slower). One number for the founder."
+  "_note_pace": "B16: `pace` multiplies every step's rate on stage (0.85 plays the whole chapter 15% slower). One number for the founder.",
+  "stage": {
+    "reset": "Reset",
+    "recorded": "Recorded run",
+    "recorded_tag": "Recorded",
+    "stall": "Slow connection. Shift+F plays the recorded run."
+  }
 }

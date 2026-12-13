@@ -1,12 +1,14 @@
 // The story's sandbox (born as the judges' tour, B3 item 1; the /tour page is gone since B8): the sandbox room, the test notes,
 // and a fixture sandbox for ?mock=1 (or plain `vite`, which has no /api) that behaves like a freshly reset room:
 // the seeded background hollow, the judge's report a new pin, the test notes joining it 1, 2, 3, 4.
+import { useSyncExternalStore } from 'react'
 import type { CityEvent, DayType, HourBand, Kind, Lang, MapResponse, PublicPin, ReportParams, Signal, TraceStep, TurnEvent, Urgency } from '../../shared/types'
 import { categoryOf, SIGNALS } from '../../shared/types'
 import notesRaw from '../../content/test-notes/notes.json'
 import rulesRaw from '../../content/rules.json'
 import agentsRaw from '../../content/agents.json'
 import casesRaw from '../../content/story/cases.json'
+import loopWords from '../../content/story/loop.json'
 import { fetchJSON, forceMock, getMap, Missing, streamTurn, type Source, type TurnInput } from './api'
 import { routeOf } from './cards'
 import { places, placeById } from './content'
@@ -52,6 +54,46 @@ export function sandboxRoom(): string {
 let fellBack = false
 /** The tour plays on fixtures with ?mock=1, or when this server has no /api (plain `vite`). */
 export const isMock = () => forceMock() || fellBack
+
+// ---- B18 (STAGE, C104 and C105): the presenter's live path: the words, the recorded run, the stall line ----
+
+type StageWords = { reset: string; recorded: string; recorded_tag: string; stall: string }
+const SW = ((loopWords as unknown as { stage?: Partial<StageWords> }).stage ?? {}) as Partial<StageWords>
+/** The live path's words, from web/content/story/loop.json's `stage` (the founder changes them there). */
+export const STAGE_WORDS: StageWords = {
+  reset: SW.reset ?? 'Reset', recorded: SW.recorded ?? 'Recorded run', recorded_tag: SW.recorded_tag ?? 'Recorded', stall: SW.stall ?? '',
+}
+/** A recorded run: the story on fixtures because the presenter chose it (?mock=1), never plain vite's fallback. */
+export const recordedRun = () => forceMock()
+
+/** The stall line: a live turn with no pin 12 s after it was sent. Nothing switches by itself. */
+const STALL_MS = 12_000
+let stalled = false
+let stallTimer = 0
+let sendSeq = 0
+const stallSubs = new Set<() => void>()
+function setStalled(v: boolean) {
+  if (stalled === v) return
+  stalled = v
+  stallSubs.forEach((f) => f())
+}
+/** B18 (Reset): a chat emptied on purpose (Reset, Start over, a mode switch) never takes the server's whole thread back on
+ *  its first poll: a turn cut off by Reset can still append its exchange to the thread after the room's reset, and that
+ *  exchange would come back into the fresh chat. Notices from officials still arrive as usual. */
+const chatResetKey = (room: string, user: string) => `saathi.story.chatreset.${room}.${user}`
+export function markChatReset(room: string, user: string) { write(chatResetKey(room, user), new Date().toISOString()) }
+export const chatWasReset = (room: string, user: string) => Boolean(read<string>(chatResetKey(room, user), ''))
+
+/** Reset (and a new turn) takes the stall line away. */
+export function clearStall() {
+  clearTimeout(stallTimer)
+  stallTimer = 0
+  sendSeq++
+  setStalled(false)
+}
+export function useStalled(): boolean {
+  return useSyncExternalStore((f) => { stallSubs.add(f); return () => { stallSubs.delete(f) } }, () => stalled)
+}
 
 /** B10 (PHONE): GET each route once per page load, so its function is warm before the visitor's first tap (the story
  *  calls it as chapters 3 and 5 come into view; contract/README.md, B10 "Warm-ups"). Fire-and-forget: no paid call,
@@ -138,6 +180,9 @@ export function resetSandbox(room: string, force = false): Promise<void> {
   p.catch(() => resets.delete(room))
   return p
 }
+/** B18 (the reviewer's read): settles once the room's latest reset has landed (at once when none ran), so a chat
+ *  emptied by Reset reads the thread only after the room is clear and an official's old "Fixed" cannot come back. */
+export const roomSettled = (room: string): Promise<void> => (resets.get(room) ?? Promise.resolve()).catch(() => undefined)
 
 // ---- The test notes (web/content/test-notes/notes.json, the benchmark's own) ----
 
@@ -200,16 +245,43 @@ export async function loadTourMap(room: string): Promise<{ data: MapResponse; so
   return { data: mockMap(room), source: 'fixture' }
 }
 
-/** Sends a turn: POST /api/turn, or the fixture sandbox's turn. */
-export function tourSend(input: TurnInput, onEvent: (e: TurnEvent, source: Source) => void, signal?: AbortSignal): Promise<Source> {
-  if (isMock()) return mockTurn(input, (e) => onEvent(e, 'fixture'), signal).then(() => 'fixture' as const)
-  return streamTurn(input, onEvent, signal)
+/** Sends a turn: POST /api/turn, or the fixture sandbox's turn. B18: a turn sent while the room's reset is still on its
+ *  way waits for it (Reset, then the same report at once, lands in the fresh room); a live turn with no pin after 12 s
+ *  shows the stall line until its pin lands or another turn starts. */
+export async function tourSend(input: TurnInput, onEvent: (e: TurnEvent, source: Source) => void, signal?: AbortSignal): Promise<Source> {
+  // The stall clock starts at the send, before any wait for the room's reset (a slow reset is a slow turn too).
+  let seq = -1
+  if (!isMock()) {
+    clearStall()
+    seq = sendSeq
+    stallTimer = window.setTimeout(() => { if (seq === sendSeq) setStalled(true) }, STALL_MS)
+  }
+  const settle = (hide: boolean) => {
+    if (seq !== sendSeq) return
+    clearTimeout(stallTimer)
+    stallTimer = 0
+    if (hide) setStalled(false)
+  }
+  try {
+    await resets.get(input.room)?.catch(() => {})
+    if (signal?.aborted) return isMock() ? 'fixture' : 'live'
+    if (isMock()) { settle(true); await mockTurn(input, (e) => onEvent(e, 'fixture'), signal); return 'fixture' }
+    return await streamTurn(input, (e, source) => {
+      // The pin, or an answer that has none (a place's story, a question back): nothing more to wait for. An error or
+      // the day's cap keeps a line already showing (the recorded run is still the way on).
+      if (e.type === 'pin' || e.type === 'reply' || e.type === 'ask_pin' || e.type === 'done') settle(true)
+      else if (e.type === 'error' || e.type === 'cap') settle(false)
+      onEvent(e, source)
+    }, signal)
+  } finally { settle(false) }
 }
 
 // ================= The fixture sandbox =================
 
 interface MockPin extends PublicPin { place_id?: string }
-interface MockRoom { pins: MockPin[]; events: CityEvent[] }
+/** `voice`: B18 (C105): how many voice notes this fixture room has heard, so a recorded run plays his three cases in
+ *  order; the room's reset (Reset) starts the order again. */
+interface MockRoom { pins: MockPin[]; events: CityEvent[]; voice?: number }
 const mockKey = (room: string) => `saathi.tour.mock.${room}`
 const mockRooms = new Map<string, MockRoom>()
 
@@ -301,8 +373,17 @@ function signalsOf(text: string): Signal[] {
 }
 
 /** The story's own bins line (web/content/story/cases.json), the fixture's transcript for a voice note. */
+const STORY_CASES = (casesRaw as unknown as { agent: string; text: string }[]).map((c) => c.text).filter(Boolean)
 const STORY_BINS = (casesRaw as unknown as { agent: string; text: string }[]).find((c) => c.agent === 'sanitation')?.text
   ?? 'Rajwada ke paas khaane ke thelon ke paas dustbin bhar gaye hain'
+/** B18 (C105): a recorded run's voice notes are his three queries in order (the bins, the dark lane, the traffic jam),
+ *  then round again. */
+function nextVoiceCase(roomId: string): string {
+  const r = mockGet(roomId)
+  const i = r.voice ?? 0
+  mockPut(roomId, { ...r, voice: i + 1 })
+  return STORY_CASES.length ? STORY_CASES[i % STORY_CASES.length] : STORY_BINS
+}
 /** The fixture's place when the words name none: Rajwada (the story's place; never BCC on the presenter's path). */
 const STORY_FALLBACK = placeById('rajwada') ?? { id: 'rajwada', lat: 22.71802, lon: 75.85476, name_en: 'Rajwada', area: 'Old City' }
 
@@ -359,7 +440,7 @@ async function mockTurn(input: TurnInput, onEvent: (e: TurnEvent) => void, signa
   const jitter = 0.8 + Math.random() * 0.5
   const at = (ms: number) => new Promise<void>((res) => setTimeout(res, Math.max(0, ms * jitter - (performance.now() - t0))))
   const audio = Boolean(input.audio)
-  const text = input.text ?? (audio ? STORY_BINS : '')
+  const text = input.text ?? (audio ? nextVoiceCase(input.room) : '')
   const lang = langOf(text)
   const trace: TraceStep[] = []
   const step = (s: TraceStep) => { trace.push(s); onEvent({ type: 'step', step: s }) }
@@ -367,6 +448,7 @@ async function mockTurn(input: TurnInput, onEvent: (e: TurnEvent) => void, signa
   if (audio) {
     clock = 640
     await at(clock)
+    if (signal?.aborted) return
     step({ step: 'transcribe', model: 'scribe_v3', ms: 640, ok: true, detail: { lang } })
     onEvent({ type: 'heard', text, lang, ms: clock })
   }
@@ -405,6 +487,8 @@ async function mockTurn(input: TurnInput, onEvent: (e: TurnEvent) => void, signa
   step({ step: 'merge', ms: 2, ok: true, detail: match ? { merged_into: match.id, distance_m: 0, count: match.count + 1 } : { new_pin: 'new', candidates: room.pins.length } })
   clock += 90
   await at(clock)
+  // B18: a turn cut off by Reset never writes its pin into the fresh room.
+  if (signal?.aborted) return
   // Read the room again: another note may have landed while this one was being sorted.
   const latest = mockGet(input.room)
   let pin: MockPin

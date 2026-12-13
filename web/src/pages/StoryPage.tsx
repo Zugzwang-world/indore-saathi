@@ -15,13 +15,13 @@ import { decide, getForecast, getThread, type Source, type TurnInput } from '../
 import { enqueue, stopAll, unlockAudio } from '../lib/audio'
 import { pollVisible } from '../lib/poll'
 import { getUserId, loadChat, saveChat } from '../lib/store'
-import { firstImage, isMock, loadTourMap, resetSandbox, sandboxRoom, tourSend, warm } from '../lib/tour'
+import { clearStall, firstImage, isMock, loadTourMap, markChatReset, recordedRun, resetSandbox, sandboxRoom, tourSend, warm } from '../lib/tour'
 import {
   APPROVE_LINE, askedChapter, autoResets, CHAPTERS, errText, FRESH, freshMine, loadStory,
   ourTask, reconcileWatch, reportVars, saveStory, sleep, STORY_LINES, taskAt, upsertMine, waitFor, watchDone, type OwnReport, type StoryState,
 } from '../lib/story'
 import casesRaw from '../../content/story/cases.json'
-import { setStageChapter, useStageKeys, useStageRoot } from '../components/story/stage'
+import { setStageChapter, stageChapter, useStageKeys, useStageRoot, useStageShortcut } from '../components/story/stage'
 import { openTab, resetSees, runJoin, showHook, useSees } from '../components/story/sees/store'
 import { Rail } from '../components/story/Rail'
 import type { PathLive } from '../components/story/graphics'
@@ -68,6 +68,21 @@ export function storyRoom(): string {
   return ROOM_RE.test(asked) && asked !== 'city' ? asked : sandboxRoom()
 }
 
+/** B18 (C105): the recorded run switched on or off arrives with ?fresh=1. This browser's progress in the room starts
+ *  clean in the new mode, before anything reads it, and the room is reset in that mode (the fixture room, or the live
+ *  room through /api/reset), so the same three queries land as new pins. The flag leaves the address at once. */
+function takeFresh(room: string, user: string): boolean {
+  const u = new URL(location.href)
+  if (u.searchParams.get('fresh') !== '1') return false
+  u.searchParams.delete('fresh')
+  history.replaceState(history.state, '', `${u.pathname}${u.search}${u.hash}`)
+  saveStory(room, { ...FRESH, seeded: true })
+  saveChat(room, user, [])
+  markChatReset(room, user)
+  void resetSandbox(room, true).catch(() => undefined)
+  return true
+}
+
 const PHONE_Q = '(max-width: 767px)'
 function usePhone(): boolean {
   const [phone, setPhone] = useState(() => matchMedia(PHONE_Q).matches)
@@ -89,11 +104,13 @@ const opsSig = (s: OpsStateResponse) => [
 export default function StoryPage() {
   const room = useMemo(storyRoom, [])
   const user = useMemo(getUserId, [])
+  const [fresh] = useState(() => takeFresh(room, user))
   const phone = usePhone()
   const phoneRef = useRef(phone)
   phoneRef.current = phone
 
   const [st, setSt] = useState<StoryState>(() => loadStory(room))
+  const [gen, setGen] = useState(0)
   const stRef = useRef(st)
   stRef.current = st
   useEffect(() => { saveStory(room, st) }, [room, st])
@@ -110,7 +127,6 @@ export default function StoryPage() {
       .catch((e) => { if (live) { setSetup('error'); setSetupError(errText(e)) } })
     return () => { live = false }
   }, [firstReset])
-  const [gen, setGen] = useState(0)
   const [chatGen, setChatGen] = useState(0)
 
   // ---- Where you are: the chapter crossing the middle of the screen; panels mount as their chapter nears ----
@@ -120,7 +136,14 @@ export default function StoryPage() {
   const [arrived, setArrived] = useState(false)
   const arrivedRef = useRef(arrived)
   arrivedRef.current = arrived
-  useEffect(() => { if (current === 5) setArrived(true) }, [current])
+  // B18: only when chapter 5 holds the screen for 0.7 s (a rail jump from 3 to 6 passes it on the way and must not open
+  // the chief's paid brief). After Reset on chapter 5 it waits until he comes back (a brief on an empty room is a paid
+  // call about nothing).
+  useEffect(() => {
+    if (current !== 5) return
+    const t = setTimeout(() => setArrived(true), 700)
+    return () => clearTimeout(t)
+  }, [current])
   // B12: the presenter's keys know the chapter on screen.
   useEffect(() => { setStageChapter(current) }, [current])
   // Chapter 1 (and the chapter asked for); the others mount as they come near.
@@ -140,7 +163,8 @@ export default function StoryPage() {
   // B10 (PHONE): warm the functions before the first tap. Chapter 3 in view: GET /api/turn; chapter 5 in view: the ops
   // routes' GETs. Each once per page load (lib/tour.ts warm), after first paint, never waited on.
   useEffect(() => {
-    const WARM: Record<number, string[]> = { 3: ['/api/turn'], 5: ['/api/ops/turn', '/api/ops/flow'] }
+    // B18: and /api/reset (a GET answers 405 and changes nothing), so Reset finds its function warm.
+    const WARM: Record<number, string[]> = { 3: ['/api/turn', '/api/reset'], 5: ['/api/ops/turn', '/api/ops/flow'] }
     const io = new IntersectionObserver((es) => {
       for (const e of es) {
         if (!e.isIntersecting) continue
@@ -193,8 +217,18 @@ export default function StoryPage() {
     const j = () => document.getElementById(`ch-${asked}`)?.scrollIntoView({ behavior: 'auto', block: 'start' })
     j()
     const t = setTimeout(j, 400)
-    return () => clearTimeout(t)
-  }, [asked])
+    // B18: after a recorded-run switch, land on the chapter again once the panels above it have loaded (unless he has
+    // moved the page himself meanwhile).
+    let moved = false
+    const mark = () => { moved = true }
+    const late = fresh ? [1500, 3500].map((ms) => setTimeout(() => { if (!moved) j() }, ms)) : []
+    if (fresh) for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(ev, mark, { passive: true, once: true })
+    return () => {
+      clearTimeout(t)
+      late.forEach(clearTimeout)
+      for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) removeEventListener(ev, mark)
+    }
+  }, [asked, fresh])
 
   // ---- The room's pins: one poll for the whole page, while a chapter that shows them is in play ----
   const [pins, setPins] = useState<PublicPin[]>([])
@@ -202,10 +236,14 @@ export default function StoryPage() {
   // Your pin gone from the live map (the room was reset elsewhere: /presenter, or Start over in another tab) means this
   // browser's progress is stale: start the story fresh. Three misses in a row, so the map's 2 s edge cache never trips it.
   const misses = useRef(0)
+  // B18 (Reset): no poll paints the room's old pins while its reset is on its way, nor for 2.5 s after (the map's 2 s
+  // edge cache).
+  const pinsQuiet = useRef(0)
   useEffect(() => {
     if (!wantPins) return
     return pollVisible(async () => {
       const r = await loadTourMap(room)
+      if (Date.now() < pinsQuiet.current) return
       setPins(r.data.pins)
       const mine = stRef.current.report
       const gone = r.source === 'live' && mine && Date.now() - Date.parse(mine.at) > 15_000 && !r.data.pins.some((p) => p.id === mine.pin.id)
@@ -285,10 +323,22 @@ export default function StoryPage() {
     handBusy.current = true
     void (async () => {
       try {
-        while (handQ.current.length && runningRef.current === null) { const b = handQ.current.shift()!; await spotBeat(b.id, undefined, b.vars) }
+        while (handQ.current.length && runningRef.current === null) {
+          const b = handQ.current.shift()!
+          // B18: a beat of a chapter no longer on screen is dropped: its spotlight would scroll the page back to it
+          // (three reports queue fifteen beats; he moves on to chapter 4 long before they end).
+          if (!b.id.startsWith(`c${stageChapter()}-`)) continue
+          await spotBeat(b.id, undefined, b.vars)
+        }
       } finally { handQ.current = []; handBusy.current = false }
     })()
   }, [spotBeat])
+  // B18: moving to another chapter by hand ends the beats of the one he left (the spotlight on screen with them).
+  useEffect(() => {
+    if (runningRef.current !== null || !handBusy.current) return
+    handQ.current = handQ.current.filter((b) => b.id.startsWith(`c${current}-`))
+    clearSpot()
+  }, [current]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- Chapter 3: your report, through the real chat ----
   const [ask, setAsk] = useState<{ text: string; n: number; photoSample?: boolean }>()
@@ -304,11 +354,25 @@ export default function StoryPage() {
   // B12: what the turn on its way carries (its voice, its photo, the agents it was routed to), for `mine`.
   const turnRef = useRef<{ voice: boolean; photo: boolean; agents?: AgentId[]; pinId?: string; standIn?: boolean; text?: string }>({ voice: false, photo: false })
 
+  // B18 (Reset): every turn belongs to Reset's epoch. Reset cuts the turns on their way off and drops anything they
+  // still say (a late pin would bring his old report back; its spoken reply would play over the fresh chat).
+  const epoch = useRef(0)
+  const turnAborts = useRef(new Set<AbortController>())
+  const guardTurn = (signal?: AbortSignal) => {
+    const ep = epoch.current
+    const ac = new AbortController()
+    signal?.addEventListener('abort', () => ac.abort())
+    turnAborts.current.add(ac)
+    return { ac, live: () => epoch.current === ep, done: () => { turnAborts.current.delete(ac) } }
+  }
   const sendTurn = useCallback((input: TurnInput, onEvent: (e: TurnEvent, source: Source) => void, signal?: AbortSignal) => {
+    const g = guardTurn(signal)
     setPathLive({ steps: [], pinned: false, voice: Boolean(input.audio) })
     turnRef.current = { voice: Boolean(input.audio), photo: Boolean(input.photo), text: input.text?.trim() || undefined }
-    return tourSend(input, onEvent, signal)
-  }, [])
+    return tourSend(input, (e, source) => { if (g.live()) onEvent(e, source) }, g.ac.signal)
+      .catch((e: unknown): Source => { if (g.ac.signal.aborted) return 'live'; throw e })
+      .finally(g.done)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   /** B12: one of his turn's events into `mine` (every pin his own chat makes, in order). */
   const mineEvent = useCallback((e: TurnEvent) => {
     const t = turnRef.current
@@ -393,7 +457,10 @@ export default function StoryPage() {
   // One at a time: "Add example reports" asks for all three at once, and each lands before the next is sent.
   const standInQ = useRef<Promise<unknown>>(Promise.resolve())
   const sendStandIn = useCallback((agent: AgentId): Promise<OwnReport | undefined> => {
-    const next = standInQ.current.then(() => sendStandInNow(agent), () => sendStandInNow(agent))
+    // B18: one queued before Reset is not sent after it.
+    const ep = epoch.current
+    const go = () => (epoch.current === ep ? sendStandInNow(agent) : Promise.resolve(undefined))
+    const next = standInQ.current.then(go, go)
     standInQ.current = next
     return next
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -403,23 +470,26 @@ export default function StoryPage() {
     const c = CASES.find((x) => x.agent === agent)
     if (!c || standInBusy.current.has(agent)) return undefined
     standInBusy.current.add(agent)
+    const g = guardTurn()
     try {
       // The case's own agent until the live turn's route and params name them (sample data names none).
       const t = { voice: false, photo: false, standIn: true, agents: [c.agent], text: c.text } as typeof turnRef.current
       const onEvent = (e: TurnEvent) => {
+        if (!g.live()) return
         const keep = turnRef.current
         turnRef.current = t
         try { mineEvent(e) } finally { turnRef.current = keep }
         if (e.type === 'cap') note(4, { tone: 'cap', text: e.message.text })
         if (e.type === 'error') note(4, { tone: 'error', text: `The example report did not go through: ${e.message}` })
       }
-      await tourSend({ room, user, text: c.text, voice: false, placeId: STORY_PLACE_ID }, onEvent)
-      await waitFor(() => Boolean(has()), 4000, 200)
-      return has()
+      await tourSend({ room, user, text: c.text, voice: false, placeId: STORY_PLACE_ID }, onEvent, g.ac.signal)
+      if (!g.live()) return undefined
+      await waitFor(() => Boolean(has()) || !g.live(), 4000, 200)
+      return g.live() ? has() : undefined
     } catch (e) {
-      note(4, { tone: 'error', text: `The example report did not go through: ${errText(e)}` })
+      if (g.live()) note(4, { tone: 'error', text: `The example report did not go through: ${errText(e)}` })
       return undefined
-    } finally { standInBusy.current.delete(agent) }
+    } finally { standInBusy.current.delete(agent); g.done() }
   }
 
   // ---- Chapter 2: the mission marker hands the place to chapter 3 ----
@@ -495,7 +565,7 @@ export default function StoryPage() {
   }, [room])
   const near6 = near.has(6)
   // B9: the model reruns on the room, so the forecast reloads as your pin gains reports (chapter 4) and when it closes.
-  useEffect(() => { if (near6 && setup === 'ok') void loadForecast() }, [near6, setup, st.report?.pin.id, ourPin?.count, closed, st.decided?.length, loadForecast])
+  useEffect(() => { if (near6 && setup === 'ok') void loadForecast() }, [near6, setup, st.report?.pin.id, ourPin?.count, closed, st.decided?.length, loadForecast, gen])
   const onApproved = useCallback((r: DecideResponse) => {
     setSt((s) => ({ ...s, decided: [...new Set([...(s.decided ?? []), r.decision.id])] }))
     void opsLib().then(({ agentName }) => note(6, { tone: 'info', text: `Approved: ${agentName(r.decision.agent)} has it in City Ops now.` }))
@@ -707,6 +777,7 @@ export default function StoryPage() {
     void framesLib().then((m) => m.resetLoop()).catch(() => undefined)
     stopAll()
     saveChat(room, user, [])
+    markChatReset(room, user)
     void opsLib().then((m) => m.resetOpsSim())
     setSt({ ...FRESH, seeded })
     setPathLive(undefined)
@@ -719,6 +790,72 @@ export default function StoryPage() {
     setNotes({})
     setGen((g) => g + 1)
   }
+  /** B18 (R89, C104): Reset. Everything forgetProgress does, and his own reports leave the room (the story's room is bare,
+   *  so the room's reset takes exactly his pins), so the same three queries land again as new pins with their own reply.
+   *  It stays on the chapter he is on: no page reload, no jump, the map neither rebuilt nor moved. The screen clears at
+   *  once; the button stays busy until the room's reset lands. */
+  const [resetting, setResetting] = useState(false)
+  const resetBusy = useRef(false)
+  const reset = async () => {
+    if (resetBusy.current) return
+    resetBusy.current = true
+    setResetting(true)
+    const ch = stageChapter()
+    const sec = document.getElementById(`ch-${ch}`)
+    const top0 = sec?.getBoundingClientRect().top ?? 0
+    epoch.current++
+    turnAborts.current.forEach((a) => a.abort())
+    turnAborts.current.clear()
+    stop()
+    stopAll()
+    clearStall()
+    // The spotlight's queue of his old reports' beats goes too (the one on screen ends with stop's clear).
+    handQ.current = []
+    pinsQuiet.current = Infinity
+    // The screen clears at once; the room's reset runs meanwhile (a turn sent before it lands waits for it, and the
+    // fresh chat never takes the old thread back: markChatReset).
+    const roomReset = resetSandbox(room, true)
+    forgetProgress(true)
+    setPins([])
+    misses.current = 0
+    // The chapter stays where it was on screen while the panels above it settle (a browser without scroll anchoring).
+    const hold = () => {
+      if (!sec || stageChapter() !== ch) return
+      const d = sec.getBoundingClientRect().top - top0
+      if (Math.abs(d) > 2) window.scrollBy({ top: d, behavior: 'auto' })
+    }
+    requestAnimationFrame(() => requestAnimationFrame(hold))
+    setTimeout(hold, 350)
+    let failed: string | undefined
+    // At most 4 s: on a slow connection the button frees and says so, and Reset can be pressed again.
+    try {
+      await Promise.race([roomReset, sleep(4000).then(() => { throw new Error('it is slow') })])
+    } catch (e) { failed = errText(e) }
+    pinsQuiet.current = Date.now() + 2500
+    // Chapter 6's forecast again, on the room as it is now.
+    if (!failed && near.has(6)) void loadForecast()
+    if (failed) note(ch, { tone: 'error', text: `The room did not reset (${failed}). Press Reset again.` })
+    resetBusy.current = false
+    setResetting(false)
+  }
+  /** B18 (R90, C105): the recorded run, on and off. The story reloads on the same chapter in the same room with or
+   *  without ?mock=1, and starts clean in the new mode (takeFresh). */
+  const toggleRecorded = () => {
+    epoch.current++
+    turnAborts.current.forEach((a) => a.abort())
+    stop()
+    stopAll()
+    const u = new URL(location.href)
+    if (recordedRun()) u.searchParams.delete('mock')
+    else u.searchParams.set('mock', '1')
+    u.searchParams.set('room', room)
+    u.searchParams.set('chapter', String(stageChapter()))
+    u.searchParams.set('fresh', '1')
+    location.replace(u.toString())
+  }
+  useStageShortcut('KeyR', () => void reset())
+  useStageShortcut('KeyF', toggleRecorded)
+
   const startOver = async () => {
     forgetProgress(false)
     setPins([])
@@ -767,7 +904,8 @@ export default function StoryPage() {
   return (
     <div className="story">
       <Rail at={current} done={done} locked={locked} onJump={go}
-        menu={{ running: running !== null || setup === 'busy', onStartOver: () => void startOver(), onRunAll: () => void runAll() }} />
+        menu={{ running: running !== null || setup === 'busy', onStartOver: () => void startOver(), onRunAll: () => void runAll(),
+          onReset: () => void reset(), resetting, onRecorded: toggleRecorded, recorded: recordedRun() }} />
 
       <main className="s-main">
         {/* ---- 1 The problem (LAND). Start over and Do it all for me are on the presenter menu, on the mark (C6). ---- */}

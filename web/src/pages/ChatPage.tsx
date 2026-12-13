@@ -20,6 +20,7 @@ import { enqueue, stopAll, unlockAudio } from '../lib/audio'
 import { pickFiller } from '../lib/content'
 import { DOING_AFTER } from '../lib/look'
 import { pollVisible } from '../lib/poll'
+import { chatWasReset, recordedRun, roomSettled, STAGE_WORDS, useStalled } from '../lib/tour'
 import { Link, useRoom, withRoom } from '../lib/router'
 import { getUserId, loadChat, loadLastHeard, loadSpeaker, saveChat, saveLastHeard, saveSpeaker, saveTurn, useTurns, type StoredTurn } from '../lib/store'
 import { Icon, Mark } from '../components/bits'
@@ -261,6 +262,10 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
   const downAt = useRef<number | null>(null)
   const threadFirst = useRef(true)
   const turns = useTurns()
+  // B18 (C105): the story's live path: the "Recorded" tag while the recorded run is on, and the stall line when a live
+  // turn has had no pin for 12 s (lib/tour.ts).
+  const stalled = useStalled()
+  const recorded = recordedRun()
   const hooks = useRef({ onTurnEvent, onTurnSaved, send, onCards })
   hooks.current = { onTurnEvent, onTurnSaved, send, onCards }
   // B9: the issue sheet opened from a pin card (when the page gives no onOpenPin), and the pins this chat has seen.
@@ -314,12 +319,14 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
   useEffect(() => {
     threadFirst.current = true
     return pollVisible(async () => {
+      await roomSettled(room)
       const r = await getThread(room, user)
       const first = threadFirst.current
       threadFirst.current = false
       setItems((cur) => {
         const have = new Set(cur.map((i) => i.id))
-        const takeAll = first && r.source === 'live' && cur.length === 0
+        // B18: never after the story's Reset emptied this chat (lib/tour.ts chatWasReset).
+        const takeAll = first && r.source === 'live' && cur.length === 0 && !chatWasReset(room, user)
         const fresh = r.data.messages.filter((m) => !have.has(m.id) && (takeAll || m.from === 'official' || m.kind === 'notice'))
         return fresh.length ? [...cur, ...fresh.map(fromMessage)] : cur
       })
@@ -609,6 +616,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
           <b>Saathi</b>
           <span>{working ? `${working}…` : subtitle ?? (room === 'city' ? 'Indore’s city assistant' : `Reports go to the ${room} room`)}</span>
         </div>
+        {recorded && <span className="room-tag ch-rec">{STAGE_WORDS.recorded_tag}</span>}
         <div className="ch-tools">
           <button type="button" className="icon-btn" aria-pressed={speaker} onClick={toggleSpeaker}
             aria-label={speaker ? 'Spoken replies on' : 'Spoken replies off'} title={speaker ? 'Spoken replies on' : 'Spoken replies off'}>
@@ -791,6 +799,8 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
           <button type="button" onClick={() => setAttached(null)} aria-label="Remove the location"><Icon name="x" size={16} /></button>
         </div>
       )}
+
+      {stalled && STAGE_WORDS.stall && <p className="chat-stall" role="status">{STAGE_WORDS.stall}</p>}
 
       <form className={rec ? 'composer recording' : 'composer'} onSubmit={submit}>
         {rec ? (

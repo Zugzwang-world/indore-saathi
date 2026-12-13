@@ -50,8 +50,8 @@ export const PRICES = {
   eleven_v4_turbo: { per_1k_chars: 0.04 },
   eleven_v4: { per_1k_chars: 0.08 },
 } as const
-/** A tour room (`t-*`) takes at most this many turns a day. */
-export const TOUR_TURNS_PER_DAY = 30
+/** A tour room (`t-*`) takes at most this many turns a day. B18 (C108, 13 Dec 2026): 300 for Demo Day, was 30. */
+export const TOUR_TURNS_PER_DAY = 300
 // ----------------------------------------------------------------------------------------------------------------------
 
 export type Provider = keyof typeof CAPS
