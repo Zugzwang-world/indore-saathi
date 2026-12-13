@@ -15,7 +15,7 @@ import { decide, getForecast, getThread, type Source, type TurnInput } from '../
 import { enqueue, stopAll, unlockAudio } from '../lib/audio'
 import { pollVisible } from '../lib/poll'
 import { getUserId, loadChat, saveChat } from '../lib/store'
-import { clearStall, firstImage, isMock, loadTourMap, recordedRun, resetSandbox, sandboxRoom, tourSend, warm } from '../lib/tour'
+import { clearStall, firstImage, isMock, loadTourMap, markChatReset, recordedRun, resetSandbox, sandboxRoom, tourSend, warm } from '../lib/tour'
 import {
   APPROVE_LINE, askedChapter, autoResets, CHAPTERS, errText, FRESH, freshMine, loadStory,
   ourTask, reconcileWatch, reportVars, saveStory, sleep, STORY_LINES, taskAt, upsertMine, waitFor, watchDone, type OwnReport, type StoryState,
@@ -78,6 +78,7 @@ function takeFresh(room: string, user: string): boolean {
   history.replaceState(history.state, '', `${u.pathname}${u.search}${u.hash}`)
   saveStory(room, { ...FRESH, seeded: true })
   saveChat(room, user, [])
+  markChatReset(room, user)
   void resetSandbox(room, true).catch(() => undefined)
   return true
 }
@@ -162,7 +163,8 @@ export default function StoryPage() {
   // B10 (PHONE): warm the functions before the first tap. Chapter 3 in view: GET /api/turn; chapter 5 in view: the ops
   // routes' GETs. Each once per page load (lib/tour.ts warm), after first paint, never waited on.
   useEffect(() => {
-    const WARM: Record<number, string[]> = { 3: ['/api/turn'], 5: ['/api/ops/turn', '/api/ops/flow'] }
+    // B18: and /api/reset (a GET answers 405 and changes nothing), so Reset finds its function warm.
+    const WARM: Record<number, string[]> = { 3: ['/api/turn', '/api/reset'], 5: ['/api/ops/turn', '/api/ops/flow'] }
     const io = new IntersectionObserver((es) => {
       for (const e of es) {
         if (!e.isIntersecting) continue
@@ -765,6 +767,7 @@ export default function StoryPage() {
     void framesLib().then((m) => m.resetLoop()).catch(() => undefined)
     stopAll()
     saveChat(room, user, [])
+    markChatReset(room, user)
     void opsLib().then((m) => m.resetOpsSim())
     setSt({ ...FRESH, seeded })
     setPathLive(undefined)
@@ -779,8 +782,8 @@ export default function StoryPage() {
   }
   /** B18 (R89, C104): Reset. Everything forgetProgress does, and his own reports leave the room (the story's room is bare,
    *  so the room's reset takes exactly his pins), so the same three queries land again as new pins with their own reply.
-   *  It stays on the chapter he is on: no page reload, no jump, the map neither rebuilt nor moved. The room's reset lands
-   *  first, then the chat empties (an empty chat takes the server's whole thread on its first poll). */
+   *  It stays on the chapter he is on: no page reload, no jump, the map neither rebuilt nor moved. The screen clears at
+   *  once; the button stays busy until the room's reset lands. */
   const [resetting, setResetting] = useState(false)
   const resetBusy = useRef(false)
   const reset = async () => {
@@ -799,15 +802,12 @@ export default function StoryPage() {
     // The spotlight's queue of his old reports' beats goes too (the one on screen ends with stop's clear).
     handQ.current = []
     pinsQuiet.current = Infinity
-    let failed: string | undefined
-    // At most 4 s: on a slow connection the story still empties and says so, and Reset can be pressed again.
-    try {
-      await Promise.race([resetSandbox(room, true), sleep(4000).then(() => { throw new Error('it is slow') })])
-    } catch (e) { failed = errText(e) }
+    // The screen clears at once; the room's reset runs meanwhile (a turn sent before it lands waits for it, and the
+    // fresh chat never takes the old thread back: markChatReset).
+    const roomReset = resetSandbox(room, true)
     forgetProgress(true)
     setPins([])
     misses.current = 0
-    pinsQuiet.current = Date.now() + 2500
     // The chapter stays where it was on screen while the panels above it settle (a browser without scroll anchoring).
     const hold = () => {
       if (!sec || stageChapter() !== ch) return
@@ -816,6 +816,14 @@ export default function StoryPage() {
     }
     requestAnimationFrame(() => requestAnimationFrame(hold))
     setTimeout(hold, 350)
+    let failed: string | undefined
+    // At most 4 s: on a slow connection the button frees and says so, and Reset can be pressed again.
+    try {
+      await Promise.race([roomReset, sleep(4000).then(() => { throw new Error('it is slow') })])
+    } catch (e) { failed = errText(e) }
+    pinsQuiet.current = Date.now() + 2500
+    // Chapter 6's forecast again, on the room as it is now.
+    if (!failed && near.has(6)) void loadForecast()
     if (failed) note(ch, { tone: 'error', text: `The room did not reset (${failed}). Press Reset again.` })
     resetBusy.current = false
     setResetting(false)

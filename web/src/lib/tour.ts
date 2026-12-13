@@ -77,6 +77,13 @@ function setStalled(v: boolean) {
   stalled = v
   stallSubs.forEach((f) => f())
 }
+/** B18 (Reset): a chat emptied on purpose (Reset, Start over, a mode switch) never takes the server's whole thread back on
+ *  its first poll: a turn cut off by Reset can still append its exchange to the thread after the room's reset, and that
+ *  exchange would come back into the fresh chat. Notices from officials still arrive as usual. */
+const chatResetKey = (room: string, user: string) => `saathi.story.chatreset.${room}.${user}`
+export function markChatReset(room: string, user: string) { write(chatResetKey(room, user), new Date().toISOString()) }
+export const chatWasReset = (room: string, user: string) => Boolean(read<string>(chatResetKey(room, user), ''))
+
 /** Reset (and a new turn) takes the stall line away. */
 export function clearStall() {
   clearTimeout(stallTimer)
