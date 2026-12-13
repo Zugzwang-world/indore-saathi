@@ -6,7 +6,7 @@
 // free parts). U4 (check.mjs, figs.py --check, rows_read.mjs), the smoke, the frame budget and U8 are not read here.
 //
 //   node docs/verify/polish-gateU.mjs --url URL [--sizes 1440x900,1920x1080,1280x720,390x844] [--webkit]
-//        [--out DIR] [--shots DIR] [--skip-doit] [--skip-u6] [--serial]
+//        [--out DIR] [--shots DIR] [--skip-doit] [--skip-u6] [--serial] [--md-only (rewrite the .md from OUT's records)]
 //   A protected preview: run from a folder linked to the Vercel project, under
 //   vercel env run -e preview -- node docs/verify/polish-gateU.mjs --url https://indore-saathi-git-polish-hrizzup.vercel.app ...
 //   (VERCEL_OIDC_TOKEN is sent as x-vercel-trusted-oidc-idp-token, only to the URL's own host; its value is never printed.)
@@ -709,7 +709,7 @@ function writeMd() {
     `- Blocks from loop.json: ${BLOCKS.length} (${SCREENS.map((s) => `${s.id} ${s.blocks.length}`).join(', ')}), then the closing page. round5 read from ${R5_FROM}.`, '',
     `| Line | ${recs.map((r) => r.name).join(' | ')} |`, `| --- | ${recs.map(() => '---').join(' | ')} |`,
     ...lines.map((l) => `| ${l} | ${recs.map((r) => cell(r, l)).join(' | ')} |`), '',
-    'Not read by this walk (left to the eye or to other tools): U2\'s drawings (a highlighted signal name, a highlight on the answers screen before the sort, the strip as a drawing) by eye on every end frame at 1920x1080; U4 (`check.mjs`, `figs.py --check`, `rows_read.mjs`); U6\'s live turn, Reset live in the `demo` room and `/api/health` (the lead); U7\'s smoke, reduced motion, the frame budget and `git diff`; U8 (the reads). The SVG rest check leaves out elements that keep changing from 1.5 to 2.7 s (the ambient life); a slow ambient change could hide there.', '',
+    'Not read by this walk (left to the eye or to other tools): U2\'s drawings (a highlighted signal name, a highlight on the answers screen before the sort, the strip as a drawing) by eye on every end frame at 1920x1080; U4 (`check.mjs`, `figs.py --check`, `rows_read.mjs`); U6\'s live turn, Reset live in the `demo` room and `/api/health` (the lead); U7\'s smoke, reduced motion, the frame budget and `git diff`; U8 (the reads). The SVG rest check leaves out elements that keep changing from 1.5 to 2.7 s (the ambient life) and late moves under 1 scene unit; a slow ambient change could hide there, and on the crowded street screens (the summit, the crews) a late move can be an ambient walker that rested from 1.5 to 2.7 s, more often when the sizes run in parallel (a starved frame loop looks still): read each FAIL\'s sample, or rerun one size with `--serial --sizes WxH --skip-doit --skip-u6`.', '',
   ];
   for (const r of recs) {
     const fails = r.checks.filter((c) => c.status === 'FAIL');
@@ -725,6 +725,7 @@ function writeMd() {
 
 // ------------------------------------------------------------------ main
 console.log(`gate U on ${URL0} (${TOK ? 'OIDC token present, sent to that host only' : 'no OIDC token'}); sizes ${SIZES.join(', ')}${flag('webkit') ? ' + WebKit 1440x900' : ''}; ${BLOCKS.length} blocks; round5 ${R5_FROM}`);
+if (flag('md-only')) { writeMd(); process.exit(0); }
 const desk = SIZES.filter((s) => Number(s.split('x')[0]) >= 700);
 const first = desk.includes('1440x900') ? '1440x900' : desk[0];
 const jobs = [];
