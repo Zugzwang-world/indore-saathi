@@ -407,3 +407,141 @@ export const gauges: GaugeStep[] = round3.path.steps.map((s) => {
     before: e.before ?? 0, more_than: e.more_than ?? Math.floor(s.at ?? 0), scale_max: e.scale_max ?? 12,
   }
 })
+
+// ---- B18: round 5 (the lead's typed stubs, T+10; docs/briefs/B18-final-polish.md, "Data and words" and appendix B) ------
+// FIGS fills these from loop.figs.json's `round5` (figs.py, room.mjs) by T+35, keeping the names and shapes and adding only
+// optional fields. Every figure is a STRING in its one written form (C101): reports expected three decimals, priority two,
+// open-here one, hours to fix one, rupees two. A scene draws the string and never formats a number; the plain numbers
+// (`p`, `rank`, `weight_n`) are only for lengths and order, never drawn.
+
+/** A sum as the screen writes it: expected × severity × open here = priority. */
+export interface R5Sum { expected: string; severity: string; open: string; priority: string }
+export interface R5Row {
+  /** agent:place:slot, unique. */
+  key: string
+  agent: AgentId
+  /** The department's name as the screens write it. */
+  dept: string
+  /** C114: "Brilliant Convention Centre" for a centre row (its part on `part`), else the place's own name. */
+  place: string
+  /** C114: the centre row's part on a second, smaller line ("food court", "parking road"). */
+  part?: string
+  slot: string
+  reports: string
+  fix: string
+  priority: string
+  sum: R5Sum
+  /** The priority as a number: a bar's length only. */
+  p: number
+  rank: number
+  rank_s: string
+  /** A row at the Brilliant Convention Centre: red after the sort (C112). */
+  centre: boolean
+  /** Our cell: the bins at the food court, 18:00 to 21:00. */
+  ours: boolean
+}
+export interface R5Severity { agent: AgentId; name: string; weight: string; weight_n: number; icon: string; color: string; officials_only: boolean }
+export interface R5Crew { agent: AgentId; place: string; part?: string; what: string; from: string; fix: string; row: number; citizen: boolean }
+/** One question on tonight's path through tree 0 (C109): plain words, tonight's value, the answer. */
+export interface R5TreeQ { n: number; q: string; value: string; yes: boolean; node: number }
+export interface R5Recap {
+  report: { time: string; words: string }
+  signals: { where: string; when: string; what: string }
+  history: string[]
+  models: string
+  /** Indexes into `rows`: the top three after the sort, then ours. */
+  forecast: number[]
+}
+export interface R5CostPart { id: 'hear' | 'think' | 'speak'; tech: string; rupees: string | null }
+export interface R5Cost {
+  /** true: the measurement of tonight gave every figure; false: C106's fallback (₹1.22, the parts named, no amounts). */
+  ok: boolean
+  figure: string
+  usd: string
+  rate: string
+  rate_date: string
+  n: string
+  parts: R5CostPart[]
+  to_pin: string
+}
+export interface Round5 {
+  bins: {
+    after: string; before: string; p_after: string; p_before: string; severity: string; open_after: string; open_before: string
+    rank_before: string; rank_after: string; up: string; fix_before: string; fix_after: string; slot: string; place: string
+    /** C109: what 0.203 is the answer for, e.g. "bins · BCC Food Court · 18:00 to 21:00". */
+    meaning: string
+    /** How many trees the model adds up (199): for the narration, not drawn as "many trees, added". */
+    trees: string
+  }
+  /** Before the sort: department order, a centre row under its department's own top row. */
+  rows: R5Row[]
+  /** Indexes into `rows`, in priority order (after the sort). */
+  sorted: number[]
+  /** Most severe first: all eight (C103); `officials_only` on Emergency. */
+  severity: R5Severity[]
+  /** computeForecast's four decisions, in the order they go out (the citizen's last). */
+  crews: R5Crew[]
+  tree: { questions: R5TreeQ[]; path: number[]; leaf: number }
+  recap: R5Recap
+  cost: R5Cost
+}
+
+const r5row = (agent: AgentId, dept: string, place: string, part: string | undefined, slot: string, reports: string, fix: string, sev: string, open: string, priority: string, rank: number, centre = false, ours = false): R5Row => ({
+  key: `${agent}:${place}${part ? `:${part}` : ''}:${slot}`, agent, dept, place, ...(part ? { part } : {}), slot, reports, fix, priority,
+  sum: { expected: reports, severity: sev, open, priority }, p: Number(priority), rank, rank_s: String(rank), centre, ours,
+})
+const E = '18:00 to 21:00', L9 = '21:00 to 24:00', BCC = 'Brilliant Convention Centre'
+export const ROUND5_STUB: Round5 = {
+  bins: { after: '0.203', before: '0.180', p_after: '0.49', p_before: '0.36', severity: '2', open_after: '1.2', open_before: '1.0', rank_before: '69', rank_after: '45', up: '24', fix_before: '5.8', fix_after: '7.2', slot: E, place: 'BCC Food Court', meaning: `bins · BCC Food Court · ${E}`, trees: '199' },
+  rows: [
+    r5row('traffic', 'Traffic', 'Rajendra Nagar', undefined, E, '1.578', '2.1', '3', '1.0', '4.73', 1),
+    r5row('traffic', 'Traffic', BCC, 'parking road', E, '0.113', '2.1', '3', '1.0', '0.34', 73, true),
+    r5row('event_ops', 'Event ops', BCC, undefined, E, '2.331', '2.9', '2', '1.0', '4.66', 2, true),
+    r5row('sanitation', 'Sanitation', 'Rajwada food stalls', undefined, L9, '1.853', '7.2', '2', '1.2', '4.45', 4),
+    r5row('sanitation', 'Sanitation', BCC, 'food court', E, '0.203', '7.2', '2', '1.2', '0.49', 45, true, true),
+    r5row('streetlights', 'Streetlights', 'Bengali Square', undefined, L9, '1.285', '8.2', '2', '1.2', '3.08', 7),
+    r5row('women_safety', 'Women safety', 'Yashwant Niwas Road', undefined, L9, '0.277', '2.1', '4', '1.0', '1.11', 24),
+    r5row('women_safety', 'Women safety', BCC, 'food court', E, '0.105', '2.1', '4', '1.0', '0.42', 52, true),
+    r5row('water', 'Water', 'Chhatri Bagh', undefined, E, '0.223', '4.1', '3', '1.0', '0.67', 36),
+    r5row('roads', 'Roads', 'Super Corridor', undefined, E, '0.181', '7.5', '2', '1.0', '0.36', 67),
+  ],
+  sorted: [0, 2, 3, 5, 6, 8, 4, 7, 9, 1],
+  severity: [
+    { agent: 'emergency', name: 'Emergency', weight: '5', weight_n: 5, icon: '', color: '#FF5A47', officials_only: true },
+    { agent: 'women_safety', name: 'Women safety', weight: '4', weight_n: 4, icon: '', color: '#FF7B8C', officials_only: false },
+    { agent: 'traffic', name: 'Traffic', weight: '3', weight_n: 3, icon: '', color: '#B89CFF', officials_only: false },
+    { agent: 'water', name: 'Water', weight: '3', weight_n: 3, icon: '', color: '#5EC4F2', officials_only: false },
+    { agent: 'sanitation', name: 'Sanitation', weight: '2', weight_n: 2, icon: '', color: '#FFB547', officials_only: false },
+    { agent: 'roads', name: 'Roads', weight: '2', weight_n: 2, icon: '', color: '#A9B6CC', officials_only: false },
+    { agent: 'streetlights', name: 'Streetlights', weight: '2', weight_n: 2, icon: '', color: '#F2E27A', officials_only: false },
+    { agent: 'event_ops', name: 'Event ops', weight: '2', weight_n: 2, icon: '', color: '#F58BD0', officials_only: false },
+  ],
+  crews: [
+    { agent: 'traffic', place: 'Rajendra Nagar', what: 'marshals', from: '18:00', fix: '2.1', row: 0, citizen: false },
+    { agent: 'event_ops', place: BCC, what: 'volunteers for the crowd', from: '18:00', fix: '2.9', row: 2, citizen: false },
+    { agent: 'sanitation', place: 'Rajwada food stalls', what: 'an extra bin and a sweep', from: '21:00', fix: '7.2', row: 3, citizen: false },
+    { agent: 'sanitation', place: BCC, part: 'food court', what: 'an extra bin and a sweep', from: '18:00', fix: '7.2', row: 4, citizen: true },
+  ],
+  tree: {
+    questions: [
+      { n: 1, q: 'More than 9 reports here at this time of day, last 7 days?', value: '1', yes: false, node: 0 },
+      { n: 2, q: 'More than 10 reports here at this time of day, last 28 days?', value: '4', yes: false, node: 1 },
+      { n: 3, q: 'More than 10 reports here at any hour, last 7 days?', value: '2', yes: false, node: 2 },
+      { n: 4, q: 'More than 2 reports here at this time of day, last 28 days?', value: '4', yes: true, node: 3 },
+      { n: 5, q: 'More than 4 reports here at any hour, last 7 days?', value: '2', yes: false, node: 7 },
+    ],
+    path: [0, 1, 2, 3, 7, 8],
+    leaf: 8,
+  },
+  recap: {
+    report: { time: '19:10', words: 'The bins at the BCC food court are overflowing.' },
+    signals: { where: 'BCC Food Court', when: '18:00 to 21:00, Monday', what: 'Bins overflowing' },
+    history: ['Bins overflowing', 'Jam at Gate 2', 'Dark road'],
+    models: '0.203',
+    forecast: [0, 2, 3, 4],
+  },
+  cost: { ok: false, figure: '1.22', usd: '0.0132', rate: '92.70', rate_date: '13 Dec', n: '30', to_pin: '2.6', parts: [{ id: 'hear', tech: 'Scribe v2', rupees: null }, { id: 'think', tech: 'Claude Sonnet 5.5', rupees: null }, { id: 'speak', tech: 'Eleven v4 Turbo', rupees: null }] },
+}
+const R5 = FIGS as unknown as { round5?: Partial<Round5> }
+/** B18's data: loop.figs.json's `round5` (figs.py). The stub stays only as the fallback should the file lack it. */
+export const round5: Round5 = (R5.round5 as Round5 | undefined) ?? ROUND5_STUB
