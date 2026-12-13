@@ -136,12 +136,13 @@ export default function StoryPage() {
   const arrivedRef = useRef(arrived)
   arrivedRef.current = arrived
   // B18: only when chapter 5 holds the screen for 0.7 s (a rail jump from 3 to 6 passes it on the way and must not open
-  // the chief's paid brief), and again after Reset on chapter 5 (a new `gen`).
+  // the chief's paid brief). After Reset on chapter 5 it waits until he comes back (a brief on an empty room is a paid
+  // call about nothing).
   useEffect(() => {
     if (current !== 5) return
     const t = setTimeout(() => setArrived(true), 700)
     return () => clearTimeout(t)
-  }, [current, gen])
+  }, [current])
   // B12: the presenter's keys know the chapter on screen.
   useEffect(() => { setStageChapter(current) }, [current])
   // Chapter 1 (and the chapter asked for); the others mount as they come near.
@@ -799,7 +800,10 @@ export default function StoryPage() {
     handQ.current = []
     pinsQuiet.current = Infinity
     let failed: string | undefined
-    try { await resetSandbox(room, true) } catch (e) { failed = errText(e) }
+    // At most 4 s: on a slow connection the story still empties and says so, and Reset can be pressed again.
+    try {
+      await Promise.race([resetSandbox(room, true), sleep(4000).then(() => { throw new Error('it is slow') })])
+    } catch (e) { failed = errText(e) }
     forgetProgress(true)
     setPins([])
     misses.current = 0

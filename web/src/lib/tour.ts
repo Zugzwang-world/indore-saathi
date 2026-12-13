@@ -8,7 +8,7 @@ import notesRaw from '../../content/test-notes/notes.json'
 import rulesRaw from '../../content/rules.json'
 import agentsRaw from '../../content/agents.json'
 import casesRaw from '../../content/story/cases.json'
-import { stage as stageRaw } from '../../content/story/loop.json'
+import loopWords from '../../content/story/loop.json'
 import { fetchJSON, forceMock, getMap, Missing, streamTurn, type Source, type TurnInput } from './api'
 import { routeOf } from './cards'
 import { places, placeById } from './content'
@@ -58,7 +58,7 @@ export const isMock = () => forceMock() || fellBack
 // ---- B18 (STAGE, C104 and C105): the presenter's live path: the words, the recorded run, the stall line ----
 
 type StageWords = { reset: string; recorded: string; recorded_tag: string; stall: string }
-const SW = (stageRaw ?? {}) as Partial<StageWords>
+const SW = ((loopWords as unknown as { stage?: Partial<StageWords> }).stage ?? {}) as Partial<StageWords>
 /** The live path's words, from web/content/story/loop.json's `stage` (the founder changes them there). */
 export const STAGE_WORDS: StageWords = {
   reset: SW.reset ?? 'Reset', recorded: SW.recorded ?? 'Recorded run', recorded_tag: SW.recorded_tag ?? 'Recorded', stall: SW.stall ?? '',
@@ -239,12 +239,13 @@ export async function loadTourMap(room: string): Promise<{ data: MapResponse; so
  *  way waits for it (Reset, then the same report at once, lands in the fresh room); a live turn with no pin after 12 s
  *  shows the stall line until its pin lands or another turn starts. */
 export async function tourSend(input: TurnInput, onEvent: (e: TurnEvent, source: Source) => void, signal?: AbortSignal): Promise<Source> {
-  await resets.get(input.room)?.catch(() => {})
-  if (signal?.aborted) return isMock() ? 'fixture' : 'live'
-  if (isMock()) { await mockTurn(input, (e) => onEvent(e, 'fixture'), signal); return 'fixture' }
-  clearStall()
-  const seq = sendSeq
-  stallTimer = window.setTimeout(() => { if (seq === sendSeq) setStalled(true) }, STALL_MS)
+  // The stall clock starts at the send, before any wait for the room's reset (a slow reset is a slow turn too).
+  let seq = -1
+  if (!isMock()) {
+    clearStall()
+    seq = sendSeq
+    stallTimer = window.setTimeout(() => { if (seq === sendSeq) setStalled(true) }, STALL_MS)
+  }
   const settle = (hide: boolean) => {
     if (seq !== sendSeq) return
     clearTimeout(stallTimer)
@@ -252,6 +253,9 @@ export async function tourSend(input: TurnInput, onEvent: (e: TurnEvent, source:
     if (hide) setStalled(false)
   }
   try {
+    await resets.get(input.room)?.catch(() => {})
+    if (signal?.aborted) return isMock() ? 'fixture' : 'live'
+    if (isMock()) { settle(true); await mockTurn(input, (e) => onEvent(e, 'fixture'), signal); return 'fixture' }
     return await streamTurn(input, (e, source) => {
       // The pin, or an answer that has none (a place's story, a question back): nothing more to wait for. An error or
       // the day's cap keeps a line already showing (the recorded run is still the way on).
