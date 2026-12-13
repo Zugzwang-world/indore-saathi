@@ -92,3 +92,8 @@ Built from `docs/briefs/B18-final-polish.md` ("The one thing in his notes the mo
 
 - build 0, tsc -p api 0. `figs.py --check`: pass and current. `check.mjs`: sums 28/28, b18 static pass. `check.mjs --words`: static pass.
 - On the dev page (5703), `check.mjs URL` passes with exit 0, and `check.mjs --words URL` passes with exit 0 (one-chief 14, history-tonight 6).
+
+## Round 4 (00:03 to 00:04)
+
+- `beats[1].labels.yellow_key` is "Yellow: what the models get" (5 words, the same "Colour: words" shape as red_key), for TABLES. The b2 scene reads it at GROUP_AT.recent and it lands with the first values [D, the lead, 00:03].
+- `check.mjs --words` on the dev page (5703) passes with exit 0. signals-recent lands 10 words, which includes the key. The b2 blocks land 7, 0, 10, 3, 6, 5 and 12. build 0, tsc -p api 0, `figs.py --check` current, static `check.mjs` and `--words` pass.

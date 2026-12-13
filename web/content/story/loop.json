@@ -75,7 +75,8 @@
         "legend": "Bright: changed by this report.",
         "end": "{{SIGNALS_N}} signals for the models. Every report becomes the same {{SIGNALS_N}}.",
         "end_label": "{{SIGNALS_N}} signals for the models",
-        "photo": "Sample photo"
+        "photo": "Sample photo",
+        "yellow_key": "Yellow: what the models get"
       },
       "steps": [
         {
