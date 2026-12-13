@@ -24,8 +24,10 @@ export const PAIRS: [string, string][] = [
 
 /** Block 1's landings. */
 export const OPEN = {
-  /** the economics end frame lets go; the street and the panel come up */
-  back: 500,
+  /** the economics end frame is gone by 250 ms, before any of the panel's words (the lead's press read, 00:01) */
+  out: 250,
+  /** the street and the panel come up, 150 to 500 ms */
+  inAt: 150, inDur: 350,
   headAt: 300, headDur: 450,
   yearsAt: 550, yearsDur: 450,
   /** 2036 lights (and the ring's year row with it) */
