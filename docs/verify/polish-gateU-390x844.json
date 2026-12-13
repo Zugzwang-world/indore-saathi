@@ -1,0 +1,50 @@
+{
+ "gate": "U",
+ "name": "390x844",
+ "url": "https://indore-saathi-git-polish-hrizzup.vercel.app",
+ "size": "390x844",
+ "started": "2026-12-13T17:50:24.248Z",
+ "checks": [
+  {
+   "line": "U1",
+   "id": "phone: one .lp-poster a screen (10), each drawn",
+   "status": "pass",
+   "detail": "10 .lp-poster in #ch-6; 1 \"1Summit night at BCC\" drawn; 2 \"2Each report becomes signals\" drawn; 3 \"3Six months of Indore, simulated\" drawn; 4 \"4Decision trees learn the patterns\" drawn; 5 \"5The forecast moves the chief's list\" drawn; 6 \"6Two answers for every place tonight\" drawn; 7 \"7Crews go out before the complaints\" drawn; 8 \"8The loop closes\" drawn; 9 \"9The economics of the model\" drawn; 10 \"10By 2036\" drawn"
+  },
+  {
+   "line": "U1",
+   "id": "phone: the posters' titles are the screens' titles, in order",
+   "status": "pass",
+   "detail": "1 want \"Summit night at BCC\" got \"1Summit night at BCC\"; 2 want \"Each report becomes signals\" got \"2Each report becomes signals\"; 3 want \"Six months of Indore, simulated\" got \"3Six months of Indore, simulated\"; 4 want \"Decision trees learn the patterns\" got \"4Decision trees learn the patterns\"; 5 want \"The forecast moves the chief's list\" got \"5The forecast moves the chief's list\"; 6 want \"Two answers for every place tonight\" got \"6Two answers for every place tonight\"; 7 want \"Crews go out before the complaints\" got \"7Crews go out before the complaints\"; 8 want \"The loop closes\" got \"8The loop closes\"; 9 want \"The economics of the model\" got \"9The economics of the model\"; 10 want \"By 2036\" got \"10By 2036\""
+  },
+  {
+   "line": "U7",
+   "id": "phone: no sideways scroll on chapter 6",
+   "status": "pass",
+   "detail": "scrollWidth 390 at 390"
+  },
+  {
+   "line": "U2",
+   "id": "phone: none of the removed words in chapter 6's list",
+   "status": "FAIL",
+   "detail": "\"changed by this report\": \"…t lights out nearby 0 Bright: changed by this report. 18 signals for the models 3 …\"; \"Bright:\" legend: \"…0% Street lights out nearby 0 Bright: changed by this report. 18 signals fo…\"; \"of 560\": \"… 23 1 161 7 196 30 214 60 222 of 560 90 days of history The loop, …\"; \"More history, better forecasts\": \"…owing Jam at Gate 2 Dark road More history, better forecasts trouble spots named ahead Sim…\"; \"trouble spots named ahead\": \"…ore history, better forecasts trouble spots named ahead Simulated 23 1 161 7 196 30 2…\"; \"222 against 174\": \"…pin median, 30 tests Measured 222 against 174 trouble spots named ahead of …\"; \"4.41 h\": \"…ed the model best simple rule 4.41 h → 4.01 h report to fix 28 nig…\"; \"1,00,000\": \"…d on 30 test reports. ₹1.22 × 1,00,000 queries a month, assumed = ab…\"; \"a month\": \"…rts. ₹1.22 × 1,00,000 queries a month, assumed = about ₹1,22,000 a …\"; \"Called up tonight\": \"… 2.9 h 2.331 × 2 × 1.0 = 4.66 Called up tonight Emergency Officials only 7 Cr…\"; \"26 Nov 2026\": \"…32 × 92.48 = ₹1.22 ₹ per USD, 26 Nov 2026 per query AI cost. Measured o…\""
+  },
+  {
+   "line": "U5",
+   "id": "phone: none of the banned words in chapter 6",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "U7",
+   "id": "phone: page errors on chapter 6",
+   "status": "pass",
+   "detail": "none"
+  }
+ ],
+ "notes": [],
+ "errors": [],
+ "blocks": [],
+ "refused": [],
+ "finished": "2026-12-13T17:50:37.902Z"
+}
