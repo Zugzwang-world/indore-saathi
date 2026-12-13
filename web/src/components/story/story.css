@@ -63,6 +63,19 @@
 .s-rail .sr-menu button:disabled { opacity: 0.45; cursor: default; }
 .sr-keys { margin: 6px 0 0; padding: 10px 14px 6px; border-top: 1px solid var(--line); font: 600 14px/1.6 var(--font-text); color: var(--muted); }
 .sr-keys b { color: var(--fg); font-weight: 800; margin-right: 6px; }
+/* B18 (R89, C105): the recorded run's menu item carries a tick while it is on; Reset sits under the mark, always there. */
+.s-rail .sr-menu .sr-rec { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sr-check { flex: none; width: 18px; color: var(--accent); font-weight: 900; text-align: center; }
+.s-rail .sr-reset {
+  display: inline-flex; align-items: center; justify-content: center; align-self: flex-start;
+  width: auto; min-height: 32px; margin-top: -12px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--bg) 70%, transparent);
+  color: var(--muted); font: 700 14px/1 var(--font-text); letter-spacing: 0.01em; cursor: pointer;
+  transition: color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease);
+}
+.s-rail .sr-reset:hover { color: var(--fg); border-color: var(--ring); }
+.s-rail .sr-reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.s-rail .sr-reset[aria-busy='true'] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 
 .s-rail ol { list-style: none; margin: auto 0; padding: 0; position: relative; display: grid; gap: 6px; }
 .s-rail ol::before {
@@ -512,6 +525,7 @@
   .s-rail button { min-height: 40px; width: 28px; padding: 0; justify-content: center; }
   .sr-name { display: none; }
   .sr-dot { width: 14px; height: 14px; }
+  .s-rail .sr-reset { align-self: center; margin-top: 0; min-height: 30px; padding: 0 10px; font-size: 13px; flex: none; }
   .sr-now { display: block; margin-left: auto; font: 700 13px/1.2 var(--font-text); color: var(--muted); white-space: nowrap; }
   .sr-now b { color: var(--fg); font-weight: 900; }
   .sr-now span { color: var(--fg); margin-left: 4px; }
