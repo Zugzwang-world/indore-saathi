@@ -310,10 +310,22 @@ export default function StoryPage() {
     handBusy.current = true
     void (async () => {
       try {
-        while (handQ.current.length && runningRef.current === null) { const b = handQ.current.shift()!; await spotBeat(b.id, undefined, b.vars) }
+        while (handQ.current.length && runningRef.current === null) {
+          const b = handQ.current.shift()!
+          // B18: a beat of a chapter no longer on screen is dropped: its spotlight would scroll the page back to it
+          // (three reports queue fifteen beats; he moves on to chapter 4 long before they end).
+          if (!b.id.startsWith(`c${stageChapter()}-`)) continue
+          await spotBeat(b.id, undefined, b.vars)
+        }
       } finally { handQ.current = []; handBusy.current = false }
     })()
   }, [spotBeat])
+  // B18: moving to another chapter by hand ends the beats of the one he left (the spotlight on screen with them).
+  useEffect(() => {
+    if (runningRef.current !== null || !handBusy.current) return
+    handQ.current = handQ.current.filter((b) => b.id.startsWith(`c${current}-`))
+    clearSpot()
+  }, [current]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- Chapter 3: your report, through the real chat ----
   const [ask, setAsk] = useState<{ text: string; n: number; photoSample?: boolean }>()
