@@ -83,6 +83,7 @@ The two phases are kept, [F]: each part comes on large, then goes back to its pl
 - `pace.mjs`: all seven blocks pass, with the same lengths as round 2.
 - `check.mjs`: every number on 6.7 to 6.13 comes from its own data, and none shows a banned word.
 - `check.mjs --words`: all seven are within budget. 6.7's 17 words now pass the check.
+- Seam check repeated on de5fff0 (the economics end frame against 2036's first frame, 1920x1080): the scene is identical, and 0.1% of pixels differ, all in the band. Files are in `$OUT5/econ/r3/seam/`.
 - Frames, in `$OUT5/econ/r3/`:
   - the films' sheets: `b6s8` to `b6s11`, `-1280-sheet.png`;
   - end frames: `b6s7` to `b6s13` at 1920 and 1280;
