@@ -162,16 +162,23 @@ function Scene({ t, view, say: sayRaw, fig, summit, uid }: SceneArgs) {
       <ColLines t={t} at={T3.tonight} dur={T3.tonightDur} y0={TONIGHT_TOP} y1={TONIGHT_END} />
       {say('tonight') && <Words x={X0 + PAD} y={TONIGHT_TOP - 16} text={say('tonight')} size={PT.body} weight={WEIGHT.head} tone="bright" o={tonightK} />}
       <Row t={t} cells={cellsOf(TONIGHT, w3, TONIGHT.words || say('words_1'))} at={T3.cells} dur={T3.cellsDur} top={TONIGHT_TOP} h={TONIGHT_H} tone="bright" ask={{ at: T3.ask, dur: T3.askDur, fill: RED }} />
-      {Q.map(({ c, text }) => {
-        const x = colX(c), w = colW(c)
-        const lines = wrap(text, w - 8, PT.head, WEIGHT.head, 2)
-        return (
+      {(() => {
+        // each question under its box, inside the table's right edge, and the two kept 36 apart (the narrow fix column's
+        // label is wider than its column)
+        const qs = Q.map(({ c, text }) => {
+          const lines = wrap(text, colW(c) - 8, PT.head, WEIGHT.head, 2)
+          return { c, lines, lw: Math.max(0, ...lines.map((l) => measure(l, PT.head, WEIGHT.head))) }
+        })
+        const cx = qs.map(({ c }) => colX(c) + colW(c) / 2)
+        cx[1] = Math.min(cx[1], X0 + W - qs[1].lw / 2)
+        cx[0] = Math.min(cx[0], cx[1] - qs[1].lw / 2 - 36 - qs[0].lw / 2)
+        return qs.map(({ c, lines }, i) => (
           <g key={c} opacity={askK}>
-            <rect x={x + 10} y={TONIGHT_TOP + 10} width={w - 20} height={TONIGHT_H - 20} rx={10} fill={alpha(RED, 0.1)} stroke={RED} strokeWidth={3} />
-            {lines.map((l, j) => <Words key={j} x={x + w / 2} y={ASK_Y + j * (PT.head + 6)} text={l} size={PT.head} weight={WEIGHT.head} anchor="middle" fill={RED} />)}
+            <rect x={colX(c) + 10} y={TONIGHT_TOP + 10} width={colW(c) - 20} height={TONIGHT_H - 20} rx={10} fill={alpha(RED, 0.1)} stroke={RED} strokeWidth={3} />
+            {lines.map((l, j) => <Words key={j} x={cx[i]} y={ASK_Y + j * (PT.head + 6)} text={l} size={PT.head} weight={WEIGHT.head} anchor="middle" fill={RED} />)}
           </g>
-        )
-      })}
+        ))
+      })()}
     </g>
   )
 }

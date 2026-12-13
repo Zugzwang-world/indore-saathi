@@ -14,7 +14,7 @@ export const SIZE = PT.min
 export const HEAD = PT.min
 /** Line pitch inside a cell; the pad on BOTH sides of every cell (R92: "spaced out"). */
 export const LEAD = 34
-export const PAD = 12
+export const PAD = 10
 const KEYS = ['h_report', 'h_where', 'h_when', 'h_on', 'h_weather', 'h_week', 'h_night', 'h_fix'] as const
 /** A header's width in two lines at its best break (bold), by Nunito's advance table (cast's measure, deterministic). */
 function headW(key: string): number {
@@ -26,21 +26,17 @@ function headW(key: string): number {
   for (let i = 1; i < ws.length; i++) best = Math.min(best, Math.max(castMeasure(ws.slice(0, i).join(' '), HEAD, 800), castMeasure(ws.slice(i).join(' '), HEAD, 800)))
   return best
 }
-/** Widths: each column's longest unbreakable line at 30 (cast's measure, 13 Dec 23:50) plus a pad each side: "Dustbin bhar
- *  gaye," 264, "Food Court" 156, "18:00 to 21:00" 204, "Nothing on" 155, "Monsoon, rain the" 250, "that night" 141 bold,
- *  "Hours" 86 bold (and the red "to fix?" under it). The reports column fits its header (FIGS names it; two lines). Room
- *  left over goes to Event first, up to "Event at BCC" on one line (185), then to Weather, up to "rain the day before" on its
- *  own line, then to the words column; room short comes out of the words column. */
+/** Widths: each column's longest line at 30 (cast's measure, 14 Dec 00:00) plus a pad each side and 2 to spare: "Dustbin
+ *  bhar gaye," 264, "Food Court" 156, "18:00 to 21:00" 204, "Nothing on" 155, "rain the day before" 264 (a monsoon night's
+ *  weather as two facts, "Monsoon," above it), the reports column's header at its best break (FIGS's "Reports, last 7 days":
+ *  "last 7 days" 154 bold), "that night" 141 bold, "Hours" 86 bold. At a pad of 10 these fill the 1600 exactly, so "Event at
+ *  BCC" (185) takes two lines; any room left over goes to Event first, then to the words column. */
 const WIDTHS = (() => {
-  const w = [280, 180, 228, 182, 272, 0, 168, 112]
-  w[5] = Math.max(112, Math.ceil(headW('h_week')) + 2 * PAD + 2)
+  const need = (px: number) => Math.ceil(px) + 2 * PAD + 2
+  const w = [need(264), need(156), need(204), need(155), need(264), need(Math.max(60, headW('h_week'))), need(141), need(86)]
   let left = 1600 - w.reduce((s, x) => s + x, 0)
-  if (left > 0) {
-    const e = Math.min(left, 212 - w[3]); w[3] += e; left -= e
-    const r = Math.min(left, 298 - w[4]); w[4] += r; left -= r
-    w[0] += left
-  }
-  else w[0] += left
+  if (left > 0) { const e = Math.min(left, need(185) - w[3]); w[3] += e; left -= e }
+  w[0] += left
   return w
 })()
 export const W = WIDTHS.reduce((s, w) => s + w, 0)
@@ -105,7 +101,7 @@ export function wrap(text: string, max: number, size: number = SIZE, weight: num
 // ---- a row's cells, as lines
 
 /** `real`: the whole line is a real thing, or (a string) only that part of it is (the venue in "Event at BCC"). */
-export interface Line { text: string; real?: boolean | string; quiet?: boolean; ask?: boolean }
+export interface Line { text: string; real?: boolean | string; quiet?: boolean; ask?: boolean; fig?: boolean }
 export type RowCells = Line[][]
 export interface Words3 { say: (k: string) => string; slot: (s: string) => string }
 
@@ -137,9 +133,9 @@ export function cellsOf(row: HistRow, w: Words3, words: string): RowCells {
     [{ text: row.day, real: real('date') }, { text: w.slot(row.slot), quiet: true }],
     on.slice(0, 2),
     weather.slice(0, 2),
-    [{ text: String(row.week) }],
-    [tonight ? { text: '?', ask: true } : { text: String(row.night) }],
-    [tonight ? { text: '?', ask: true } : { text: row.fix_s ?? '' }],
+    [{ text: String(row.week), fig: true }],
+    [tonight ? { text: '?', ask: true } : { text: String(row.night), fig: true }],
+    [tonight ? { text: '?', ask: true } : { text: row.fix_s ?? '', fig: true }],
   ]
 }
 
@@ -198,10 +194,11 @@ export function Row({ t, cells, at, dur, top, h = ROW_H, tone = 'plain', ask }: 
   cells.forEach((lines, c) => {
     lines.forEach((l, j) => {
       const big = Boolean(l.ask)
-      const size = big ? PT.big : SIZE
-      const weight = big ? WEIGHT.big : WEIGHT.body
+      // the figures one step up and bold, the same in all three columns (the back row, 23:49: a 6 and an 8 looked alike)
+      const size = big ? PT.big : l.fig ? PT.head : SIZE
+      const weight = big ? WEIGHT.big : l.fig ? WEIGHT.head : WEIGHT.body
       const x = big ? colX(c) + colW(c) / 2 : colX(c) + PAD
-      const y = lineY(top, h, lines.length, j) + (big ? (PT.big - SIZE) * 0.36 : 0)
+      const y = lineY(top, h, lines.length, j) + (size - SIZE) * 0.36
       if (l.real) {
         const part = typeof l.real === 'string' ? l.real : l.text
         const dx = measure(l.text.slice(0, Math.max(0, l.text.indexOf(part))), size, weight)
