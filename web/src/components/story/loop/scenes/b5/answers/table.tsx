@@ -15,7 +15,7 @@ import { round5, type R5Row } from '../../../data'
 import { C, clamp01, ease } from '../../../engine/kit'
 import { say } from '../../../figs'
 import { Slip as KitSlip } from '../../../kit/info'
-import { FONT_UI, PT, RULE, RULE_HEAD, WEIGHT, Words, est, write } from '../../../kit/plain'
+import { FONT_UI, PT, RULE, RULE_HEAD, TONE, WEIGHT, Words, est, write } from '../../../kit/plain'
 import { ANS, E4, EM, FIX, HEAD1, HEAD2, HEAD3, MOVES, RED as RED_T, ROWS as ROWS_T, SORT, SORT_END, SUM } from './cues'
 
 /** A word from loop.json beat 5; '' when missing (never throws on screen). */
@@ -130,7 +130,8 @@ export function TableRow({ r, y, s, i, fold = 0, plate = 0, right = GEOM.right }
   const slipX = r.part ? partX + partW * 1.1 + 16 : partX
   const fx = COL.prio
   const factors = factorsOf(r)
-  const fw = est(factors, PT.min)
+  /** The sum is the screen's proof (the back-row read): plain cream, one size up from the floor. */
+  const fw = est(factors, PT.body)
   const px0 = fx + fw * 1.04 + 16
   const px = px0 + (FOLDED.prio - px0) * fold
   const bx = fx + (FOLDED.prio - fx) * fold
@@ -166,7 +167,7 @@ export function TableRow({ r, y, s, i, fold = 0, plate = 0, right = GEOM.right }
           <Words x={COL.fix} y={y + LINE.num} text={`${r.fix} h`} size={PT.head} weight={WEIGHT.head} tone="plain" o={s.fix(i)} pace="row" />
           <BarR x={COL.fix} y={y + LINE.bar} w={BARW.fix} v={num(r.fix)} max={MAX.fix} k={s.fixBar(i)} color={INK.model} />
           <Writes k={s.sum(i)} x={fx - 4} y={y} w={px0 - fx + est(r.priority, PT.head, WEIGHT.big) + 12} h={GEOM.rowH}>
-            <Words x={fx} y={y + LINE.num} text={factors} size={PT.min} fill={INK.soft} o={clamp01(1 - fold * 1.8)} pace="row" />
+            <Words x={fx} y={y + LINE.num} text={factors} size={PT.body} fill={TONE.plain} o={clamp01(1 - fold * 1.8)} pace="row" />
           </Writes>
         </g>
       )}
@@ -277,6 +278,26 @@ export function Table({ s, fold = 0, right = GEOM.right, dy, extra, emO = 1 }: {
         )
       })}
       <Aside o={s.em * emO} />
+      <RedKey o={s.red} />
+    </g>
+  )
+}
+
+/** The key to the red (the round 1 reads: "Why are some rows red?"): a swatch of the rows' red and loop.json's `red_key`
+ *  ("Red: Brilliant Convention Centre"); until FIGS's word lands, the centre rows' own place name. It lands with the red
+ *  and stays on the crews screen, in the head's free corner over the department and place columns. */
+const CENTRE_NAME = ROWS.find((r) => r.centre)?.place ?? ''
+export function RedKey({ o = 1 }: { o?: number }): ReactElement | null {
+  if (o <= 0) return null
+  const text = w5('red_key') || CENTRE_NAME
+  if (!text) return null
+  const y = GEOM.head.y2
+  return (
+    <g opacity={o}>
+      {/* the swatch is a piece of a red row: its band and its edge */}
+      <rect x={COL.dept - 12} y={y - 27} width={46} height={34} rx={6} fill={alpha(RED, 0.2)} />
+      <rect x={COL.dept - 12} y={y - 27} width={6} height={34} rx={3} fill={RED} />
+      <Words x={COL.dept + 48} y={y} text={text} size={PT.min} weight={WEIGHT.head} fill={RED} pace="off" />
     </g>
   )
 }

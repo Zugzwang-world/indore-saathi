@@ -17,7 +17,7 @@ import { CHIEF, LAMP, GroundPool, alpha } from '../../../art'
 import { Chief, SanitationCrew, TrafficPolice, Volunteer, Patrol, Electrician, chiefPlace, type PersonProps } from '../../../cast'
 import { Glow, phase } from '../../../kit'
 import { CITY_ANCHORS } from '../../../sets'
-import { figs } from '../../../figs'
+import { figs, say } from '../../../figs'
 import { round5, type R5Crew } from '../../../data'
 import { Tick } from '../../../kit/info'
 import { PT, WEIGHT, Words, est } from '../../../kit/plain'
@@ -33,7 +33,7 @@ const RIGHT = 1252
 const CREW = { mark: 878, text: 904 }
 /** The map's box on the right; the chief stands under it. */
 const MAP = { x0: 1335, x1: 1560, y0: 200, y1: 600, clip: 1262 }
-const CHIEF_AT = { x: 1462, y: 850, s: 0.46 }
+const CHIEF_AT = { x: 1470, y: 840, s: 0.44 }
 
 const CREWS = round5.crews
 /** Each row's crew (index into CREWS), by round5's own link (crew.row: an index into rows). */
@@ -65,7 +65,7 @@ const STAND = CREWS.map((c, j) => {
   const before = CREWS.slice(0, j).filter(close).length
   const after = CREWS.slice(j + 1).some(close)
   // two crews at one place stand well apart, one each side of it, so each figure and its line read alone
-  return { x: p.x + (before ? 46 * before : after ? -46 : 0), y: p.y + 6 + (before ? 18 : 0) }
+  return { x: p.x + (before ? 84 * before : after ? -84 : 0), y: p.y + 6 + (before ? 22 : 0) }
 })
 const PIECE: Partial<Record<AgentId, (p: PersonProps) => ReactElement | null>> = {
   traffic: TrafficPolice, event_ops: Volunteer, sanitation: SanitationCrew, women_safety: Patrol, streetlights: Electrician,
@@ -75,6 +75,11 @@ const LIT = { k: 0.8, side: 1, color: CHIEF, rim: 0.9 }
 const lineTwo = (c: R5Crew) => `${c.from} · ${c.fix} h ${w5('fix_tag')}`
 /** How many people the crew is (round5's `crew`, one or two drawn). */
 const nOf = (c: R5Crew) => Math.max(1, Math.min(2, (c as R5Crew & { crew?: number }).crew ?? 1))
+/** A crew's short name on the map: round5's `short` when FIGS adds it, else its `unit` ("marshal", "volunteers",
+ *  "sweeper"). */
+const nameOf = (c: R5Crew) => { const x = c as R5Crew & { short?: string; unit?: string }; return x.short ?? x.unit ?? '' }
+/** "The chief" (beat 1's word). */
+const CHIEF_WORD = (() => { try { return say(1, 'chief') } catch { return '' } })()
 const inkOf = (c: R5Crew) => (c.citizen ? C.accent : CHIEF)
 
 // ---- the pieces ------------------------------------------------------------------------------------------------------------
@@ -157,6 +162,13 @@ function Crews({ t, life, o }: { t: number; life: number; o: number }) {
             {fade > 0 && <path d={route} fill="none" stroke={inkOf(crew)} strokeWidth={3} strokeLinecap="round" opacity={0.6 * fade} />}
             <Glow x={p.x} y={p.y - 30 * s} r={60} color={landed ? LAMP.warm : CHIEF} k={landed ? 0.35 + 0.35 * fade : 0.7} />
             {Array.from({ length: nOf(crew) }, (_, i) => <Piece key={i} x={p.x + (i - (nOf(crew) - 1) / 2) * 20} y={p.y} s={s} light={LIT} life={life} seed={j * 3 + i} />)}
+            {/* which crew this is (the round 1 reads): its short name under its figure, in its line's ink */}
+            {nameOf(crew) && (
+              <g opacity={phase(t, T.land, LAND, 'out')}>
+                <rect x={end.x - est(nameOf(crew), PT.min, WEIGHT.head) / 2 - 8} y={end.y + 10} width={est(nameOf(crew), PT.min, WEIGHT.head) + 16} height={34} rx={8} fill={alpha(C.bg, 0.82)} />
+                <Words x={end.x} y={end.y + 36} text={nameOf(crew)} size={PT.min} weight={WEIGHT.head} fill={inkOf(crew)} anchor="middle" pace="off" />
+              </g>
+            )}
           </g>
         )
       })}
@@ -192,7 +204,8 @@ function Scene(a: SceneArgs): ReactElement {
           <Ground view={v} id={`${uid}-cover-lamp`} />
         </g>
       )}
-      <Words x={MAP.x1} y={880} text={w5('crews_label')} size={PT.min} tone="quiet" anchor="end" o={km} pace="off" />
+      <Words x={MAP.x1 + 20} y={150} text={w5('crews_label')} size={PT.min} tone="quiet" anchor="end" o={km} pace="off" />
+      <Words x={CHIEF_AT.x} y={CHIEF_AT.y + 42} text={CHIEF_WORD} size={PT.min} weight={WEIGHT.head} fill={CHIEF} anchor="middle" o={km} pace="off" />
 
       {/* a crewed row's line, from its time and hours to its crew standing at its place: this row is that place */}
       {CREWS.map((c, j) => {
