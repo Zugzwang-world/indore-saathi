@@ -1,92 +1,54 @@
-// Press 6's cue sheet (B16 ANSWER; C79: written before the scene, and the scene reads its times from it). Every landing and
-// every travel in order, at rate 1. The times are not typed: each cue lands as soon as the pacing rule lets it, the way
-// KIT's paceOf and the probe read it (a cue lands at at + dur; gaps are landing to landing; after words land, their read
-// time, where a word holds a letter or a digit and signs (× = · ? →) are free; a table's first row is read, later rows
-// need 1.4 s; a travel carries, it starts no read time; one thing at a time: nothing starts before the landing before it
-// has landed), plus a margin for the probe's 100 ms steps. So paceOf(SHEET) is [] by construction. The words are the
-// strings the scene draws, signs left out.
+// "Two answers for every place tonight" (B18 SORT; docs/briefs/B18-final-polish.md, R96, C100, C112, C113, C114): the cue
+// sheet, written before the scene. One screen, four blocks, one press each (R99). Times are ms from the SCREEN's start at
+// rate 1; a block's motion stays under 2,500 ms and the block ends within 300 ms of its last motion (rule 1).
 //
-// Round 1, item 1 (the lead, 00:28: press 6 at most 26 s): what belongs together lands as one.
-//   open         the two questions stand large as the columns (each with its tree mark) and tonight's row (press 3's
-//                call-back) rises into its slot with its two "?"; the seven department agents wait, unlit, in their rows
-//   ans, ansn    our cell answers: 0.20 and 7.2 h fly together from their two tree marks (their paths light) into the
-//                two "?"; "Looks real" with them, and a small tick on our slip (only if round4.bins.doubt is not null)
-//   psum, psumn  our 0.20 travels into the third column (an arc over the hours: C67), and the column's head lands with
-//                our sum: "Priority", "expected × severity × open here", 0.20 × 2 × 1.2 = 0.5
-//   row:*        the seven departments, in the data's order: the agent lights, its two answers drop from the tree marks
-//                (round 2) and its row writes in whole as they arrive (1.4 s apart; the drop starts after the row before)
-//   call         the three called rows step forward, their agents lit, the rest step back; Sanitation's agent lifts our
-//                report slip as it steps forward
-//   calln        "Called up tonight", and Emergency aside, dim: "Officials only"
-import type { Cue, CueSheet } from '../../../kit/info'
-import { PACE, paceOf } from '../../../kit/info'
-import { round4 } from '../../../data'
-import { ANSWERS, Q, deptOf, rowTexts, w5, wordsOf } from './table'
+//   answers-reports   the table's top rule and "Reports tonight?" draw; the ten rows write in top to bottom in
+//                     round5.rows' order (department order, a centre row under its department's top row): the agent, the
+//                     department with its ×severity chip and slot, the place (a centre row: "Brilliant Convention Centre",
+//                     its part beneath, smaller); each row's reports expected (three decimals) lands with its violet bar.
+//                     Emergency, "Officials only", lands under the last row. No row highlighted.
+//   answers-fix       "Hours to fix?" draws; each row's hours land with their bars, top to bottom. No row highlighted.
+//   answers-priority  "Priority" and "expected × severity × open here" draw; each row's sum as written
+//                     (a × b × c = p) writes in with its cream bar, top to bottom. No row highlighted.
+//   answers-sort      the rows fly into round5.sorted's order, each keeping its bars; when the last has landed the four
+//                     centre rows (centre: true) turn red: a band, an edge, the place's name (C112: Emergency's red).
+// The crews screen (../cover/) opens on this screen's end frame: same table, same geometry (./table.tsx).
+import type { Block } from '../../../engine/parts'
+import { round5 } from '../../../data'
 
-export type NamedCue = Cue & { id: string }
-interface Plan { id: string; dur: number; words: string; kind: Cue['kind']; table?: string }
+const N = round5.rows.length
 
-/** The words a reader reads: tokens with a letter or a digit (signs are free; the probe counts the same way). */
-export const spoken = (text: string): string => (text.match(/\S+/g) ?? []).filter((w) => /[\p{L}\p{N}]/u.test(w)).join(' ')
-/** Read time after words land: 0.9 s + 0.3 s a word. */
-const read = (text: string): number => { const n = spoken(text) ? spoken(text).split(' ').length : 0; return n ? PACE.base + PACE.perWord * n : 0 }
+/** Block 1: the head and rule, the rows writing in, their first answer. */
+export const HEAD1 = { at: 0, dur: 400 }
+/** Row i (round5.rows' order) writes in at ROWS.at + i * ROWS.step over ROWS.dur. */
+export const ROWS = { at: 100, step: 80, dur: 350 }
+/** Its reports expected lands `lag` after the row, and its bar grows over `bar` from `lag + 100`. */
+export const ANS = { lag: 150, dur: 300, bar: 400 }
+/** Emergency aside lands under the last row. */
+export const EM = { at: ROWS.at + N * ROWS.step, dur: 350 }
+const last1 = Math.max(ROWS.at + (N - 1) * ROWS.step + ANS.lag + 100 + ANS.bar, EM.at + EM.dur)
+export const E1 = last1 + 200
 
-/** The probe steps t by 100 ms: a margin on every gap that waits for a read. */
-const MARGIN = 120
-/** Later rows get a little more: their 1.4 s is the floor the probe measures at 100 ms steps (round 2: a gap read 1,400). */
-const ROW_MARGIN = 180
-/** The rest after the last arrival before the hold (the rule: at least 2 s). */
-const REST = 2100
+/** Block 2: "Hours to fix?" and each row's hours (row i at FIX.at + i * FIX.step). */
+export const HEAD2 = { at: E1, dur: 350 }
+export const FIX = { at: E1 + 150, step: 60, dur: 300, bar: 400 }
+export const E2 = FIX.at + (N - 1) * FIX.step + 100 + FIX.bar + 200
 
-/** Each cue lands as soon as the rule lets it after the one before. */
-function schedule(start: number, plans: Plan[]): NamedCue[] {
-  const out: NamedCue[] = []
-  const seen = new Set<string>()
-  let prevLand = -Infinity
-  let need = 0
-  let margin = MARGIN
-  for (const p of plans) {
-    const at = out.length ? Math.max(prevLand, prevLand + need - p.dur) + (need > 0 ? margin : 0) : start
-    const words = spoken(p.words)
-    const c: NamedCue = { id: p.id, at: Math.round(at), dur: p.dur, words, kind: p.kind, ...(p.table ? { table: p.table } : {}) }
-    out.push(c)
-    prevLand = c.at + c.dur
-    const laterRow = p.kind === 'row' && !!p.table && seen.has(p.table)
-    need = p.kind === 'travel' ? 0 : laterRow ? PACE.row : read(words)
-    margin = laterRow ? ROW_MARGIN : MARGIN
-    if (p.kind === 'row' && p.table) seen.add(p.table)
-  }
-  return out
-}
+/** Block 3: "Priority", its formula, and each row's sum (factors and product write in; the bar grows after). */
+export const HEAD3 = { at: E2, dur: 400 }
+export const SUM = { at: E2 + 250, step: 70, dur: 400, bar: 450, barLag: 150 }
+export const E3 = SUM.at + (N - 1) * SUM.step + SUM.barLag + SUM.bar + 200
 
-const OURS_I = Math.max(0, ANSWERS.findIndex((r) => r.ours))
-const ours = ANSWERS[OURS_I]
-const T = rowTexts(ours)
-const doubt = round4.bins.doubt
-/** A flight (travel time: at least 0.9 s). */
-export const FLY = 1000
-/** A department row (round 2, R74): its agent lights at the cue, its two answers drop from the tree marks (`fly`, at
- *  least 0.9 s) and the row writes in whole as they arrive (`write`), landing at the cue's end: inside the 1.4 s. */
-export const ROW = { dur: 1300, fly: 950, write: 250 } as const
+/** Block 4: the sort (every row to its sorted place at once, eased), then the red on the centre rows. */
+export const SORT = { at: E3 + 100, dur: 1400 }
+export const RED = { at: SORT.at + SORT.dur + 150, dur: 500 }
+export const E4 = RED.at + RED.dur + 200
 
-const plans: Plan[] = [
-  { id: 'open', dur: 700, words: `${Q.reports} ${Q.fix} ${wordsOf(ours, ['place', 'who'])} ? ?`, kind: 'text' },
-  { id: 'ans', dur: FLY, words: '', kind: 'travel' },
-  { id: 'ansn', dur: 250, words: `${T.expected} ${T.fix}${doubt ? ` ${w5('badge')}` : ''}`, kind: 'row', table: 'answers' },
-  { id: 'psum', dur: FLY, words: '', kind: 'travel' },
-  { id: 'psumn', dur: 300, words: `${w5('priority')} ${w5('header')} ${T.factors} ${T.product}`, kind: 'text' },
-  ...ANSWERS.filter((r) => !r.ours).map((r) => ({ id: `row:${r.key}`, dur: ROW.dur, words: wordsOf(r, ['place', 'who', 'expected', 'fix', 'factors', 'product']), kind: 'row' as const, table: 'answers' })),
-  { id: 'call', dur: 1100, words: '', kind: 'travel' },
-  { id: 'calln', dur: 400, words: `${w5('called')} ${deptOf('emergency')} ${w5('aside')}`, kind: 'text' },
+/** The screen's blocks: loop.json's ids, each block's end (ms from the screen's start). */
+export const BLOCKS: Block[] = [
+  { id: 'answers-reports', end: E1 },
+  { id: 'answers-fix', end: E2 },
+  { id: 'answers-priority', end: E3 },
+  { id: 'answers-sort', end: E4 },
 ]
-
-const CUES = schedule(300, plans)
-const lastLand = CUES.reduce((m, c) => Math.max(m, c.at + c.dur), 0)
-/** Press 6's cue sheet: its length (ms at rate 1) and its cues in order. */
-export const SHEET: CueSheet & { cues: NamedCue[] } = { id: 'answers', len: Math.ceil((lastLand + REST) / 100) * 100, cues: CUES }
-/** A cue by id (the scene's one source of times). Unknown ids sit past the end, so nothing they time draws. */
-export const cue = (id: string): NamedCue => CUES.find((c) => c.id === id) ?? { id, at: SHEET.len + 1, dur: 1, words: '', kind: 'shape' }
-/** When a cue has landed. */
-export const landOf = (id: string): number => { const c = cue(id); return c.at + c.dur }
-/** The pacing rule's verdict on this sheet ([] when it passes). */
-export const PACE_PROBLEMS = paceOf(SHEET)
+export const LEN = E4

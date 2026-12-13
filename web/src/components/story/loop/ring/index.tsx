@@ -243,6 +243,9 @@ export function Ring(p: RingProps): ReactElement {
   const g = ringGeom(k)
   const big = band(k, 0.28, 0.85)
   const qz = clamp01(p.quiet ?? 0)
+  // B18 CLOSE (R98, "The loop closes"): a quiet above 0.6 hides the ring altogether (gone at 1): that screen draws the
+  // loop itself, large in the centre, so the frame shows one loop. No other screen sets a quiet; their rings are as before.
+  const gone = smooth((qz - 0.6) / 0.4)
   const yrow = p.yearRow === false ? 0 : p.yearRow === true || p.yearRow === undefined ? 1 : Math.min(1, Math.max(0, p.yearRow))
   const say1 = band(k, 0.72, 1)
   const small = 1 - band(k, 0.15, 0.6)
@@ -526,7 +529,7 @@ export function Ring(p: RingProps): ReactElement {
 
   return (
     <svg ref={ref} viewBox={`${-BOX} ${-BOX} ${2 * BOX} ${2 * BOX}`} width="100%" height="100%" role="img" aria-label="The loop"
-      className="lr" style={{ overflow: 'visible' }}>
+      className="lr" style={gone > 0 ? { overflow: 'visible', opacity: 1 - gone, visibility: gone >= 1 ? 'hidden' : undefined } : { overflow: 'visible' }}>
       {/* the ground under the ring, and its pool of dusk light */}
       {big > 0.01 && (
         <g opacity={big * (b === undefined ? 1 : smooth((b - 800) / 1300))}>
