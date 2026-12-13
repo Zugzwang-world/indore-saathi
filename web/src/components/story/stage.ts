@@ -1,5 +1,5 @@
 // B12 (STAGE): the presenter's keys, for a clicker or the keyboard. One listener for the whole story page.
-//   → or PageDown: next. ← or PageUp: previous.
+//   → or PageDown: next. ← or PageUp: previous. B18: Shift+R Reset, Shift+F the recorded run (useStageShortcut).
 // A chapter registers its steps with useStageKeys(chapter, { next, prev }). The keys reach it only while that chapter
 // is the one on screen and the focus is not in a text field, the 3D scene or a phone's composer. A handler that returns
 // false has nothing left to step: the page then moves to the next or previous chapter (StoryPage's useStageRoot).
@@ -73,4 +73,22 @@ export function useStageRoot(edge: (dir: 1 | -1, from: number) => void): void {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+}
+
+/** B18 (STAGE, C104 and C105): a Shift+letter tool for the presenter (Shift+R Reset, Shift+F the recorded run). `code`
+ *  is the key's KeyboardEvent.code ("KeyR"). Shift alone: with Cmd, Ctrl or Alt it is the browser's (Cmd+Shift+R
+ *  reloads); a held key fires once; never while he types in a field, the 3D scene or a phone's composer. */
+export function useStageShortcut(code: string, fn: () => void): void {
+  const ref = useRef(fn)
+  ref.current = fn
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.repeat || e.code !== code || !e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return
+      if (focusBlocks(e.target)) return
+      e.preventDefault()
+      ref.current()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [code])
 }

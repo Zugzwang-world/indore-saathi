@@ -1,11 +1,19 @@
 // The progress rail: six stops on one line, like a route through the city at night. The stop in view glows amber,
 // passed stops are filled. A tap jumps there. On a desktop it runs down the left edge; on a phone it sits across the
 // top with the chapter's name. B12 (C6): the mark opens the presenter's menu: Start over, Do it all for me, the keys.
+// B18 (R89, C104, C105): Reset sits under the mark (beside it on a phone), always there; the menu adds the recorded run.
 import { useEffect, useRef, useState } from 'react'
 import { CHAPTERS } from '../../lib/story'
+import { STAGE_WORDS } from '../../lib/tour'
 import { Mark } from '../bits'
 
-export interface PresenterMenu { running: boolean; onStartOver: () => void; onRunAll: () => void }
+export interface PresenterMenu {
+  running: boolean; onStartOver: () => void; onRunAll: () => void
+  /** B18: Reset (Shift+R), and whether its room reset is on its way. */
+  onReset?: () => void; resetting?: boolean
+  /** B18: the recorded run on or off (Shift+F), and whether it is on. */
+  onRecorded?: () => void; recorded?: boolean
+}
 
 export function Rail({ at, done, locked, onJump, menu }: {
   at: number; done: (n: number) => boolean; locked: (n: number) => boolean; onJump: (n: number) => void; menu?: PresenterMenu
@@ -35,7 +43,15 @@ export function Rail({ at, done, locked, onJump, menu }: {
               <button type="button" role="menuitem" onClick={pick(() => onJump(1))}>Back to the start</button>
               <button type="button" role="menuitem" onClick={pick(menu.onStartOver)} disabled={menu.running}>Start over</button>
               <button type="button" role="menuitem" onClick={pick(menu.onRunAll)} disabled={menu.running}>Do it all for me</button>
-              <p className="sr-keys"><b>Next</b> right arrow or Page Down<br /><b>Back</b> left arrow or Page Up</p>
+              {menu.onRecorded && (
+                <button type="button" role="menuitemcheckbox" aria-checked={Boolean(menu.recorded)} className="sr-rec" onClick={pick(menu.onRecorded)}>
+                  <span>{STAGE_WORDS.recorded}</span>
+                  <span className="sr-check" aria-hidden="true">{menu.recorded ? '✓' : ''}</span>
+                </button>
+              )}
+              <p className="sr-keys"><b>Next</b> right arrow or Page Down<br /><b>Back</b> left arrow or Page Up
+                {menu.onReset && <><br /><b>{STAGE_WORDS.reset}</b> Shift+R</>}
+                {menu.onRecorded && <><br /><b>{STAGE_WORDS.recorded}</b> Shift+F</>}</p>
             </div>
           )}
         </div>
@@ -43,6 +59,12 @@ export function Rail({ at, done, locked, onJump, menu }: {
         <a className="sr-brand" href="#ch-1" onClick={(e) => { e.preventDefault(); onJump(1) }} aria-label="Indore Saathi, back to the start">
           <Mark size={30} />
         </a>
+      )}
+      {menu?.onReset && (
+        <button type="button" className="sr-reset" onClick={menu.onReset} aria-busy={menu.resetting || undefined}
+          title={`${STAGE_WORDS.reset} (Shift+R)`}>
+          {STAGE_WORDS.reset}
+        </button>
       )}
       <ol>
         {CHAPTERS.map((c) => {
