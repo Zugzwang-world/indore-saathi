@@ -89,7 +89,7 @@ const LIST = { x: 84, rowH: 40, w: 1600 - 84 - 30 }
 const LIST_H = 9 * LIST.rowH + FOLD_GAP
 const LIST_Y = 900 - M - LIST_H
 const LIST_HEAD = LIST_Y - 18
-const MARGIN = { label: 50, line: 62 }
+const MARGIN = { line: 62 }
 
 // ---- the list's columns: each as wide as its longest entry, one equal gap between --------------------------------------
 const GAP = 30
@@ -136,7 +136,8 @@ function eqLayout(names: string[]) {
 }
 const NAME_Y = EQ.y + 52
 const SLIP = { size: 40, y: NAME_Y + 22 + 40 }
-const NOTE_Y = [NAME_Y + 70, NAME_Y + 112]
+/** The sum before the report (block 3), then the note of the climb (block 4), under the equation. */
+const NOTE_Y = [NAME_Y + 110, NAME_Y + 152]
 
 // ---- the severity branch (top band, right): spine, mark, name, weight, weight bars, the officials' tag -------------------
 const PIP = { w: 10, h: 28, gap: 6 }
@@ -180,10 +181,9 @@ function Scene({ t, say }: SceneArgs): ReactElement {
   const openLanded = t >= endOf(CUE.openFly)
   const prod = write(t, CUE.product.at, CUE.product.dur)
   const officials = safe(() => sayBeat(5, 'aside'))
-  const noteBefore = fillVars(safe(() => say('note_before')), NOTE)
-  // the note's second part, at most eight words with the first (check.mjs's legend): "up 24 places" (note_up, FIGS), else
-  // note_rank's first clause until FIGS adds it; the rank itself is the list's (the 69 it left, the row at 45)
-  const noteRank = fillVars(safe(() => say('note_up')) || safe(() => say('note_rank')).split(',')[0].trim(), NOTE)
+  // "before the report": note_before's own words without its figure (the sum after it carries the figures)
+  const beforeHead = fillVars(safe(() => say('note_before')), {}).trim()
+  const noteRank = fillVars(safe(() => say('note_rank')), NOTE)
   const nk = write(t, CUE.note.at, CUE.note.dur)
   const rk = write(t, CUE.noteRank.at, CUE.noteRank.dur)
   const lit = write(t, CUE.light.at, CUE.light.dur)
@@ -215,8 +215,13 @@ function Scene({ t, say }: SceneArgs): ReactElement {
       </g>
       <Fly text={B.open_after} x0={c2} y0={SLIP.y - SLIP.size - 8} x1={c2} y1={EQ.y} t={t} at={CUE.openFly.at} dur={CUE.openFly.dur} size={PT.head} size1={EQ.size} weight={WEIGHT.big} arc={16} trail={false} tone="bright" />
       {/* the note: what the report changed (block 3), completed by the climb (block 4) */}
-      {noteBefore && <Line x={EQ.x} y={NOTE_Y[0]} parts={[{ text: `(${noteBefore}`, o: nk, tone: 'plain' }, noteRank && rk >= 0.5 ? { text: ':', o: rk * 2 - 1 } : { text: ')', o: nk * (1 - Math.min(1, rk * 2)) }]} />}
-      {noteBefore && noteRank && <Line x={EQ.x} y={NOTE_Y[1]} parts={[{ text: `${noteRank})`, o: rk, tone: 'bright', weight: WEIGHT.head }]} />}
+      {/* the same sum before the report (round5's own figures): the two parts the report changed lit, the 2 plain */}
+      {beforeHead && <Line x={EQ.x} y={NOTE_Y[0]} parts={[{ text: `${beforeHead}:`, o: nk, tone: 'quiet' }]} />}
+      {beforeHead && <Line x={EQ.x + est(`${beforeHead}:`, PT.body) + 16} y={NOTE_Y[0]} parts={[
+        { text: B.before, o: nk, tone: 'bright', weight: WEIGHT.head }, { text: ' × ', o: nk, tone: 'quiet' }, { text: B.severity, o: nk, tone: 'plain', weight: WEIGHT.head },
+        { text: ' × ', o: nk, tone: 'quiet' }, { text: B.open_before, o: nk, tone: 'bright', weight: WEIGHT.head }, { text: ' = ', o: nk, tone: 'quiet' }, { text: B.p_before, o: nk, tone: 'plain', weight: WEIGHT.head },
+      ]} />}
+      {noteRank && <Line x={EQ.x} y={NOTE_Y[1]} parts={[{ text: `(${noteRank})`, o: rk, tone: 'bright', weight: WEIGHT.head }]} />}
 
       {/* ---- the severity branch: from the severity place to every department, most severe first ---- */}
       {branch > 0 && (() => {
@@ -288,7 +293,6 @@ function Trail({ t }: { t: number }) {
   const y0 = (slotY(FROM, OURS.key) ?? LIST_Y) + LIST.rowH / 2, y1 = (slotY(TO, OURS.key) ?? LIST_Y) + LIST.rowH / 2
   const k = ease(clamp01((t - CUE.climb.at) / CUE.climb.dur))
   const yt = y0 + (y1 - y0) * k, x = MARGIN.line
-  const lab = write(t, CUE.noteRank.at, CUE.noteRank.dur)
   return (
     <g>
       <g opacity={0.75}>
@@ -296,7 +300,6 @@ function Trail({ t }: { t: number }) {
         <line x1={x - 6} x2={x + 6} y1={y0} y2={y0} stroke={C.accent} strokeWidth={3} strokeLinecap="round" />
         {k > 0.2 && <path d={`M${x - 7} ${yt + 10} L${x} ${yt} L${x + 7} ${yt + 10}`} fill="none" stroke={C.accent} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />}
       </g>
-      {lab > 0 && <Words x={MARGIN.label} y={y0 + PT.min * 0.36} text={String(OURS.rank.before)} size={PT.min} weight={WEIGHT.head} anchor="end" fill={alpha(C.accent, 0.7)} o={lab} />}
     </g>
   )
 }
