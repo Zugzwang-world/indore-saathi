@@ -1,326 +1,276 @@
-// Press 6's eight rows, shared with press 7 (B16; the lead's contract at T+0, owned by ANSWER). CREWS imports `GEOM`,
-// `ORDER` and `Row` read-only so press 7 opens on press 6's end frame exactly. ANSWER keeps these names and props stable
-// and may change their values and drawing; a change CREWS must know about goes in ANSWER's hand-back.
+// The table both of SORT's screens draw (B18 SORT; docs/briefs/B18-final-polish.md, R96, R97, C100, C112, C113, C114).
+// "Two answers for every place tonight" builds it block by block (./index.tsx, times in ./cues.ts); "Crews go out before
+// the complaints" (../cover/) draws it at this screen's end (sorted, red) and folds it: one component, so the crews screen
+// opens on this screen's end frame by construction.
 //
-// A row is one place, one department, one time slot (rule 4): the department's agent (ours: the citizen's report slip),
-// the place and "department · slot", then the two answers, each a number with a bar on its column's one scale, then the
-// priority: its three factors small and the product bold, with a bar. Every figure is FIGS's string (rule 5); the hours
-// column takes no part in the priority (C67). Words come from loop.json beat 5 (say) and the slot from fig().
-import type { ReactElement } from 'react'
-import type { AgentId } from '../../../../../../../shared/types'
+// A row is one place, one department, one time slot: the department's agent; the department with its ×severity chip and,
+// beneath, the slot; the place (a centre row "Brilliant Convention Centre", its part beneath, smaller); the two answers,
+// each a number with a bar on its column's one scale (violet: the model's); the priority, its sum as written and a cream
+// bar. Every figure is round5's string (FIGS); every word is loop.json's (say) or round5's. No row is highlighted until the
+// sort has landed; then the centre rows turn red (C112: Emergency's red, nothing else red on the screen).
+import type { ReactElement, ReactNode } from 'react'
 import { alpha } from '../../../art'
 import { Agent } from '../../../cast'
-import { round4, type AnswerRow } from '../../../data'
-import { C, clamp01 } from '../../../engine/kit'
-import { fig, say } from '../../../figs'
-import { Bar, Slip as KitSlip, TreeMark } from '../../../kit/info'
-import { PT, RULE, RULE_HEAD, WEIGHT, Words, est, write } from '../../../kit/plain'
-
-/** Where the eight rows sit on press 6's end frame (safe-area units): the table's left edge `x`, its first row's TOP `y`,
- *  its width and row height; `cols` are each column's left edge from `x`, `colW` their widths; `head` the header's two
- *  baselines and size. Row i's top is `y + i * rowH` (rowTop). */
-export const GEOM = {
-  x: 40, y: 164, w: 1530, rowH: 78,
-  cols: { fig: 0, who: 70, expected: 555, fix: 830, priority: 1070 },
-  colW: { fig: 60, who: 470, expected: 260, fix: 220, priority: 460 },
-  head: { y1: 98, y2: 140, size: 40, rule: 156 },
-}
-/** Row i's top (i from 0, press 6's order). */
-export const rowTop = (i: number) => GEOM.y + i * GEOM.rowH
-
-/** The eight rows' keys in press 6's order (the cast's department order, ours after Sanitation's). */
-export const ORDER = (rows: AnswerRow[]): string[] => rows.map((r) => r.key)
-
-/** The rows as round4 holds them (FIGS's order and values; the code wins). */
-export const ANSWERS: AnswerRow[] = round4.bins.answers
-/** One scale per column: the largest value of the eight (a bar is a number on its column's scale). */
-export const SCALE = {
-  expected: Math.max(...ANSWERS.map((r) => r.expected), 0.01),
-  fix: Math.max(...ANSWERS.map((r) => r.fix_h), 0.01),
-  priority: Math.max(...ANSWERS.map((r) => r.priority), 0.01),
-}
+import { round5, type R5Row } from '../../../data'
+import { C, clamp01, ease } from '../../../engine/kit'
+import { say } from '../../../figs'
+import { Slip as KitSlip } from '../../../kit/info'
+import { FONT_UI, PT, RULE, RULE_HEAD, WEIGHT, Words, est, write } from '../../../kit/plain'
+import { ANS, E4, EM, FIX, HEAD1, HEAD2, HEAD3, RED as RED_T, ROWS as ROWS_T, SORT, SUM } from './cues'
 
 /** A word from loop.json beat 5; '' when missing (never throws on screen). */
 export const w5 = (k: string): string => { try { return say(5, k) } catch { return '' } }
-/** A department's name, from loop.json (dept_<agent>). */
-export const deptOf = (a: AgentId): string => w5(`dept_${a}`)
-/** A time slot as the table writes it, from the summit's slot words (fig SUMMIT_GARBAGE_SLOT, "18:00 to 21:00") with the
- *  hours swapped and " to " as a dash, so it stays one cell: "21:00–24:00". */
-export function slotWords(slot: string): string {
-  const [a, b] = slot.split('-')
-  let base = ''
-  try { base = fig('SUMMIT_GARBAGE_SLOT') } catch { /* below */ }
-  const m = base.match(/^(\d{2})(:\d{2}) to (\d{2})(:\d{2})$/)
-  if (!m) return `${a}:00–${b}:00`
-  return `${a}${m[2]}–${b}${m[4]}`
+
+/** The one red (C112): Emergency's. */
+export const RED = C.kind.emergency
+export const ROWS: R5Row[] = round5.rows
+export const N = ROWS.length
+/** Each row's place after the sort (round5.sorted: row indexes in priority order). */
+export const POS: number[] = ROWS.map((_, i) => { const p = round5.sorted.indexOf(i); return p >= 0 ? p : i })
+
+/** The table (safe-area units, 1600 x 900 under the band). The head sits high (the band leaves room), so ten rows and
+ *  Emergency's line fit with nothing under 30 units but the centre rows' part (28). */
+export const GEOM = { x: 30, right: 1580, y: 104, rowH: 72, head: { y1: 46, y2: 84, size: 36, rule: 98 } }
+export const rowTop = (i: number) => GEOM.y + i * GEOM.rowH
+/** Each column's left edge (text), and the agent's centre. */
+export const COL = { fig: 58, dept: 96, place: 380, reports: 818, fix: 980, prio: 1124 }
+export const BARW = { reports: 130, fix: 120, prio: 330 }
+/** Inside a row: line 1 and line 2 baselines, the numbers' baseline, the bars' centre. */
+export const LINE = { one: 32, two: 63, num: 36, bar: 55, barH: 12 }
+/** The part under a centre row's name: smaller than the name (C114), still over 18 px at 1280x720. */
+export const PART_SIZE = 28
+export const EM_Y = rowTop(N) + 46
+
+const num = (s: string) => Number(s) || 0
+/** One scale per column (a bar is a number on its column's scale). */
+export const MAX = {
+  reports: Math.max(...ROWS.map((r) => num(r.reports)), 0.001),
+  fix: Math.max(...ROWS.map((r) => num(r.fix)), 0.001),
+  prio: Math.max(...ROWS.map((r) => r.p), 0.001),
+}
+const INK = { model: C.model, sum: alpha(C.fg, 0.82), soft: alpha(C.fg, 0.9) }
+
+/** The priority's sum as written: "a × b × c =" and the product. */
+export const factorsOf = (r: R5Row) => `${r.sum.expected} × ${r.sum.severity} × ${r.sum.open} =`
+/** The open-here factor above one: one report already open at this place (a slip). */
+const openHere = (r: R5Row) => num(r.sum.open) > 1
+
+/** Where the priority sits once the crews screen has folded the answers away. */
+export const FOLDED = { prio: 812, barW: 90 }
+
+/** Text at a size under PT.min (the part line only): Words clamps to PT.min. */
+function Small({ x, y, text, size, fill, o = 1, weight = WEIGHT.body }: { x: number; y: number; text: string; size: number; fill: string; o?: number; weight?: number }) {
+  if (o <= 0 || !text) return null
+  return <text x={x} y={y} fontFamily={FONT_UI} fontSize={size} fontWeight={weight} fill={fill} opacity={o} style={{ fontVariantNumeric: 'tabular-nums' }}>{text}</text>
 }
 
-/** The strings one row draws, in order (the cue sheet counts their words, so the pacing rule reads what is drawn). */
-export function rowTexts(r: AnswerRow) {
-  return {
-    place: r.place,
-    who: `${deptOf(r.agent)} ×${r.s.severity} · ${slotWords(r.slot)}`,
-    dept: deptOf(r.agent),
-    /** The department's severity as a chip on line 2: the origin of the sum's second factor (R74). */
-    sev: `×${r.s.severity}`,
-    slot: `· ${slotWords(r.slot)}`,
-    badge: w5('badge'),
-    expected: r.s.expected,
-    fix: `${r.s.fix_h} h`,
-    factors: `${r.s.expected} × ${r.s.severity} × ${r.s.factor} =`,
-    product: r.s.priority,
-  }
-}
-export const wordsOf = (r: AnswerRow, parts: (keyof ReturnType<typeof rowTexts>)[]): string => {
-  const x = rowTexts(r)
-  return parts.map((p) => x[p]).join(' ')
-}
-
-/** The model's answers draw in its violet; the priority (the chief's sum) in cream; ours in the citizen's amber. */
-export const INK = { model: C.model, sum: alpha(C.fg, 0.82), ours: C.accent, soft: alpha(C.fg, 0.94) }
-const NUM = PT.head
-const SMALL = PT.min
-/** Inside a row: line 1 (place; numbers), line 2 (department · slot), the bars' centre line. */
-export const LINE = { one: 34, two: 67, num: 37, bar: 59, barH: 13 }
-/** The report slip, the bins card's shape small (rule 4: one slip is one report). */
-/** KIT's slip, placed by its centre (KIT's Slip takes its bottom-left). */
-export function Slip({ x, y, h = 46, o = 1 }: { x: number; y: number; h?: number; o?: number }): ReactElement | null {
-  return <KitSlip x={x - (h * 0.72) / 2} y={y + h / 2} size={h} o={o} />
-}
-
-/** When each piece of a row lands (ms on the caller's clock), for the row that writes in piece by piece (ours on press 6).
- *  Without `land`, or with `t` undefined, the row is drawn whole (press 6's end frame, press 7's start). */
-export interface RowLand {
-  /** The row writes in (place, department · slot; and every piece below that has no time of its own). */
-  row?: number
-  /** Each answer lands (before it: "?"), and the priority sum lands. */
-  expected?: number; fix?: number; priority?: number
-  /** How long a write-in takes. */
-  dur?: number
-}
-
-/** One row of the table as press 6's end frame draws it. `x`, `y`: the row's top-left (GEOM.x, rowTop(i)). `show` picks the
- *  columns (press 7 may hide the two answers). Optional (B16 ANSWER, round 1): `t` and `land` write it in; `lit` the
- *  agent's light (0..1); `forward` called up (0..1: a band behind, the agent a step forward and lit); `dim` steps it back
- *  (0..1); `figure` the agent or our slip at the left (default true); `slip` our slip's opacity (press 6 lifts it away). */
-export function Row({ row, x, y, show = { expected: true, fix: true, priority: true }, o = 1, t, land, lit = 0.3, forward = 0, dim = 0, figure = true, slip = 1, raise = 0, figureO = 1, badge = 0 }: {
-  row: AnswerRow; x: number; y: number; show?: { expected?: boolean; fix?: boolean; priority?: boolean }; o?: number
-  t?: number; land?: RowLand; lit?: number; forward?: number; dim?: number; figure?: boolean
-  /** Our report slip beside our place: 1 there, 0 lifted away (its outline stays: the report we follow). */
-  slip?: number
-  /** The agent's front arm raised (0..1): Sanitation's lifts our slip. */
-  raise?: number
-  /** The figure's own opacity (press 6 shows the agents before their rows write in). */
-  figureO?: number
-  /** Our slip's badge (C61): a tick on the slip and "Looks real" beside it (0..1). */
-  badge?: number
-}): ReactElement | null {
-  if (o <= 0) return null
-  const T = t ?? Number.POSITIVE_INFINITY
-  const d = land?.dur ?? 300
-  const at = (k?: number) => (t === undefined ? Number.NEGATIVE_INFINITY : (k ?? land?.row ?? Number.NEGATIVE_INFINITY))
-  const kRow = t === undefined ? 1 : write(T, at(land?.row), d)
-  const tone = row.ours ? 'bright' : 'plain'
-  const fill = row.ours ? INK.ours : undefined
-  const soft = row.ours ? C.accent : INK.soft
-  const X = rowTexts(row)
-  const cx = (c: keyof typeof GEOM.cols) => x + GEOM.cols[c]
-  const bw = (c: 'expected' | 'fix' | 'priority') => GEOM.colW[c] - 30
-  const f = clamp01(forward)
-  // a row that steps back dims its figure and bars; its words stay above the legible floor (the back row)
-  const textO = 1 - 0.06 * clamp01(dim)
-  const shapeO = 1 - 0.55 * clamp01(dim)
-  // the answers and the sum: each lands at its own time (ours) or with the row
-  const kE = write(T, at(land?.expected), d), kF = write(T, at(land?.fix), d), kP = write(T, at(land?.priority), d)
-  const q = (k: number) => (land?.expected !== undefined || land?.fix !== undefined ? 1 - k : 0)
-  const fx = cx('fig') + GEOM.colW.fig / 2
-  const fy = y + GEOM.rowH - 4
-  const P = pieceAt(row, x, y)
-  return (
-    <g opacity={o}>
-      {f > 0 && <rect x={x - 10} y={y + 3} width={GEOM.w + 20} height={GEOM.rowH - 6} rx={10} fill={alpha(C.fg, 0.09 * f)} />}
-      {f > 0 && <rect x={x - 10} y={y + 3} width={6} height={GEOM.rowH - 6} rx={3} fill={alpha(C.fg, 0.9 * f)} />}
-      {figure && !row.ours && (
-        <Agent x={fx - 4 * f} y={fy} s={agentScale(f)} id={row.agent} lit={clamp01(lit + f)} gear pose={{ armF: 14 + 146 * clamp01(raise) }} o={shapeO * figureO * (0.55 + 0.45 * clamp01(lit * 1.5 + f))} />
-      )}
-      <g opacity={kRow * textO}>
-        <Words x={P.place.x} y={y + LINE.one} text={X.place} size={SMALL} weight={WEIGHT.head} tone={tone} pace="row" />
-        {/* open here: one slip beside the place for each report open there (ours: our own report, bright) */}
-        {P.slips.map((s, k) => (row.ours && k === 0
-          ? <g key={k}>
-              {/* lifted away: its outline stays, in the citizen's amber (the report we follow) */}
-              {slip < 1 && <rect x={s.x} y={s.y - SLIP_H} width={SLIP_H * 0.72} height={SLIP_H} rx={3} fill={alpha(C.accent, 0.1)} stroke={alpha(C.accent, 0.8)} strokeWidth={2} strokeDasharray="5 4" opacity={1 - clamp01(slip)} />}
-              <KitSlip x={s.x} y={s.y} size={SLIP_H} o={clamp01(slip)} />
-            </g>
-          : <KitSlip key={k} x={s.x} y={s.y} size={SLIP_H} bright={false} />))}
-        {row.ours && badge > 0 && (
-          <g opacity={clamp01(badge)}>
-            <Looked x={P.slips[0].x + SLIP_H * 0.36} y={P.slips[0].y - SLIP_H * 0.5} s={1} o={clamp01(slip)} />
-            <Words x={P.badge.x} y={y + LINE.one} text={X.badge} size={SMALL} fill={C.accent} pace="row" />
-          </g>
-        )}
-        <Words x={P.dept.x} y={y + LINE.two} text={X.dept} size={SMALL} fill={soft} pace="row" />
-        {/* severity: the department's weight, the origin of the sum's second factor */}
-        <rect x={P.chip.x} y={y + LINE.two - 26} width={P.chip.w} height={33} rx={8} fill={alpha(C.fg, 0.04)} stroke={row.ours ? alpha(C.accent, 0.75) : alpha(C.fg, 0.55)} strokeWidth={1.5} />
-        <Words x={P.chip.x + P.chip.w / 2} y={y + LINE.two} text={X.sev} size={SMALL} weight={WEIGHT.head} fill={row.ours ? C.accent : C.fg} anchor="middle" pace="row" />
-        <Words x={P.slot.x} y={y + LINE.two} text={X.slot} size={SMALL} fill={soft} pace="row" />
-      </g>
-      {show.expected && (
-        <g>
-          {q(kE) > 0 && <Words x={cx('expected') + 10} y={y + LINE.num} text="?" size={NUM} weight={WEIGHT.head} tone="bright" o={q(kE) * kRow} pace="row" />}
-          <Words x={cx('expected') + 10} y={y + LINE.num} text={X.expected} size={NUM} weight={WEIGHT.head} tone={tone} fill={fill} o={kE * textO} pace="row" />
-          <Bar x={cx('expected') + 10} y={y + LINE.bar} w={bw('expected')} h={LINE.barH} value={row.expected} max={SCALE.expected} t={T} at={at(land?.expected) + d * 0.3} dur={d} color={row.ours ? INK.ours : INK.model} o={kE > 0 ? shapeO : 0} />
-        </g>
-      )}
-      {show.fix && (
-        <g>
-          {q(kF) > 0 && <Words x={cx('fix') + 10} y={y + LINE.num} text="?" size={NUM} weight={WEIGHT.head} tone="bright" o={q(kF) * kRow} pace="row" />}
-          <Words x={cx('fix') + 10} y={y + LINE.num} text={X.fix} size={NUM} weight={WEIGHT.head} tone={tone} fill={fill} o={kF * textO} pace="row" />
-          <Bar x={cx('fix') + 10} y={y + LINE.bar} w={bw('fix')} h={LINE.barH} value={row.fix_h} max={SCALE.fix} t={T} at={at(land?.fix) + d * 0.3} dur={d} color={row.ours ? INK.ours : INK.model} o={kF > 0 ? shapeO : 0} />
-        </g>
-      )}
-      {show.priority && kP > 0 && (
-        <g>
-          <Words x={cx('priority') + 10} y={y + LINE.num} text={X.factors} size={SMALL} fill={soft} o={kP * textO} pace="row" />
-          <Words x={cx('priority') + 10 + est(X.factors, SMALL) + SMALL * 0.45} y={y + LINE.num} text={X.product} size={NUM} weight={WEIGHT.big} tone={row.ours ? 'bright' : 'plain'} o={kP * textO} pace="row" />
-          <Bar x={cx('priority') + 10} y={y + LINE.bar} w={bw('priority')} h={LINE.barH} value={row.priority} max={SCALE.priority} t={T} at={at(land?.priority) + d * 0.3} dur={d} color={row.ours ? INK.ours : INK.sum} o={shapeO} />
-        </g>
-      )}
-    </g>
-  )
-}
-
-/** The open-here slips' height (a shape, no words). */
-export const SLIP_H = 32
-/** The doubt check's mark on our slip (C61, "Looks real"): a magnifier, the report looked at. Not a tick: a tick means
- *  fixed (rule 4; presses 7 and 8). (x, y) the lens's centre on the slip's face; `s` its scale (1 for a SLIP_H slip). */
+/** The doubt check's mark on our slip (C61, "Looks real"): a magnifier, the report looked at (not a tick: a tick means fixed). */
 export function Looked({ x, y, s = 1, o = 1 }: { x: number; y: number; s?: number; o?: number }): ReactElement | null {
   if (o <= 0) return null
-  const r = 6.5 * s, d = r * 0.7071
+  const r = 6 * s, d = r * 0.7071
   return (
     <g opacity={o}>
-      <circle cx={x} cy={y} r={r} fill={alpha(C.bg, 0.35)} stroke={C.accentInk} strokeWidth={2.6 * s} />
-      <line x1={x + d} y1={y + d} x2={x + d + 6.5 * s} y2={y + d + 6.5 * s} stroke={C.accentInk} strokeWidth={3.4 * s} strokeLinecap="round" />
+      <circle cx={x} cy={y} r={r} fill={alpha(C.bg, 0.35)} stroke={C.fg} strokeWidth={2.4 * s} />
+      <line x1={x + d} y1={y + d} x2={x + d + 6 * s} y2={y + d + 6 * s} stroke={C.fg} strokeWidth={3.2 * s} strokeLinecap="round" />
     </g>
   )
 }
-/** Where a row's pieces sit in the who column (row top-left x, y): the place, its open slips (each KIT Slip's
- *  bottom-left), our badge's words, the department, its severity chip, the slot. */
-export function pieceAt(row: AnswerRow, x: number, y: number) {
-  const X = rowTexts(row)
-  const x0 = x + GEOM.cols.who + 10
-  const sw = SLIP_H * 0.72
-  const s0 = x0 + est(X.place, PT.min, WEIGHT.head) + 16
-  const slips = Array.from({ length: Math.max(0, Math.round(row.open)) }, (_, k) => ({ x: s0 + k * (sw + 8), y: y + LINE.one + 4 }))
-  const chipX = x0 + est(X.dept, PT.min) + 10
-  const chipW = est(X.sev, PT.min, WEIGHT.head) + 16
+
+/** The state of the screen at `t` (ms from the answers screen's start), each piece's progress 0..1. */
+export function stateAt(t: number) {
   return {
-    place: { x: x0 }, slips,
-    badge: { x: s0 + slips.length * (sw + 8) + 6 },
-    dept: { x: x0 },
-    chip: { x: chipX, w: chipW },
-    slot: { x: chipX + chipW + 10 },
+    rule: write(t, HEAD1.at, HEAD1.dur),
+    head: [write(t, HEAD1.at, HEAD1.dur), write(t, HEAD2.at, HEAD2.dur), write(t, HEAD3.at, HEAD3.dur)] as const,
+    row: (i: number) => write(t, ROWS_T.at + i * ROWS_T.step, ROWS_T.dur),
+    rep: (i: number) => write(t, ROWS_T.at + i * ROWS_T.step + ANS.lag, ANS.dur),
+    repBar: (i: number) => write(t, ROWS_T.at + i * ROWS_T.step + ANS.lag + 100, ANS.bar),
+    fix: (i: number) => write(t, FIX.at + i * FIX.step, FIX.dur),
+    fixBar: (i: number) => write(t, FIX.at + i * FIX.step + 100, FIX.bar),
+    sum: (i: number) => write(t, SUM.at + i * SUM.step, SUM.dur),
+    sumBar: (i: number) => write(t, SUM.at + i * SUM.step + SUM.barLag, SUM.bar),
+    em: write(t, EM.at, EM.dur),
+    sort: ease(clamp01((t - SORT.at) / SORT.dur)),
+    red: write(t, RED_T.at, RED_T.dur),
   }
 }
+export type TableState = ReturnType<typeof stateAt>
+/** The answers screen's end: everything landed. */
+export const END = stateAt(E4)
 
-/** The agent's size in a row (a step forward makes it 14% larger). */
-export const agentScale = (forward: number) => 0.4 * (1 + 0.12 * clamp01(forward))
-/** Where an agent's front hand is in row i (world units), with its arm raised `raise` (0..1) and called up `forward`: the
- *  cast's Agent puts the hand at (32 + sin a · 44, −88 + cos a · 44) in its own units. */
-export function handAt(i: number, raise: number, forward: number) {
-  const a = ((14 + 146 * clamp01(raise)) * Math.PI) / 180
-  const s = agentScale(forward)
-  const fx = GEOM.x + GEOM.cols.fig + GEOM.colW.fig / 2 - 4 * clamp01(forward)
-  const fy = rowTop(i) + GEOM.rowH - 4
-  return { x: fx + (32 + Math.sin(a) * 44) * s, y: fy + (-88 + Math.cos(a) * 44) * s }
+/** A text written in from the left by a widening clip (the type itself stays still). */
+function Writes({ k, x, y, w, h, children }: { k: number; x: number; y: number; w: number; h: number; children: ReactNode }) {
+  if (k <= 0) return null
+  if (k >= 1) return <>{children}</>
+  return (
+    <svg x={x} y={y} width={Math.max(0.01, w * k)} height={h} overflow="hidden">
+      <g transform={`translate(${-x} ${-y})`}>{children}</g>
+    </svg>
+  )
 }
 
-/** Where a row's pieces sit (for a Fly to land on): the answer numbers' and the first factor's left edge and baseline. */
-export const cellAt = (i: number, c: 'expected' | 'fix' | 'priority') => ({ x: GEOM.x + GEOM.cols[c] + 10, y: rowTop(i) + LINE.num })
-
-// ---- the frame round the rows (B16 ANSWER, round 1): exported so press 7 can open on press 6's end frame exactly -------
-
-/** The two questions, word for word as press 3 asks them (C71). */
-export const Q = { reports: w5('q_reports'), fix: w5('q_fix') }
-/** The tree marks at the column heads: large enough to read as a tree at the back row. */
-export const TREE_S = 0.85
-/** Each question's column: its left edge, its two lines (split at the first space), its tree mark ("the model answers"). */
-export const QCOLS = ([['expected', Q.reports], ['fix', Q.fix]] as const).map(([c, q]) => {
-  const sp = q.indexOf(' ')
-  const x = GEOM.x + GEOM.cols[c]
-  return { c, x, lines: sp > 0 ? [q.slice(0, sp), q.slice(sp + 1)] : [q], tree: { x: x + 36, y: GEOM.head.y1 - 36 } }
-})
-/** The priority column's text edge, and the line under the table (Emergency aside at the left, "Called up tonight"). */
-export const X_PRIO = GEOM.x + GEOM.cols.priority + 10
-export const EM_Y = rowTop(ANSWERS.length) + 50
-
-/** The table's head: the two questions with their tree marks, the priority's name and its sum in words, and the rules.
- *  Without `t` it is drawn whole (the end frame). `k`: the questions and rules (0..1); `kPrio`: the third column's head;
- *  `lit`: each tree mark's lit path (expected, fix); `at`: when the tree marks draw themselves in. */
-export function Head({ t, at, k = 1, kPrio = 1, lit = [0, 0], o = 1 }: { t?: number; at?: number; k?: number; kPrio?: number; lit?: [number, number]; o?: number }): ReactElement | null {
-  if (o <= 0 || k <= 0) return null
-  const H = GEOM.head
+/** One row at top `y`. `fold` (0..1, the crews screen): the two answers and the sum's factors leave, the product and its bar
+ *  slide to FOLDED. */
+export function TableRow({ r, y, s, i, fold = 0, plate = 0, right = GEOM.right }: { r: R5Row; y: number; s: TableState; i: number; fold?: number; plate?: number; right?: number }): ReactElement | null {
+  const kRow = s.row(i)
+  if (kRow <= 0) return null
+  const kr = s.red
+  const nameFill = kr > 0 && r.centre ? mix(C.fg, RED, kr) : C.fg
+  const partFill = kr > 0 && r.centre ? mix(INK.soft, RED, kr) : INK.soft
+  const sev = `×${r.sum.severity}`
+  const chipW = est(sev, PT.min, WEIGHT.head) + 16
+  const partX = COL.place
+  const partW = r.part ? est(r.part, PART_SIZE) : 0
+  const slipX = r.part ? partX + partW * 1.1 + 16 : partX
+  const fx = COL.prio
+  const factors = factorsOf(r)
+  const fw = est(factors, PT.min)
+  const px0 = fx + fw + 12
+  const px = px0 + (FOLDED.prio - px0) * fold
+  const bx = fx + (FOLDED.prio - fx) * fold
+  const bw = BARW.prio + (FOLDED.barW - BARW.prio) * fold
+  const kAns = 1 - fold
+  const kc = r.centre ? kr : 0
   return (
-    <g opacity={o}>
-      {QCOLS.map((q, i) => (
-        <g key={q.c} opacity={k}>
-          <TreeMark x={q.tree.x} y={q.tree.y} s={TREE_S} o={1} color={C.model} t={t} at={at} leaf={1} lit={lit[i]} />
-          {q.lines.map((l, j) => <Words key={j} x={q.x + 84} y={j === 0 ? H.y1 : H.y2} text={l} size={H.size} weight={WEIGHT.big} tone="plain" />)}
-        </g>
-      ))}
-      <g opacity={kPrio}>
-        <Words x={X_PRIO} y={H.y1} text={w5('priority')} size={H.size} weight={WEIGHT.big} tone="plain" />
-        <Formula />
-
+    <g>
+      {plate > 0 && <rect x={GEOM.x - 8} y={y + 2} width={right - GEOM.x + 16} height={GEOM.rowH - 4} rx={8} fill={alpha(C.bg, 0.94 * plate)} />}
+      {/* the red (C112): a band and an edge on the centre rows, once the sort has landed */}
+      {kc > 0 && <rect x={GEOM.x - 8} y={y + 3} width={right - GEOM.x + 16} height={GEOM.rowH - 6} rx={8} fill={alpha(RED, 0.13 * kc)} />}
+      {kc > 0 && <rect x={GEOM.x - 8} y={y + 3} width={6} height={GEOM.rowH - 6} rx={3} fill={alpha(RED, kc)} />}
+      <g opacity={kRow}>
+        <Agent x={COL.fig} y={y + GEOM.rowH - 6} s={0.34} id={r.agent} lit={0.55} gear o={0.95} />
+        <Words x={COL.dept} y={y + LINE.one} text={r.dept} size={PT.min} weight={WEIGHT.head} tone="plain" pace="row" />
+        <rect x={COL.dept} y={y + LINE.two - 25} width={chipW} height={32} rx={8} fill={alpha(C.fg, 0.04)} stroke={alpha(C.fg, 0.6)} strokeWidth={1.5} />
+        <Words x={COL.dept + chipW / 2} y={y + LINE.two} text={sev} size={PT.min} weight={WEIGHT.head} anchor="middle" tone="plain" pace="row" />
+        <Words x={COL.dept + chipW + 10} y={y + LINE.two} text={r.slot} size={PT.min} fill={INK.soft} pace="row" />
+        <Words x={COL.place} y={y + LINE.one} text={r.place} size={PT.min} weight={WEIGHT.head} fill={nameFill} pace="row" />
+        {r.part && <Small x={partX} y={y + LINE.two} text={r.part} size={PART_SIZE} fill={partFill} weight={WEIGHT.head} />}
+        {/* open here: one slip for the report already open at this place; ours, the citizen's, with the doubt check */}
+        {openHere(r) && <KitSlip x={slipX} y={y + LINE.two + 4} size={28} bright={false} />}
+        {openHere(r) && r.ours && kr > 0 && <KitSlip x={slipX} y={y + LINE.two + 4} size={28} bright o={kr} />}
+        {r.ours && (
+          <g>
+            <Looked x={slipX + 10} y={y + LINE.two - 10} s={0.8} />
+            <Words x={slipX + 34} y={y + LINE.two} text={w5('badge')} size={PT.min} fill={alpha(C.fg, 0.78)} pace="row" />
+          </g>
+        )}
       </g>
-      <line x1={GEOM.x} x2={GEOM.x + GEOM.w * k} y1={H.rule} y2={H.rule} stroke={RULE_HEAD} strokeWidth={2} />
-      {ANSWERS.map((_, i) => <line key={i} x1={GEOM.x} x2={GEOM.x + GEOM.w * k} y1={rowTop(i + 1)} y2={rowTop(i + 1)} stroke={RULE} strokeWidth={1.5} />)}
+      {kAns > 0 && (
+        <g opacity={kAns}>
+          <Words x={COL.reports} y={y + LINE.num} text={r.reports} size={PT.head} weight={WEIGHT.head} tone="plain" o={s.rep(i)} pace="row" />
+          <BarR x={COL.reports} y={y + LINE.bar} w={BARW.reports} v={num(r.reports)} max={MAX.reports} k={s.repBar(i)} color={INK.model} />
+          <Words x={COL.fix} y={y + LINE.num} text={`${r.fix} h`} size={PT.head} weight={WEIGHT.head} tone="plain" o={s.fix(i)} pace="row" />
+          <BarR x={COL.fix} y={y + LINE.bar} w={BARW.fix} v={num(r.fix)} max={MAX.fix} k={s.fixBar(i)} color={INK.model} />
+          <Writes k={s.sum(i)} x={fx - 4} y={y} w={px0 - fx + est(r.priority, PT.head, WEIGHT.big) + 12} h={GEOM.rowH}>
+            <Words x={fx} y={y + LINE.num} text={factors} size={PT.min} fill={INK.soft} o={clamp01(1 - fold * 1.8)} pace="row" />
+          </Writes>
+        </g>
+      )}
+      <Writes k={s.sum(i)} x={fx - 4} y={y} w={px0 - fx + est(r.priority, PT.head, WEIGHT.big) + 12} h={GEOM.rowH}>
+        <Words x={px} y={y + LINE.num} text={r.priority} size={PT.head} weight={WEIGHT.big} tone="plain" pace="row" />
+      </Writes>
+      <BarR x={bx} y={y + LINE.bar} w={bw} v={r.p} max={MAX.prio} k={s.sumBar(i)} color={INK.sum} />
     </g>
   )
 }
 
-/** The priority's formula under its head, with a legend by shape and no words added (R74): "severity" sits in the rows'
- *  chip (the ×n chips are severity) and a small slip follows "open here" (the rows' open slips). The words are beat 5's
- *  `header`, drawn whole; the chip wraps its middle term when the text splits at " × " in three. Ends by x 1585. */
-function Formula(): ReactElement {
+function BarR({ x, y, w, v, max, k, color }: { x: number; y: number; w: number; v: number; max: number; k: number; color: string }) {
+  if (k <= 0) return null
+  const bw = Math.max(0, w * clamp01(v / max) * k)
+  return bw > 0 ? <rect x={x} y={y - LINE.barH / 2} width={Math.max(bw, 4)} height={LINE.barH} rx={Math.min(4, LINE.barH / 2)} fill={color} /> : null
+}
+
+/** A colour between two (sRGB, enough for a fill). */
+function mix(a: string, b: string, k: number): string {
+  const p = (c: string) => { const m = c.match(/^#([0-9a-f]{6})$/i); if (!m) return null; const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255] }
+  const A = p(a), B = p(b)
+  if (!A || !B) return k < 0.5 ? a : b
+  const c = A.map((v, j) => Math.round(v + (B[j] - v) * clamp01(k)))
+  return `rgb(${c[0]}, ${c[1]}, ${c[2]})`
+}
+
+/** The head: the two questions over their columns, "Priority" and its formula; the rule under them. `fold` (crews): the
+ *  questions leave, "Priority" and its formula slide to the folded column. */
+export function TableHead({ s, fold = 0, right = GEOM.right }: { s: TableState; fold?: number; right?: number }): ReactElement | null {
+  const H = GEOM.head
+  const q = [w5('q_reports'), w5('q_fix')]
+  const lines = (text: string) => { const sp = text.indexOf(' '); return sp > 0 ? [text.slice(0, sp), text.slice(sp + 1)] : [text] }
+  const px = COL.prio + (FOLDED.prio - COL.prio) * fold
+  return (
+    <g>
+      {[COL.reports, COL.fix].map((x, j) => (
+        <g key={j} opacity={s.head[j] * (1 - fold)}>
+          {lines(q[j]).map((l, k) => <Words key={k} x={x} y={k === 0 ? H.y1 : H.y2} text={l} size={H.size} weight={WEIGHT.big} tone="plain" pace="off" />)}
+        </g>
+      ))}
+      <g opacity={s.head[2]}>
+        <Words x={px} y={H.y1} text={w5('priority')} size={H.size} weight={WEIGHT.big} tone="plain" pace="off" />
+        <g opacity={1 - fold}><Formula x={px} y={H.y2} /></g>
+      </g>
+      <line x1={GEOM.x} x2={GEOM.x + (right - GEOM.x) * s.rule} y1={H.rule} y2={H.rule} stroke={RULE_HEAD} strokeWidth={2} />
+    </g>
+  )
+}
+
+/** The priority's formula, with its legend by shape: "severity" in the rows' chip, a small slip after "open here". */
+function Formula({ x, y }: { x: number; y: number }): ReactElement {
   const text = w5('header')
-  const y = GEOM.head.y2
   const parts = text.split(' × ')
-  if (parts.length !== 3) return <Words x={X_PRIO} y={y} text={text} size={PT.min} fill={INK.soft} />
+  if (parts.length !== 3) return <Words x={x} y={y} text={text} size={PT.min} fill={INK.soft} pace="off" />
   const a = `${parts[0]} ×`, b = `× ${parts[2]}`
-  const sx = X_PRIO + est(a, PT.min) + 15
+  const sx = x + est(a, PT.min) + 15
   const bx = sx + est(parts[1], PT.min) + 15
   return (
     <g>
-      <Words x={X_PRIO} y={y} text={a} size={PT.min} fill={INK.soft} />
-      <rect x={sx - 6} y={y - 26} width={est(parts[1], PT.min) + 12} height={33} rx={8} fill={alpha(C.fg, 0.04)} stroke={alpha(C.fg, 0.55)} strokeWidth={1.5} />
-      <Words x={sx} y={y} text={parts[1]} size={PT.min} fill={INK.soft} />
-      <Words x={bx} y={y} text={b} size={PT.min} fill={INK.soft} />
+      <Words x={x} y={y} text={a} size={PT.min} fill={INK.soft} pace="off" />
+      <rect x={sx - 6} y={y - 25} width={est(parts[1], PT.min) + 12} height={32} rx={8} fill={alpha(C.fg, 0.04)} stroke={alpha(C.fg, 0.6)} strokeWidth={1.5} />
+      <Words x={sx} y={y} text={parts[1]} size={PT.min} fill={INK.soft} pace="off" />
+      <Words x={bx} y={y} text={b} size={PT.min} fill={INK.soft} pace="off" />
       <KitSlip x={bx + est(b, PT.min) + 12} y={y + 4} size={26} bright={false} />
     </g>
   )
 }
 
+/** The rules between rows (fixed; the rows slide over them in the sort). */
+export function Rules({ s, right = GEOM.right, n = N }: { s: TableState; right?: number; n?: number }): ReactElement {
+  return <g>{Array.from({ length: n }, (_, i) => <line key={i} x1={GEOM.x} x2={GEOM.x + (right - GEOM.x) * s.row(i)} y1={rowTop(i + 1)} y2={rowTop(i + 1)} stroke={RULE} strokeWidth={1.5} />)}</g>
+}
+
 /** Emergency stands aside, dim: ranked for officials only (C68). */
-export function Aside({ o = 1 }: { o?: number }): ReactElement | null {
+export function Aside({ o = 1, y = EM_Y }: { o?: number; y?: number }): ReactElement | null {
   if (o <= 0) return null
-  const name = deptOf('emergency')
+  const name = w5('dept_emergency')
   return (
     <g opacity={o}>
-      <Agent x={GEOM.x + GEOM.cols.fig + GEOM.colW.fig / 2} y={EM_Y + 14} s={0.34} id="emergency" lit={0} gear o={0.45} />
-      <Words x={GEOM.x + GEOM.cols.who + 10} y={EM_Y} text={name} size={PT.min} weight={WEIGHT.head} fill={alpha(C.fg, 0.78)} />
-      <Words x={GEOM.x + GEOM.cols.who + 10 + est(name, PT.min, WEIGHT.head) + 20} y={EM_Y} text={w5('aside')} size={PT.min} fill={alpha(C.fg, 0.78)} />
+      <Agent x={COL.fig} y={y + 14} s={0.3} id="emergency" lit={0} gear o={0.45} />
+      <Words x={COL.dept} y={y} text={name} size={PT.min} weight={WEIGHT.head} fill={alpha(C.fg, 0.78)} pace="off" />
+      <Words x={COL.dept + est(name, PT.min, WEIGHT.head) + 20} y={y} text={w5('aside')} size={PT.min} fill={alpha(C.fg, 0.78)} pace="off" />
     </g>
   )
 }
 
-/** "Called up tonight", with the called rows' own mark (the cream edge). */
-export function CalledLabel({ o = 1 }: { o?: number }): ReactElement | null {
-  if (o <= 0) return null
+/** Rows that climb step a little to the right as they pass the ones going down (so the two streams read apart). */
+/** Row i's top at sort progress k (round5.rows' order at 0, round5.sorted's at 1). */
+export const rowYAt = (i: number, k: number) => rowTop(i) + (rowTop(POS[i]) - rowTop(i)) * k
+
+/** The whole table at state `s`: head, rules, rows (moving rows on plates, drawn last), Emergency. `fold` and `dy` belong to
+ *  the crews screen (dy: extra offset for the row at sorted position p). `extra` draws beside each row (the crews). */
+export function Table({ s, fold = 0, right = GEOM.right, dy, extra, emO = 1 }: { s: TableState; fold?: number; right?: number; dy?: (p: number) => number; extra?: (r: R5Row, i: number, y: number) => ReactNode; emO?: number }): ReactElement {
+  const order = ROWS.map((r, i) => ({ r, i, d: Math.abs(POS[i] - i) })).sort((a, b) => a.d - b.d)
+  const moving = s.sort > 0 && s.sort < 1
   return (
-    <g opacity={o}>
-      <rect x={X_PRIO - 14} y={EM_Y - 26} width={6} height={32} rx={3} fill={alpha(C.fg, 0.9)} />
-      <Words x={X_PRIO + 6} y={EM_Y} text={w5('called')} size={PT.min} weight={WEIGHT.head} tone="plain" />
+    <g>
+      <TableHead s={s} fold={fold} right={right} />
+      <Rules s={s} right={right} />
+      {order.map(({ r, i, d }) => {
+        const y = rowYAt(i, s.sort) + (dy ? dy(POS[i]) : 0)
+        return (
+          <g key={r.key} transform={moving && POS[i] < i ? `translate(${(28 * Math.sin(s.sort * Math.PI)).toFixed(1)} 0)` : undefined}>
+            <TableRow r={r} y={y} s={s} i={i} fold={fold} right={right} plate={moving && d > 0 ? Math.sin(s.sort * Math.PI) : 0} />
+            {extra?.(r, i, y)}
+          </g>
+        )
+      })}
+      <Aside o={s.em * emO} />
     </g>
   )
 }

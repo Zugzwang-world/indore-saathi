@@ -1,0 +1,42 @@
+# SORT (B18): "Two answers for every place tonight" and "Crews go out before the complaints"
+
+Lane: scene-builder, port 5707, owns `web/src/components/story/loop/scenes/b5/answers/` and `b5/cover/`. Built from `docs/briefs/B18-final-polish.md` (R96, R97, C100, C112, C113, C114) and `docs/polish/LANES.md`. Frames: `$OUT5/sort/`.
+
+## Cue sheet (written first; `answers/cues.ts`, `cover/cues.ts`)
+
+Answers (ms from the screen's start, rate 1):
+- `answers-reports`, ends 1,670: the rule and "Reports tonight?" (0 to 400); the ten rows write in top to bottom in `round5.rows`' order, 80 ms apart, 350 ms each; each row's reports expected lands 150 ms after its row, its violet bar grows over 400 ms; Emergency, "Officials only", under the last row.
+- `answers-fix`, ends 3,060: "Hours to fix?" (350 ms); each row's hours and bar, 60 ms apart.
+- `answers-priority`, ends 4,740: "Priority" and "expected × severity × open here" (400 ms); each row's sum as written writes in left to right (400 ms), its cream bar after, 70 ms apart.
+- `answers-sort`, ends 7,090: every row flies to its place in `round5.sorted` (1,400 ms, eased, moving rows on plates), then the four centre rows turn red (500 ms): a band, an edge, the place's name and part.
+
+Crews (t = 0 is the answers' end frame, drawn by the same `Table`):
+- `crews-room`, ends 1,500: the answer columns fold away under the priority, which slides left (each row keeps its product and bar; the factors and the formula leave; Emergency's line leaves); the city of lights arrives under a fading cover of the answers' own ground (500 to 1,300), the chief under it, "Crews simulated".
+- `crews-ahead`, ends 4,000: the three crews placed ahead (`round5.crews`, not the citizen's) leave the chief 450 ms apart, 900 ms travel each; each row ticks with the task over "time · hours to fix"; a line from the row to its crew; "Placed ahead" over the crews' column with a bracket down the three rows.
+- `crews-citizen`, ends 5,600: the citizen's crew the same way; a gap opens under our row and "A citizen reported" lands in it.
+
+## Round 1 (hand-back 23:20 IST)
+
+Done:
+- Both screens rebuilt on `round5` (FIGS's values, merged 6e62f0b): rows from `round5.rows`, the order from `round5.sorted`, each crew's row from `crews[].row`, never a fixed index. Seven blocks with loop.json's ids; the lead's `asScreen` keeps them as they are.
+- One shared `Table` (`answers/table.tsx`): the answers screen draws it at its `t`; the crews screen draws it at the answers' end state and folds it, so its first frame is the answers' end frame by construction.
+- `pace.mjs --steps 5.1..5.7`: all pass (motion 1.5, 1.2, 1.5, 2.2, 1.3, 2.4, 1.5 s; tails 100 to 200 ms). `check.mjs`: b5-s1 to s7 every number from its own data, no banned word. `check.mjs --words`: all seven within budget. `--timing`: none of mine over 4 s. Build passes.
+- End frames, 1920x1080 and 1280x720: `$OUT5/sort/r1/b5s{1..7}-{1920,1280}-end.png` (s1 to s4 the answers' blocks, s5 to s7 the crews').
+
+Calls:
+- [D] The table head sits higher (y 46 to 98, under the band) and rows are 72 units (were 78): ten rows and Emergency's line fit at 1280x720 with nothing under 30 units but the centre rows' part (28 units, 18.7 px).
+- [D] The department is its own column (agent, department, ×severity chip; the slot beneath), the place its own (name; the part beneath, smaller): a centre row reads "Brilliant Convention Centre" over "food court" (C114) and its department is told apart by the department column.
+- [D] Our row is drawn exactly as the others in blocks 1 to 3 (round 4's amber is gone: [F] no highlight from the start). "Looks real" stays on our row in quiet cream, with its slip and magnifier. With the red, our slip alone turns to its own amber (the citizen's report), so "where are the citizen's bins?" has an answer; nothing else changes colour but the red.
+- [D] The red (C112) is Emergency's `#FF5A47`: a faint band, a left edge and the place's name and part on the four centre rows. Numbers stay cream.
+- [D] The tree marks beside the two questions are dropped (room); the band's line says the model answers.
+- [D] Open slips stay only where open here is above one (Rajwada, Bengali Square, ours), on the place's second line; the formula keeps its legend (chip round "severity", slip after "open here").
+- [D] Crews: the formula leaves with the fold ("Priority" stays over the column); "Placed ahead" stands over the crews' column with a bracket down the three rows, so only one gap opens (under our row, for "A citizen reported"). The crew's task is on line 1, "18:00 · 2.1 h to fix" on line 2 in the crew's ink (the chief's green; the citizen's amber).
+- [D] The slot is drawn as round5 writes it ("18:00 to 21:00"), not reformatted.
+
+Open (round 2):
+- The sort's middle frames are busy (rows cross on plates at once): try a cascade by distance, or the movers lifting right.
+- The map is narrow (1,375 to 1,590): the crews at the centre crowd each other; spread the places.
+- No pixel check yet of the crews' first frame against the answers' last (same component, same state; to measure).
+- `capture.mjs words --steps 5.1,...` checked 0 screens (my flags?); the smallest type is 28 units by construction.
+
+Asks: none for words or figures. For the lead: does `check.mjs --words`' "table rows" count stand (96 words in table rows on block 1)?

@@ -1,23 +1,24 @@
-// Beat 2: "Each report becomes signals" (B15 SIG, docs/briefs/B15-loop-round-3.md, press 2; docs/loop3/lanes/SIG.md).
-// One step. The bins report's card at the top left; "Claude reads the words": three plain chips come out of it (where,
-// when, what); then the 18 signals in five groups, left to right, each under its name and the reason it is there; the 7
-// the report changed are bright and show before → after. A stranger should say: the report was read and turned into a
-// list of plain facts about the place and the evening. No dot, bead or orb: words, numbers, cells and lines (C48).
-import type { SceneArgs, SceneModule } from '../../engine/types'
-import { C } from '../../engine/kit'
-import { LAMP, TIME, alpha } from '../../art'
+// Beat 2: "Each report becomes signals" (B18 TABLES; docs/briefs/B18-final-polish.md, R91, R99, C111). One screen, seven
+// blocks, one press each. Block 1, the top row: the bins report's card, a sample photo of the bins, the centre's small plan
+// with one pin at the food court. Block 2: where, when, what write in beside them (the reading sweep passes under the
+// card). Blocks 3 to 7: one group each, in his order (Recent reports, Time, Weather, Calendar, Right now), each with its
+// icon, its name, its question and its signals: names plain, values yellow, written once as they are tonight. "18
+// signals for the models" lands with the last group. A picture of t (never of the block): a merged block, ← and a press
+// mid-block all draw right.
+import type { SceneArgs } from '../../engine/types'
+import { LAMP, TIME } from '../../art'
 import { ReportCard, cardGeom } from '../../cast'
-import { say as sayBeat, stepsOf } from '../../figs'
-import { Cell, WEIGHT, Words, write } from '../../kit/plain'
-import { CARD, CHIPS, LEGEND, SAMPLE_Y, SZ, T, groupAt, layout, mw } from './lay'
+import { round5 } from '../../data'
+import { words } from '../../figs'
+import { beatOfParts, screenIds, type Part } from '../../engine/parts'
+import { PT, WEIGHT, Words, write } from '../../kit/plain'
+import { SAMPLE_PHOTO_SRC } from '../../../../issue/photo'
+import { CAP_Y, CARD, PHOTO, PLAN, SZ, TOP, layout, mw } from './lay'
+import { GroupView, Read } from './parts'
+import { Plan } from './plan'
+import { BLOCKS2, END_AT, END_DUR, GROUP_AT, T2 } from './cues'
 
-/** R79: a group's reason is a label of five words at most. loop.json's why_recent ("Has this place been reporting
- *  lately?") is six; until FIGS shortens it, this stands in. */
-import { Chip, GroupView, Legend } from './parts'
-
-const ids = stepsOf(2).map((s) => s.id)
 const GEOM = cardGeom('garbage')
-
 /** The card's lines of words, in scene units: the reading sweep passes under them in order. */
 const LINES = (() => {
   const by = new Map<number, { x0: number; x1: number; y: number }>()
@@ -29,11 +30,11 @@ const LINES = (() => {
   return [...by.values()].map((l) => ({ x: CARD.x + l.x0 * CARD.s, w: (l.x1 - l.x0) * CARD.s, y: CARD.y + l.y * CARD.s }))
 })()
 
-/** "Claude reads the words": a soft amber band passes under the card's lines, once, then fades. */
+/** "Claude reads it": a soft amber band passes under the card's lines, once, then fades as where, when, what land. */
 function Sweep({ t }: { t: number }) {
   const total = LINES.reduce((s, l) => s + l.w, 0)
-  let left = total * write(t, T.sweep[0], T.sweep[1])
-  const o = 1 - write(t, T.chips[0] + 900, 600)
+  let left = total * write(t, T2.sweep, T2.sweepDur)
+  const o = 1 - write(t, T2.sweepOut, 300)
   if (left <= 0 || o <= 0) return null
   const size = 28 * CARD.s
   return (
@@ -47,23 +48,42 @@ function Sweep({ t }: { t: number }) {
   )
 }
 
-function Scene({ t, view: v, say, fig, summit: sm, uid }: SceneArgs) {
-  const rep = sm.reports[0]
+/** The bins photo (C111): the left 55% of the picture, bottom-aligned in a rounded frame; an SVG image, never foreignObject. */
+function Photo({ k, uid }: { k: number; uid: string }) {
+  if (k <= 0) return null
+  const { x, y, w, h, src } = PHOTO
+  const s = w / (src.w * src.keep)
+  const ih = src.h * s
+  return (
+    <g opacity={k}>
+      <defs><clipPath id={`${uid}-photo`}><rect x={x} y={y} width={w} height={h} rx={16} /></clipPath></defs>
+      <image href={SAMPLE_PHOTO_SRC} x={x} y={y + h - ih} width={src.w * s} height={ih} preserveAspectRatio="none" clipPath={`url(#${uid}-photo)`} />
+      <rect x={x} y={y} width={w} height={h} rx={16} fill="none" stroke="rgba(255,243,230,0.34)" strokeWidth={2} />
+    </g>
+  )
+}
+
+const PN = (words as unknown as { place_names?: Record<string, string> }).place_names ?? {}
+
+function Scene({ t, view: v, say: sayRaw, summit: sm, uid }: SceneArgs) {
+  // a word not yet in loop.json is '' and draws nothing (say throws in dev)
+  const say = (k: string) => { try { return sayRaw(k) } catch { return '' } }
   const groups = layout(sm)
-  // the three chips: built from the summit and the figures, never typed
-  const chips = [
-    { label: say('where'), value: rep?.place ?? '' },
-    { label: say('when'), value: [fig('SUMMIT_WEEKDAY'), fig('SUMMIT_DAY')].join(' ') + (fig('SUMMIT_GARBAGE_SLOT') ? `, ${fig('SUMMIT_GARBAGE_SLOT')}` : '') },
-    { label: say('what'), value: rep ? `${rep.kind ?? ''}, to ${sayBeat(1, `agent_${rep.agents[0]}`)}` : '' },
-  ].filter((c) => c.label && c.value)
-  const labelW = Math.max(...chips.map((c) => mw(c.label, SZ.chip, true)))
-  const chipW = CHIPS.pad * 2 + labelW + 16 + Math.max(...chips.map((c) => mw(c.value, SZ.chip)))
-  const firstMoved = groups.find((g) => g.sigs.some((s) => s.changed))
-  // the figure: one label (R79), at 46 units if it fits the first column, else one step down
-  const colW = groups[0]?.w ?? 650
-  const endA = say('end_label') || say('end')
-  const why = (id: string) => say(`why_${id}`)
-  const cardIn = write(t, T.card, 400)
+  const rec = round5.recap.signals
+  const reads = [
+    { label: say('where'), value: rec.where },
+    { label: say('when'), value: rec.when },
+    { label: say('what'), value: rec.what },
+  ]
+  const ours = round5.rows.find((r) => r.ours)
+  const centre = PN.centre || ours?.place || ''
+  const part = PN.part_food_court || ours?.part || ''
+  const cardK = write(t, T2.card, T2.cardDur)
+  const photoK = write(t, T2.photo, T2.inDur)
+  const planK = write(t, T2.plan, T2.inDur)
+  const pinK = write(t, T2.pin, T2.pinDur)
+  const endA = say('end_label')
+  const clock = sm.reports[0]?.at ?? ''
   return (
     <g>
       <defs>
@@ -71,36 +91,40 @@ function Scene({ t, view: v, say, fig, summit: sm, uid }: SceneArgs) {
           {TIME.machine.sky.map(([o, c]) => <stop key={o} offset={o} stopColor={c} />)}
         </linearGradient>
         <radialGradient id={`${uid}-b2p`}>
-          <stop offset="0" stopColor={LAMP.warm} stopOpacity={0.13} />
+          <stop offset="0" stopColor={LAMP.warm} stopOpacity={0.12} />
           <stop offset="1" stopColor={LAMP.warm} stopOpacity={0} />
         </radialGradient>
       </defs>
-      {/* the room, quiet: a plain dark ground and the lamp's pool behind the card; nothing here stands for data */}
       <rect x={v.x} y={v.y} width={v.w} height={v.h} fill={`url(#${uid}-b2g)`} />
-      <ellipse cx={CARD.x + 120} cy={CARD.y + 40} rx={720} ry={420} fill={`url(#${uid}-b2p)`} />
+      <ellipse cx={560} cy={TOP.y + TOP.h / 2} rx={820} ry={300} fill={`url(#${uid}-b2p)`} />
 
-      {/* what Claude read: the header, then each chip slides out from under the card */}
-      {/* B16 round 2: "Claude reads the words" goes; the band's line says it (cues.ts) */}
-      {chips.map((c, i) => <Chip key={c.label} i={i} label={c.label} value={c.value} w={chipW} labelW={labelW} t={t} at={T.chips[i] ?? T.chips[0]} words={T.chipWords} fade={T.chipFade} pace="row" />)}
-      <g data-pace="off"><ReportCard id="garbage" x={CARD.x} y={CARD.y + 14 * (1 - cardIn)} s={CARD.s} o={cardIn} /></g>
+      {/* block 1: the report, its picture and its place */}
+      <g data-pace="off"><ReportCard id="garbage" x={CARD.x} y={CARD.y + 14 * (1 - cardK)} s={CARD.s} o={cardK} /></g>
+      <Words x={0} y={CAP_Y} text={say('sample')} size={SZ.cap} tone="quiet" o={cardK} />
+      <Photo k={photoK} uid={uid} />
+      <Words x={PHOTO.x} y={CAP_Y} text={say('photo')} size={SZ.cap} tone="quiet" o={photoK} />
+      <Plan x={PLAN.x} y={PLAN.y} w={PLAN.w} h={PLAN.h} k={planK} pin={pinK} uid={uid} label={part} />
+      <Words x={PLAN.x} y={CAP_Y} text={centre} size={SZ.cap} tone="plain" o={planK} />
+
+      {/* block 2: Claude reads it: where, when, what */}
       <Sweep t={t} />
-      <Words x={0} y={SAMPLE_Y} text={say('sample')} size={SZ.sig} tone="quiet" o={write(t, T.reads, T.readsDur)} pace="off" />
+      {reads.map((r, i) => r.label && r.value ? <Read key={r.label} i={i} label={r.label} value={r.value} t={t} at={T2.read[i]} dur={T2.readDur} /> : null)}
 
-      {/* the signals, group by group, left to right */}
-      {groups.map((g) => <GroupView key={g.id} g={g} name={say(g.id)} why={why(g.id)} t={t} at={groupAt(g.order, groups.length)} fade={T.groupFade} />)}
-      {firstMoved && <Legend x={LEGEND.x} y={LEGEND.y} text={say('legend')} t={t} at={T.legend} dur={T.legendDur} />}
+      {/* blocks 3 to 7: the five groups, one a press, in his order */}
+      {groups.map((g) => <GroupView key={g.id} g={g} name={say(g.id)} why={say(`why_${g.id}`)} t={t} at={GROUP_AT[g.id]} clock={clock} />)}
 
-      {/* the figure: 18 signals for the models (one label, R79) */}
-      {/* it lands with the legend: the last landing (cues.ts) */}
-      <Words x={0} y={820} text={endA} size={mw(endA, SZ.end, true) <= colW ? SZ.end : SZ.endLine} weight={WEIGHT.big} o={write(t, T.end, T.endDur)} />
+      {/* the figure, with the last group */}
+      {endA && <Words x={0} y={810} text={endA} size={mw(endA, SZ.end, true) <= (groups[0]?.w ?? 640) ? SZ.end : PT.head} weight={WEIGHT.big} o={write(t, END_AT, END_DUR)} />}
     </g>
   )
 }
 
-const beat: SceneModule = {
-  steps: [{ id: ids[0] ?? 'signals', end: T.stepEnd, keys: [T.chips[0], T.groups[2], T.stepEnd], figureAt: T.figure }],
+const ids = screenIds(2, 'signals')
+export const part: Part = {
+  id: ids[0] ?? BLOCKS2[0].id,
+  len: BLOCKS2[BLOCKS2.length - 1].end,
+  blocks: BLOCKS2.map((b, i) => ({ ...b, id: ids[i] ?? b.id })),
   Scene,
-  handIn: { x: CARD.x, y: CARD.y, s: CARD.s },
-  handOut: { x: CARD.x, y: CARD.y, s: CARD.s },
 }
-export default beat
+
+export default beatOfParts([part], { handIn: { x: CARD.x, y: CARD.y, s: CARD.s }, handOut: { x: CARD.x, y: CARD.y, s: CARD.s } })

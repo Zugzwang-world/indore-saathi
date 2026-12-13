@@ -58,12 +58,14 @@ function Path({ t, yes, no }: { t: number; yes: string; no: string }) {
         if (!n || t <= qAt(k).box) return null
         const T = qAt(k), cur = t <= nextStart(k)
         const o = (cur ? 1 : 0.78) * (1 - 0.45 * back)
+        // the last branch, into the leaf, steps back less: the eye runs down it to the lit end
+        const ob = k === QS.length - 1 ? 1 - 0.2 * back : o
         const br = c ? branch(n, c) : null
         const bk = write(t, T.branch, DUR.branch), lab = write(t, T.label, DUR.label)
         const p = at(n.id)
         return (
           <g key={k}>
-            {br && bk > 0 && <path d={br.d} fill="none" stroke={C.accent} strokeWidth={5} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={`${br.len} ${br.len + 4}`} strokeDashoffset={br.len * (1 - bk)} opacity={o} />}
+            {br && bk > 0 && <path d={br.d} fill="none" stroke={C.accent} strokeWidth={5} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={`${br.len} ${br.len + 4}`} strokeDashoffset={br.len * (1 - bk)} opacity={ob} />}
             {br && lab > 0 && (
               <Words x={br.stemX + br.side * 12} y={br.barY - 12} text={q.yes ? yes : no} size={PT.min} weight={WEIGHT.big} fill={C.accent} anchor={br.side > 0 ? 'start' : 'end'} o={lab * o} pace="off" />
             )}
@@ -72,8 +74,13 @@ function Path({ t, yes, no }: { t: number; yes: string; no: string }) {
           </g>
         )
       })}
+      {/* the path's end: the leaf lights in full (the walk and the path step back as it does), with the same ring the
+          box being asked carries; no line leaves it */}
       {lp && lk > 0 && (
-        <rect x={lp.x - LEAF.w / 2 - 3} y={lp.y - LEAF.h / 2 - 3} width={LEAF.w + 6} height={LEAF.h + 6} rx={LEAF.r + 2} fill={C.accent} opacity={0.8 * lk} />
+        <g opacity={lk}>
+          <rect x={lp.x - LEAF.w / 2 - 12} y={lp.y - LEAF.h / 2 - 11} width={LEAF.w + 24} height={LEAF.h + 22} rx={LEAF.r + 8} fill="none" stroke={alpha(C.accent, 0.6)} strokeWidth={2.5} />
+          <rect x={lp.x - LEAF.w / 2 - 4} y={lp.y - LEAF.h / 2 - 3} width={LEAF.w + 8} height={LEAF.h + 6} rx={LEAF.r + 2} fill={C.accent} />
+        </g>
       )}
     </g>
   )

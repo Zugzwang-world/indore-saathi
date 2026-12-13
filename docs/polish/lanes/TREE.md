@@ -12,7 +12,7 @@ Six blocks, 11.2 s at rate 1; each ends 200 ms after its last motion; nothing mo
 | tree-q2 to q5 | +1700 each (4100, 5800, 7500, 9200) | the line before dims, box k lights with its number (0-400); question k (200-600); "Tonight: N" (600-900); Yes or No and the taken branch (1000-1500) |
 | tree-answer | 11200 | the five lines dim and the path steps back; the leaf lights (0-300); the panel (300-700); 0.203 (500-1100); "reports expected tonight" (900-1300); what it is the answer for (1100-1500); "0.180 without tonight's report" (1400-1800) |
 
-`ANSWER_AT` (the seam LIST reads): `{ x: 1023, y: 726, size: 132 }`, the centre of 0.203's baseline in the panel and its size.
+`ANSWER_AT` (the seam LIST reads): `{ x: 1019.5, y: 726, size: 132 }`, the centre of 0.203's baseline in the panel and its size, measured (round 2).
 
 ## Done (round 1)
 
@@ -25,8 +25,7 @@ Six blocks, 11.2 s at rate 1; each ends 200 ms after its last motion; nothing mo
 
 ## Open
 
-- `check.mjs --words`: (1) each question is failed as "over a legend's eight" (the brief's rule 6 lets the tree's questions run to 16 with their answer; check.mjs has no exemption for the walk); (2) block 6 lands 15 words against 14: "reports expected tonight" 3, the meaning line 7, "0.180 without tonight's report" 4, plus 0.203.
-- `ANSWER_AT.x` rests on `est()`; measure 0.203's real width once with getBBox in round 2.
+- `check.mjs --words` still fails each question as "over a legend's eight" until FIGS's exemption for the walk reaches polish (the lead, 23:14). Block 6's 15 words stand: the tree's blocks may land 16 (the lead, 23:14, [D]).
 
 ## Calls (one line each)
 
@@ -41,3 +40,16 @@ Six blocks, 11.2 s at rate 1; each ends 200 ms after its last motion; nothing mo
 ## Hand-back 1 (round 1)
 
 Branch `worktree-agent-a17408ea7e837478b`. End frames, 1920x1080 and 1280x720: `$OUT5/tree/r1/b4s{1..6}-{1920,1280}-end.png`.
+
+## Hand-back 2 (round 2 list, items 1 to 4)
+
+- Item 1: `ANSWER_AT` measured with getBBox on block 6's end frame at 1920x1080: 0.203's left 844, width 351.05 (est() said 358), baseline 726, size 132, so `{ x: 1019.5, y: 726, size: 132 }`, committed in `cues.ts` (`FIG_Y` 726, `FIG_W` 351). Sent to the lead at 23:20.
+- Item 2: looked at all twelve end frames as a stranger. At 1280x720 the walk's second lines and "Tonight:" are PT.body (32 units, 21 px); `capture.mjs words` on 4.1 to 4.6 at 1280x720 and 1920x1080: 0 under 18 px. `capture.mjs overlap` on all six blocks, both sizes, every 250 ms: 0 findings. The panel's left edge clears the tree's last leaf by 45 units (was 25 after the first widening).
+- Item 3: the leaf now lights in full amber with the same ring the box being asked carries (the walk and the path step back to half as it does); the last branch into it steps back only to 0.8, so the eye runs down the path to the lit end. No line leaves the leaf or touches the panel; the panel comes 300 ms after the leaf.
+- Item 4: the tree widened evenly to x 20 to 740 (leaf pitch 51.4, was 50) and the levels to a 154 pitch (76 to 846), boxes 48 x 36; still one pitch for every level. A wider tree crowded the panel, so the gain is small.
+- `pace.mjs --steps 4.1..4.6`: all pass, each block's tail 200 ms. `check.mjs` numbers: b4-s1 to s6 all from their own data, no banned word. `check.mjs --words`: every block lands 16 or fewer. `npm run build` passes.
+- Frames: `$OUT5/tree/r2/b4s{1..6}-{1920,1280}-end.png`, with `words.json` and `overlap.json`.
+
+Calls:
+- [D] The lit leaf carries the current box's ring at the answer: the same mark for "the path is here now", so the end reads as the walk's last place.
+- [D] The last branch steps back to 0.8 at the answer (the rest of the path to about 0.43).

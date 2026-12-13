@@ -1,297 +1,355 @@
-// Press 8, "The loop closes" (B16 CLOSE; beat 6 step 1, `closes`; docs/briefs/B16-loop-round-4.md, press 8). It says: the
-// evening went as forecast (BCC's street, the crews at work, three fixes land as ticks where they happen); the street steps
-// back and the loop grows large; the three ticked report slips go back to the chief at its centre; he passes them on into
-// the city's history (three new rows on a small table beside the History stop); with more history the model forecasts
-// better (five bars beside the Models stop, day 1 to day 90); the light makes one slow lap of the loop; "The loop,
-// closed." Every time from ./cues.ts; every word from loop.json beat 6 (cues.ts W) or the sample reports' own words; every
-// number from round4. A picture of t (and of life for the street's idle motion only).
-import { memo, type ReactElement } from 'react'
+// "The loop closes" (B18 CLOSE; R98 [F]; docs/briefs/B18-final-polish.md, "The loop closes"). The conclusion of the loop,
+// simple and crisp: one ring in the centre, its five stations evenly round it (Report at the top, then clockwise), and
+// outside each station a recap card of one size with the station's name as its heading. One block a station: the light
+// comes along the ring, the station lights and its card lands. The last block: a light runs one lap and home, and "The
+// loop, closed." lands in the middle, the only thing ever there. No street behind, no cast in the middle, nothing flying
+// into or out of the loop. Every time from ./cues.ts; every word from loop.json through say(); every figure a string from
+// round5 (loop/data.ts). A picture of `t` only: nothing moves between presses.
+//
+// The ring is drawn here, flat and centred. The floating Ring (the thumbnail by the title) hides on this screen through
+// its `quiet` (ring/index.tsx: a quiet near 1 hides it), so the frame shows exactly one loop.
+import type { ReactElement } from 'react'
 import type { SceneArgs } from '../../../engine/types'
-import { RING_STAGE } from '../../../engine/types'
 import type { Part } from '../../../engine/parts'
 import { C } from '../../../engine/kit'
-import { LAMP, NIGHT, alpha } from '../../../art'
-import {
-  AGENT_COLOR, BinBag, CrewCart, EMPTY_BIN, Electrician, Ladder, RELIGHT, SanitationCrew, TrafficPolice, Volunteer, emptyBin, handAt, inPool,
-  openGate, relight,
-} from '../../../cast'
-import { Camera, Glow, lensAt, phase, type Shot } from '../../../kit'
-import { Slip as KitSlip, Tick } from '../../../kit/info'
-import { PT, RULE, WEIGHT, Words, est, write } from '../../../kit/plain'
-import { round4, type SummitReportId } from '../../../data'
-import { Bcc } from '../../b1/bcc'
-import { WORD } from '../../b1/reports'
-import { CHEAT, DEPTH, FRAME, SPOT, onFrame, sAt } from '../../b1/staging'
-import { FEED_LIGHT, FIGURE_AT, HOME, KEYS, LEN, POPS, T, W } from './cues'
-import { ringStopOnStage } from '../../../engine/ringstop'
+import { NIGHT, alpha, mixLab } from '../../../art'
+import { Glow, phase } from '../../../kit'
+import { Tick } from '../../../kit/info'
+import { PT, RULE_HEAD, WEIGHT, Words, est } from '../../../kit/plain'
+import { round5, type R5Row } from '../../../data'
+import { figs, say, words } from '../../../figs'
+import { stopDeg } from '../../../ring/geom'
+import { STATIONS } from '../../../ring/stations'
+import { RC } from '../../../ring/palette'
+import { ENDS, IDS, LAP_LEG, LEN, T } from './cues'
 
-// ---- the street (round 3's 5.2 hold, the crews at work), on the step's own clock --------------------------------------
+// ---- words (loop.json) and figures (round5) ----------------------------------------------------------------------------
 
-const SHOTS: Shot[] = [{ at: 0, ...FRAME.hold }]
-/** The close shot's people at beat 1's cheat (the electrician on his ladder at the dead lamp, as 5.2 drew him). */
-const S_CLOSE = sAt(SPOT.woman) * CHEAT
-const LAMP_TOP = { x: SPOT.lampHead.x, y: SPOT.lampHead.y + 30 }
-const FOOT_Y = SPOT.ladder.y
-const SLOPE = Math.tan((RELIGHT.ladder.lean * Math.PI) / 180)
-const REACH = handAt({ x: 0, y: 0, s: S_CLOSE, pose: relight(RELIGHT.on - 550).pose, flip: true })
-const UP = (FOOT_Y + REACH.y - LAMP_TOP.y) / S_CLOSE
-const FOOT_X = LAMP_TOP.x - REACH.x + (-16 + UP * SLOPE) * S_CLOSE
-const BIN = { s: sAt(SPOT.bins), x0: SPOT.bins.x + 12 - EMPTY_BIN.bin * sAt(SPOT.bins), y: SPOT.bins.y }
-const TOP_AT = RELIGHT.on - 1450
-
-/** Each act's own clock from the step's: it waits in its ready pose until its cue, and its key moment (the bin empties,
- *  the arm goes up and the cars move, the lamp comes on) lands inside the cue, its tick at the cue's end. */
-const binU = (t: number) => Math.max(1300, t - T.bins.at + 1300)
-const gateU = (t: number) => Math.max(400, t - T.gate.at + 600)
-const lampU = (t: number) => Math.max(TOP_AT + 900, t - (T.lamp.at + 400) + RELIGHT.on)
-/** The cars roll on from the gate's wave. */
-const flowOf = (t: number) => phase(t, T.gate.at + 300, 1300, 'inOut')
-
-const IDS: SummitReportId[] = ['garbage', 'traffic', 'dark']
-/** Where each fix happens (world, the near ground) and its cue. */
-const FIX: Record<SummitReportId, { x: number; y: number; cue: { at: number; dur: number } }> = {
-  garbage: { x: BIN.x0 + EMPTY_BIN.bin * BIN.s + 30, y: BIN.y - 120, cue: T.bins },
-  // over the jam's cars on the road, as they roll (below the large loop when it grows, clear of its Signals stop)
-  traffic: { x: SPOT.gate.x - 130, y: SPOT.queue[0].y - 15, cue: T.gate },
-  dark: { x: LAMP_TOP.x + 80, y: LAMP_TOP.y - 10, cue: T.lamp },
+/** A label that may not be in loop.json yet (appendix A's words land with FIGS): '' rather than a throw. */
+const sayOr = (beat: number, key: string): string => { try { return say(beat, key) } catch { return '' } }
+const STOP = (words as unknown as { stops?: string[] }).stops ?? []
+const W = {
+  stop: [0, 1, 2, 3, 4].map((i) => STOP[i] ?? ''),
+  sample: sayOr(2, 'sample'),
+  samples: sayOr(1, 'sample'),
+  where: sayOr(2, 'where'),
+  when: sayOr(2, 'when'),
+  what: sayOr(2, 'what'),
+  fixed: sayOr(6, 'fixed_head'),
+  expected: sayOr(4, 'expected_here'),
+  closed: sayOr(6, 'closed'),
 }
-const TICK_S = 1.8
-const tickAt = (id: SummitReportId) => { const c = FIX[id].cue; return c.at + c.dur - 400 }
+const R = round5.recap
+const FORECAST: R5Row[] = R.forecast.map((i) => round5.rows[i]).filter(Boolean)
+const RED = C.kind.emergency
 
-function Street({ t, life, view }: { t: number; life: number; view: SceneArgs['view'] }): ReactElement {
-  const rl = relight(lampU(t), life)
-  const lamp = Math.min(1, rl.lamp)
-  const up = (-rl.y / Math.max(1, -relight(RELIGHT.on).y)) * UP
-  const bin = emptyBin(binU(t), life)
-  const gate = openGate(gateU(t), life)
-  const flow = flowOf(t)
-  const lit = { k: 0.42 + 0.33 * lamp, side: 1, color: LAMP.warm, rim: 0.6 + 0.3 * lamp }
-  const gateLight = inPool({ side: 1, color: LAMP.warm }, 0.72)
-  return (
-    <Camera t={0} view={view} shots={SHOTS} life={life}>
-      <Bcc night={1} lamp={lamp} heap={bin.binFull} roll={110 + 140 * flow} rollCars={680 * flow} calm={gate.gate} life={life} view={view} uid="cl-bcc"
-        woman={{ pose: { eyesY: -0.6 * lamp, mouth: 0.4 * lamp }, dx: 60 }}
-        add={
-          <g>
-            <Glow x={LAMP_TOP.x} y={LAMP_TOP.y} r={150} color={LAMP.amber} k={0.42 * lamp} />
-            <Glow x={LAMP_TOP.x - 20} y={SPOT.woman.y - 50} r={220} color={LAMP.warm} k={0.4 * lamp} />
-            <g transform={`translate(${FOOT_X} ${FOOT_Y}) scale(-1 1)`}>
-              <Ladder x={0} y={0} s={S_CLOSE} h={RELIGHT.ladder.h} lean={RELIGHT.ladder.lean} />
-            </g>
-            <Electrician x={FOOT_X - (-16 + up * SLOPE) * S_CLOSE} y={FOOT_Y - up * S_CLOSE} s={S_CLOSE} flip ladder={0} lift={up} pose={rl.pose} light={lit} />
-            {/* The volunteers hold the crowd: a second one at the crowd's edge, arms out along it. */}
-            <Volunteer x={SPOT.crowd.x - 200} y={SPOT.crowd.y + 6} s={sAt(SPOT.crowd)} pose={{ armF: 84, elbowF: 8, armB: 70, elbowB: 10, turn: 0.5 }} light={gateLight} />
-            <SanitationCrew x={BIN.x0 + bin.x * BIN.s} y={BIN.y} s={BIN.s} broom={false} bag={bin.bag?.held ? 1 : 0} pose={bin.pose} light={gateLight} />
-            {bin.bag && !bin.bag.held && <BinBag x={BIN.x0 + bin.bag.x * BIN.s} y={BIN.y + bin.bag.y * BIN.s} s={BIN.s} r={bin.bag.r} o={bin.bag.o} />}
-            <CrewCart x={BIN.x0 + EMPTY_BIN.cart * BIN.s} y={BIN.y} s={BIN.s} load={bin.cartLoad} />
-            <TrafficPolice x={SPOT.police.x} y={SPOT.police.y} s={sAt(SPOT.police)} pose={gate.pose} light={gateLight} />
-          </g>
-        } />
-    </Camera>
-  )
+// ---- the layout (stage units, 1600x900) --------------------------------------------------------------------------------
+
+const CX = 800, CY = 495, RAD = 180, NODE = 40
+const CW = 540, CH = 250, PAD = 24
+/** Each station's card (top-left corner), by station: Report above, Signals and History right, Models and Forecast left. */
+const CARD: { x: number; y: number }[] = [
+  { x: CX - CW / 2, y: 4 },
+  { x: 1600 - CW, y: 290 },
+  { x: 1600 - CW, y: 580 },
+  { x: 0, y: 580 },
+  { x: 0, y: 290 },
+]
+const rad = (d: number) => (d * Math.PI) / 180
+const onRing = (deg: number, r = RAD) => ({ x: CX + r * Math.cos(rad(deg)), y: CY + r * Math.sin(rad(deg)) })
+const stopAt = (i: number) => onRing(stopDeg(i))
+/** Where the leader line from station i meets its card: the card's near edge, level with the station (Report: straight up). */
+function leader(i: number): { x1: number; y1: number; x2: number; y2: number } {
+  const s = stopAt(i), c = CARD[i]
+  if (i === 0) return { x1: s.x, y1: s.y - NODE, x2: s.x, y2: c.y + CH }
+  const right = c.x > CX
+  return { x1: s.x + (right ? NODE : -NODE), y1: s.y, x2: right ? c.x : c.x + CW, y2: s.y }
+}
+/** The half-gap a node leaves in the track, in degrees. */
+const GAP = (Math.asin(NODE / RAD) * 180) / Math.PI
+/** The arc from a to b degrees, clockwise, as a path (b > a). */
+function arc(a: number, b: number, r = RAD): string {
+  const p = onRing(a, r), q = onRing(b, r)
+  return `M${p.x.toFixed(1)} ${p.y.toFixed(1)} A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${q.x.toFixed(1)} ${q.y.toFixed(1)}`
 }
 
-/**
- * The frame budget (gate Q7): once the street has stepped back under the night (T.ring's end) it is held still, drawn
- * once at the step's end (t LEN, life LEN, or 0 under reduced motion) and never re-rendered; its acts are long done and
- * its idle sways are a sub-pixel under the 86% night, so the end frame is the same and nothing is seen to stop.
- */
-const STILL_AT = T.ring.at + T.ring.dur
-const HeldStreet = memo(Street, (a, b) => a.t === b.t && a.life === b.life
-  && a.view.x === b.view.x && a.view.y === b.view.y && a.view.w === b.view.w && a.view.h === b.view.h)
-
-// ---- the layout beside the large loop (stage units; the Ring stands at RING_STAGE, scale 1) -----------------------------
-
-/** The chief at the loop's centre, where the slips go in (his hands, in front of the council). */
-const CHIEF = { x: RING_STAGE.x, y: RING_STAGE.y + 26 }
-/** The small history table, right of the History stop: "Fixed tonight", tonight's three rows, and press 1's honest tag
- *  under them. (Press 3's sample rows are full sentences and cannot fit whole; the thin lines that stood for them read as
- *  an empty table, so they are gone.) */
-const TAB = { x: 1116, top: 470, rowH: 54, slipX: 1150, wordX: 1204, right: 1580 }
-const HEAD_Y = TAB.top + 92
-const rowY = (r: number) => HEAD_Y + 46 + r * TAB.rowH
-/** The curve, left of the Models stop. */
-const CUR = { x: 40, head: 300, base: 700, h: 160, pitch: 72, bw: 44, c0: 60 }
-const DAY_Y = CUR.base + 38
-const AXIS_Y = DAY_Y + 42
-
-/** Each report's department, for its slip's band (press 1's cards are in their agent's colour). */
-const AGENT: Record<SummitReportId, 'sanitation' | 'traffic' | 'women_safety'> = { garbage: 'sanitation', traffic: 'traffic', dark: 'women_safety' }
-/** A report slip, ticked: KIT's slip (the bins card in small) about its centre, `s` 1 is 72 units tall. */
-function Slip({ id, x, y, s, o = 1 }: { id: SummitReportId; x: number; y: number; s: number; o?: number }) {
-  const h = 72 * s
-  return <KitSlip x={x - h * 0.36} y={y + h / 2} size={Math.max(42, h)} color={AGENT_COLOR[AGENT[id]]} ticked={1} o={o} />
-}
-
-/** Where slip i is at t, and its size: at its tick, then to the chief, then (with the others) to its new row. */
-function slipAt(i: number, t: number, ticks: { x: number; y: number }[]): { x: number; y: number; s: number; o: number } | null {
-  if (t < T.ring.at) return null
-  const id = IDS[i]
-  const from = ticks[i]
-  const s0 = 1.2, s1 = 0.8, s2 = 0.62
-  const go = T.slip[i]
-  if (t < go.at) return null
-  // the tick lifts off as its slip: it grows out of the tick in the travel's first moment, then goes
-  const born = phase(t, go.at, 220, 'out')
-  const p = phase(t, go.at, go.dur, 'inOut')
-  const row = { x: TAB.slipX, y: rowY(i) }
-  if (t < T.pass.at) {
-    const lift = Math.sin(Math.PI * p) * 120
-    const x = from.x + (CHIEF.x - from.x) * p, y = from.y + (CHIEF.y - from.y) * p - lift
-    const into = phase(t, go.at + go.dur - 220, 220, 'in')
-    return { x, y, s: (s0 + (s1 - s0) * p) * (0.55 + 0.45 * born), o: born * (1 - 0.85 * into) }
+/** A text split into lines no wider than `w` at `size` (est's widths), at spaces. */
+function wrap(text: string, w: number, size: number, weight: number = WEIGHT.body): string[] {
+  const out: string[] = []
+  let line = ''
+  for (const word of text.split(' ')) {
+    const next = line ? `${line} ${word}` : word
+    if (line && est(next, size, weight) > w) { out.push(line); line = word } else line = next
   }
-  void id
-  const q = phase(t, T.pass.at, T.pass.dur, 'inOut')
-  const out = phase(t, T.pass.at, 200, 'out')
-  const sx = CHIEF.x + 18 * (i - 1), sy = CHIEF.y + 8 * i
-  return { x: sx + (row.x - sx) * q, y: sy + (row.y - sy) * q - Math.sin(Math.PI * q) * 90, s: s1 + (s2 - s1) * q, o: 0.15 + 0.85 * out }
+  if (line) out.push(line)
+  return out
 }
 
-function Table({ t }: { t: number }): ReactElement | null {
-  const landed = write(t, T.pass.at + T.pass.dur - 120, 300)
-  const head = write(t, T.curve.at, T.curve.dur)
-  if (landed <= 0 && head <= 0) return null
+// ---- the ring -----------------------------------------------------------------------------------------------------------
+
+/** Where the travelling light is (degrees), and how bright: the leg into station i in block i, then the lap. */
+function lightAt(t: number): { deg: number; o: number } | null {
+  if (t >= T.lap.at) {
+    if (t > T.lap.at + T.lap.dur + 300) return null
+    const p = phase(t, T.lap.at, T.lap.dur, 'inOut')
+    return { deg: -90 + 360 * p, o: 1 - phase(t, T.lap.at + T.lap.dur, 300, 'out') }
+  }
+  for (let i = 4; i >= 1; i--) {
+    const tr = T.travel[i]
+    if (tr && t >= tr.at) {
+      if (t > tr.at + tr.dur + 250) return null
+      const p = phase(t, tr.at, tr.dur, 'inOut')
+      return { deg: stopDeg(i - 1) + 72 * p, o: 1 - phase(t, tr.at + tr.dur, 250, 'out') }
+    }
+  }
+  return null
+}
+
+function Ring({ t }: { t: number }): ReactElement {
+  const draw = phase(t, T.draw.at, T.draw.dur, 'inOut')
+  const full = `M${CX} ${CY - RAD} A${RAD} ${RAD} 0 1 1 ${CX} ${CY + RAD} A${RAD} ${RAD} 0 1 1 ${CX} ${CY - RAD}`
+  // the arcs the report has come along (Report → Signals → ... → Forecast), and the return arc lit by the lap
+  const lit = [1, 2, 3, 4].map((i) => { const tr = T.travel[i]; return tr ? phase(t, tr.at, tr.dur, 'inOut') : 0 })
+  const ret = phase(t, T.lap.at + 4 * LAP_LEG, LAP_LEG, 'inOut')
+  const light = lightAt(t)
+  const head = light ? onRing(light.deg) : null
   return (
     <g>
-      {head > 0 && <Words x={TAB.x} y={HEAD_Y} text={W.fixed} size={PT.head} weight={WEIGHT.head} tone="bright" o={head} />}
-      {/* the honest tag with the reports' words, as press 1 shows it: under the rows, right-aligned, small (not timed, as
-          "Crews simulated"), shown whenever the three reports show */}
-      {landed > 0 && <Words x={TAB.right} y={rowY(IDS.length - 1) + TAB.rowH / 2 + 38} text={W.sample} size={PT.body} weight={WEIGHT.body} tone="plain" anchor="end" pace="off" o={landed} />}
-      {IDS.map((id, i) => {
-        const r = i
-        return (
-          <g key={id} opacity={landed}>
-            <Words x={TAB.wordX} y={rowY(r) + 11} text={WORD[id]} size={PT.min} weight={WEIGHT.head} tone="plain" pace="off" />
-            <line x1={TAB.x} x2={TAB.right} y1={rowY(r) + TAB.rowH / 2} y2={rowY(r) + TAB.rowH / 2} stroke={RULE} strokeWidth={1.5} />
-          </g>
-        )
+      <path d={full} fill="none" stroke={RC.track} strokeWidth={18} pathLength={1} strokeDasharray={`${draw} 1`} strokeLinecap="round" />
+      <path d={full} fill="none" stroke={RC.trackEdge} strokeWidth={3} pathLength={1} strokeDasharray={`${draw} 1`} opacity={0.7} />
+      {lit.map((k, j) => k > 0 && (
+        <path key={j} d={arc(stopDeg(j) + GAP, stopDeg(j) + GAP + (72 - 2 * GAP) * k)} fill="none" stroke={C.accent} strokeWidth={6} strokeLinecap="round" opacity={0.85} />
+      ))}
+      {ret > 0 && <path d={arc(stopDeg(4) + GAP, stopDeg(4) + GAP + (72 - 2 * GAP) * ret)} fill="none" stroke={C.accent} strokeWidth={6} strokeLinecap="round" opacity={0.85} />}
+      {/* the way round: one small chevron mid-arc, clockwise */}
+      {[0, 1, 2, 3, 4].map((i) => {
+        const m = stopDeg(i) + 36
+        const p = onRing(m)
+        return <path key={i} d="M-7 -9 L4 0 L-7 9" fill="none" stroke={C.fg} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round"
+          opacity={0.38 * phase(t, T.draw.at + T.draw.dur * ((i + 0.5) / 5), 150, 'out')} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${(m + 90).toFixed(1)})`} />
       })}
+      {head && light && (
+        <g opacity={light.o}>
+          <Glow x={head.x} y={head.y} r={60} color={C.accent} k={0.9} />
+          <circle cx={head.x} cy={head.y} r={11} fill={mixLab(C.accent, '#FFFFFF', 0.45)} />
+        </g>
+      )}
     </g>
   )
 }
 
-/** The feed's light, from History (stop 2) to Models (stop 3) along the bottom of the ring, just outside its track (the
- *  Ring is drawn over the scene, so on the track the light would sit under it). The stops as the Ring draws them now. */
-function feedAt(k: number): { x: number; y: number } {
-  const h = ringStopOnStage(2), m = ringStopOnStage(3)
-  return { x: h.x + (m.x - h.x) * k, y: (h.y + m.y) / 2 + 38 + 22 * Math.sin(Math.PI * k) }
-}
-
-function Curve({ t }: { t: number }): ReactElement | null {
-  const k = write(t, T.curve.at, T.curve.dur)
-  if (k <= 0) return null
-  const max = Math.max(...round4.curve.map((p) => p.hits))
-  const head = W.head.includes(', ') ? [W.head.slice(0, W.head.indexOf(', ') + 1), W.head.slice(W.head.indexOf(', ') + 2)] : [W.head]
-  // "trouble spots named ahead" (press 9's words), then "of 560" (one line would reach the Forecast stop)
-  const OF_Y = CUR.head + head.length * 44 + 10
-  const n = round4.curve.length
-  // the feed: the light runs History to Models, then the bars rise out of it one at a time, left to right
-  const barsAt = T.feed.at + FEED_LIGHT
-  const rise = 330
-  const step = (T.feed.at + T.feed.dur - barsAt - rise) / Math.max(1, n - 1)
-  const lightK = phase(t, T.feed.at, FEED_LIGHT, 'inOut')
-  const lightO = t < T.feed.at ? 0 : Math.min(1, (t - T.feed.at) / 120) * (1 - phase(t, barsAt + 2 * step, 500, 'inOut'))
-  // the days, the axis and the counts brighten together as the last bar lands (one landing)
-  const axis = write(t, T.counts.at, T.counts.dur)
-  const right = CUR.c0 + (n - 1) * CUR.pitch + CUR.bw / 2 + 16
-  const models = ringStopOnStage(3)
-  const at = lightO > 0 ? feedAt(lightK) : null
+/** Station i: its node and its picture (ring/stations.tsx, the loop's own five, held still). */
+function Station({ i, t }: { i: number; t: number }): ReactElement | null {
+  const s = stopAt(i)
+  const come = phase(t, T.draw.at + T.draw.dur * (i / 5), 200, 'out')
+  if (come <= 0) return null
+  const lit = phase(t, T.light[i].at, T.light[i].dur, 'inOut')
+  const cur = lit * (1 - phase(t, T.back[i].at, T.back[i].dur, 'inOut'))
+  // the lap: each station answers as the light reaches it (Report again when it comes home)
+  const reach = (k: number) => Math.sin(Math.PI * phase(t, T.lap.at + k * LAP_LEG - 120, 520, 'linear'))
+  const pulse = Math.max(reach(i), i === 0 ? reach(5) : 0)
+  const Pic = STATIONS[i]
+  const edge = lit > 0 ? mixLab(RC.trackEdge, C.accent, Math.min(1, 0.55 * lit + 0.45 * cur + 0.45 * pulse)) : RC.trackEdge
   return (
-    <g>
-      <g opacity={k}>
-        {head.map((line, j) => <Words key={j} x={CUR.x} y={CUR.head + j * 44} text={line} size={PT.head} weight={WEIGHT.head} tone="plain" />)}
-        {/* what the bar numbers mean (press 9's words), the heading's tone; under it, the honest tag that covers the whole
-            chart (not timed) */}
-        <Words x={CUR.x} y={OF_Y} text={W.named} size={PT.head} weight={WEIGHT.body} tone="plain" />
-        <Words x={CUR.x} y={OF_Y + 42} text={W.simulated} size={PT.body} weight={WEIGHT.head} tone="plain" pace="off" />
-        <line x1={CUR.x} x2={right} y1={CUR.base} y2={CUR.base} stroke={alpha(C.fg, 0.34)} strokeWidth={2} />
+    <g opacity={come}>
+      <Glow x={s.x} y={s.y} r={NODE * 2.6} color={C.accent} k={0.6 * cur + 0.15 * lit + 0.5 * pulse} />
+      <circle cx={s.x} cy={s.y} r={NODE} fill={mixLab(C.surface, NIGHT, 0.35)} stroke={edge} strokeWidth={3 + 2 * Math.max(cur, pulse)} />
+      <g transform={`translate(${s.x.toFixed(1)} ${(s.y + 24).toFixed(1)}) scale(0.36)`} opacity={0.55 + 0.45 * Math.max(lit, 0.2)}>
+        <Pic l={0} lit={0.2 + 0.8 * Math.max(cur, 0.5 * lit, pulse)} />
       </g>
-      {at && <Glow x={at.x} y={at.y} r={80} color={LAMP.amber} k={lightO} />}
-      {at && <circle cx={at.x} cy={at.y} r={10} fill={LAMP.amber} opacity={lightO} />}
-      {/* the bars come out of the Models stop: its light stays while they rise */}
-      {t >= barsAt - 150 && <Glow x={models.x} y={models.y + 40} r={120} color={LAMP.amber} k={0.7 * (1 - phase(t, barsAt + 4 * step, 900, 'inOut'))} />}
-      {round4.curve.map((p, i) => {
-        const g = write(t, barsAt + i * step, rise)
-        if (g <= 0) return null
-        const H = (CUR.h * p.hits) / max
-        const cx = CUR.c0 + i * CUR.pitch
-        const last = i === n - 1
-        // a count rides half-bright on its bar as it rises; it lands bright with the others
-        const o = Math.max(0.5 * g, axis)
-        return (
-          <g key={i}>
-            <rect x={cx - CUR.bw / 2} y={CUR.base - H * g} width={CUR.bw} height={H * g} rx={4} fill={last ? C.accent : alpha(C.accent, 0.62)} />
-            <Words x={cx} y={CUR.base - H * g - 14} text={W.counts[i]} size={PT.head} weight={WEIGHT.head} tone="bright" anchor="middle" o={o} />
-            {/* the last bar's count says what it is a count of: "222 of 560", full strength, clear of the ring's track */}
-            {last && <Words x={cx + est(W.counts[i], PT.head, WEIGHT.head) / 2 + 12} y={CUR.base - H * g - 14} text={W.of} size={PT.head} weight={WEIGHT.head} tone="plain" o={o} />}
-            <Words x={cx} y={DAY_Y} text={W.days[i]} size={PT.min} tone="plain" anchor="middle" o={o} />
-          </g>
-        )
-      })}
-      {axis > 0 && <Words x={CUR.x} y={AXIS_Y} text={W.axis} size={PT.body} tone="plain" o={axis} />}
     </g>
   )
 }
 
-function Scene({ t, life, view, uid }: SceneArgs): ReactElement {
-  const lens = lensAt(0, SHOTS, view)
-  // on the frame, kept below the band's rule and above the footer
-  const ticks = IDS.map((id) => { const p = onFrame(lens, DEPTH.near, FIX[id].x, FIX[id].y); return { x: Math.max(80, Math.min(1520, p.x)), y: Math.max(110, Math.min(770, p.y)) } })
-  const back = phase(t, T.ring.at, T.ring.dur, 'inOut')
-  // the honest label, carried from press 7's end frame (its words and place), goes with the street
-  const cap = 1 - back
-  const closed = write(t, T.closed.at, T.closed.dur)
-  // the chief takes each slip in: a soft pulse of his light as it arrives, and as he passes them on
-  const pulse = Math.max(...T.slip.map((s) => Math.sin(Math.PI * phase(t, s.at + s.dur - 200, 500, 'linear'))), Math.sin(Math.PI * phase(t, T.pass.at - 100, 500, 'linear')))
+// ---- the five cards -----------------------------------------------------------------------------------------------------
+
+function CardFrame({ i, t, children }: { i: number; t: number; children: ReactElement }): ReactElement | null {
+  const land = phase(t, T.card[i].at, T.card[i].dur, 'out')
+  if (land <= 0) return null
+  const cur = land * (1 - phase(t, T.back[i].at, T.back[i].dur, 'inOut'))
+  const c = CARD[i], s = stopAt(i), l = leader(i)
+  // a short rise from the station's side
+  const dx = (s.x - (c.x + CW / 2)) * 0.03 * (1 - land), dy = (s.y - (c.y + CH / 2)) * 0.03 * (1 - land)
+  const len = Math.hypot(l.x2 - l.x1, l.y2 - l.y1)
+  return (
+    <g opacity={land}>
+      <line x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke={mixLab(C.fg, C.accent, cur)} strokeOpacity={0.35 + 0.4 * cur} strokeWidth={2.5}
+        strokeDasharray={`${len} ${len}`} strokeDashoffset={len * (1 - land)} />
+      <g transform={dx || dy ? `translate(${dx.toFixed(1)} ${dy.toFixed(1)})` : undefined}>
+        <rect x={c.x} y={c.y} width={CW} height={CH} rx={16} fill={alpha(C.surface, 0.9)} stroke={cur > 0.01 ? mixLab(RULE_HEAD, C.accent, cur) : RULE_HEAD} strokeWidth={2 + cur} />
+        <Words x={c.x + PAD} y={c.y + 46} text={W.stop[i]} size={PT.head} weight={WEIGHT.head} tone="plain" />
+        {cur > 0.01 && <Words x={c.x + PAD} y={c.y + 46} text={W.stop[i]} size={PT.head} weight={WEIGHT.head} tone="bright" o={cur} />}
+        {children}
+      </g>
+    </g>
+  )
+}
+
+function ReportCard({ t }: { t: number }): ReactElement {
+  const c = CARD[0]
+  const lines = wrap(R.report.words, CW - PAD * 2 - 28, PT.body)
+  return (
+    <CardFrame i={0} t={t}>
+      <g>
+        <Words x={c.x + CW - PAD} y={c.y + 46} text={W.sample} size={PT.min} tone="quiet" anchor="end" pace="off" />
+        {/* the report's card, small: its department's band, its time, its own words */}
+        <rect x={c.x + PAD} y={c.y + 76} width={8} height={148} rx={4} fill={C.kind.garbage} />
+        <Words x={c.x + PAD + 28} y={c.y + 110} text={R.report.time} size={PT.body} weight={WEIGHT.head} tone="bright" />
+        {lines.slice(0, 2).map((ln, j) => <Words key={j} x={c.x + PAD + 28} y={c.y + 158 + j * 44} text={ln} size={PT.body} tone="plain" pace="off" />)}
+      </g>
+    </CardFrame>
+  )
+}
+
+function SignalsCard({ t }: { t: number }): ReactElement {
+  const c = CARD[1]
+  const rows: [string, string][] = [[W.where, R.signals.where], [W.when, R.signals.when], [W.what, R.signals.what]]
+  return (
+    <CardFrame i={1} t={t}>
+      <g>
+        {rows.map(([k, v], j) => (
+          <g key={k}>
+            <Words x={c.x + PAD} y={c.y + 108 + j * 52} text={k} size={PT.min} tone="plain" />
+            <Words x={c.x + PAD + 112} y={c.y + 108 + j * 52} text={v} size={PT.min} weight={WEIGHT.head} tone="bright" />
+          </g>
+        ))}
+      </g>
+    </CardFrame>
+  )
+}
+
+function HistoryCard({ t }: { t: number }): ReactElement {
+  const c = CARD[2]
+  const at = T.card[2].at
+  return (
+    <CardFrame i={2} t={t}>
+      <g>
+        <Words x={c.x + CW - PAD} y={c.y + 46} text={W.samples} size={PT.min} tone="quiet" anchor="end" pace="off" />
+        <Words x={c.x + PAD} y={c.y + 98} text={W.fixed} size={PT.min} weight={WEIGHT.head} tone="plain" />
+        {R.history.map((h, j) => (
+          <g key={h}>
+            <Tick x={c.x + PAD + 22} y={c.y + 132 + j * 42} s={0.8} t={t} at={at + 120 + j * 90} dur={260} />
+            <Words x={c.x + PAD + 62} y={c.y + 142 + j * 42} text={h} size={PT.min} tone="plain" pace="off" />
+          </g>
+        ))}
+      </g>
+    </CardFrame>
+  )
+}
+
+/** Tree 0 of the Sanitation model, small: its boxes as dots, tonight's path lit (the answer is beside it, never on it). */
+type TNode = { id: number; level: number; yes?: number; no?: number; leaf?: number }
+const NODES = (figs.tree?.nodes ?? []) as unknown as TNode[]
+const BY = new Map(NODES.map((n) => [n.id, n]))
+const PATH = round5.tree.path
+function treeLayout(): Map<number, { x: number; y: number }> {
+  const pos = new Map<number, { x: number; y: number }>()
+  let leaf = 0
+  const walk = (id: number, depth: number): number => {
+    const n = BY.get(id)
+    if (!n) return 0
+    if (n.yes === undefined || n.no === undefined) { const x = leaf++; pos.set(id, { x, y: depth }); return x }
+    const a = walk(n.no, depth + 1), b = walk(n.yes, depth + 1)
+    const x = (a + b) / 2
+    pos.set(id, { x, y: depth })
+    return x
+  }
+  if (NODES.length) walk(NODES[0].id, 0)
+  return pos
+}
+const TREE = treeLayout()
+const TREE_COLS = Math.max(1, ...[...TREE.values()].map((p) => p.x))
+const TREE_ROWS = Math.max(1, ...[...TREE.values()].map((p) => p.y))
+
+function ModelsCard({ t }: { t: number }): ReactElement {
+  const c = CARD[3]
+  const box = { x: c.x + PAD + 6, y: c.y + 78, w: 190, h: 148 }
+  const P = (id: number) => { const p = TREE.get(id) ?? { x: 0, y: 0 }; return { x: box.x + (box.w * p.x) / TREE_COLS, y: box.y + (box.h * p.y) / TREE_ROWS } }
+  const onPath = new Set(PATH)
+  const pathK = phase(t, T.card[3].at + 150, 400, 'inOut')
+  const edges: ReactElement[] = []
+  NODES.forEach((n) => {
+    for (const kid of [n.no, n.yes]) {
+      if (kid === undefined) continue
+      const a = P(n.id), b = P(kid)
+      edges.push(<line key={`${n.id}-${kid}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={alpha(C.fg, 0.28)} strokeWidth={2} />)
+    }
+  })
+  const lit = PATH.slice(0, Math.max(1, Math.round(1 + (PATH.length - 1) * pathK)))
+  const lines = wrap(W.expected, CW - PAD - 236, PT.min)
+  return (
+    <CardFrame i={3} t={t}>
+      <g>
+        {edges}
+        {lit.slice(1).map((id, j) => { const a = P(lit[j]), b = P(id); return <line key={`p${id}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={C.accent} strokeWidth={4.5} strokeLinecap="round" /> })}
+        {NODES.map((n) => { const p = P(n.id); const on = onPath.has(n.id) && lit.includes(n.id); return <circle key={n.id} cx={p.x} cy={p.y} r={on ? 6.5 : 4.5} fill={on ? C.accent : alpha(C.fg, 0.5)} /> })}
+        <Words x={c.x + 250} y={c.y + 140} text={R.models} size={64} weight={900} tone="bright" />
+        {lines.map((ln, j) => <Words key={j} x={c.x + 250} y={c.y + 186 + j * 36} text={ln} size={PT.min} tone="plain" />)}
+      </g>
+    </CardFrame>
+  )
+}
+
+const DEPT_COLOR = new Map(round5.severity.map((s) => [s.agent, s.color]))
+function ForecastCard({ t }: { t: number }): ReactElement {
+  const c = CARD[4]
+  const pmax = Math.max(...FORECAST.map((r) => r.p), 0.0001)
+  const full = CW - PAD * 2
+  return (
+    <CardFrame i={4} t={t}>
+      <g>
+        {FORECAST.map((r, j) => {
+          const y = c.y + 86 + j * 38
+          const grow = phase(t, T.card[4].at + 100 + j * 60, 350, 'out')
+          const w = Math.max(10, full * (r.p / pmax)) * grow
+          const col = r.centre ? RED : DEPT_COLOR.get(r.agent) ?? C.fg
+          return (
+            <g key={r.key}>
+              {/* the scale: every bar on the same full width, so a short one reads as low, not as missing */}
+              <rect x={c.x + PAD} y={y - 25} width={full} height={32} rx={6} fill={alpha(C.fg, 0.06)} />
+              <rect x={c.x + PAD} y={y - 25} width={w} height={32} rx={6} fill={alpha(col, r.centre ? 0.5 : 0.26)} stroke={r.centre ? RED : 'none'} strokeWidth={2} />
+              <Words x={c.x + PAD + 12} y={y} text={r.place} size={PT.min} weight={WEIGHT.head} tone="plain" pace="row" />
+              {r.part && <Words x={c.x + PAD + 12} y={y + 32} text={r.part} size={PT.min} tone="quiet" pace="row" />}
+            </g>
+          )
+        })}
+      </g>
+    </CardFrame>
+  )
+}
+
+// ---- the screen ---------------------------------------------------------------------------------------------------------
+
+function Scene({ t, view }: SceneArgs): ReactElement {
+  const words = phase(t, T.words.at, T.words.dur, 'out')
+  const closed = W.closed.includes(', ') ? [W.closed.slice(0, W.closed.indexOf(', ') + 1), W.closed.slice(W.closed.indexOf(', ') + 2)] : [W.closed]
   return (
     <g>
-      {/* one element throughout, so the hold is a re-render with the end's props, never a remount */}
-      <g data-cl="street"><HeldStreet t={t < STILL_AT ? t : LEN} life={t < STILL_AT || life === 0 ? life : LEN} view={view} /></g>
-      {/* The street steps back under the loop: the night closes over it, BCC still there, calm. Two plain SVG rects, never
-          an HTML layer in a foreignObject: WebKit draws a composited foreignObject in the wrong place (bug 23113), which
-          put Safari's night over the words (DECISIONS 299). */}
-      <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={NIGHT} opacity={0.86 * back} />
-      <defs>
-        <radialGradient id={`${uid}-cl-cap`}><stop offset={0} stopColor={NIGHT} stopOpacity={0.8} /><stop offset={1} stopColor={NIGHT} stopOpacity={0} /></radialGradient>
-        <radialGradient id={`${uid}-cl-v`}><stop offset={0.55} stopColor={NIGHT} stopOpacity={0} /><stop offset={1} stopColor={NIGHT} stopOpacity={0.5} /></radialGradient>
-      </defs>
-      <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={`url(#${uid}-cl-v)`} opacity={back} />
-      {/* The ticks: where each fix happened, the newest brightest; they become the slips as the street steps back. */}
-      {IDS.map((id, i) => {
-        // each tick stays on the dimmed street until it lifts off as its slip (one after another)
-        const k = 1 - phase(t, T.slip[i].at, 200, 'inOut')
-        // rule 1: the newest tick brightest; an earlier one steps back a little as the next lands
-        const next = IDS[i + 1]
-        const quiet = next ? 0.4 * phase(t, tickAt(next), 400, 'inOut') * (1 - phase(t, T.lamp.at + T.lamp.dur, 400, 'inOut')) : 0
-        return k > 0 ? <g key={id} opacity={k * (1 - quiet)}>
-          <Glow x={ticks[i].x} y={ticks[i].y} r={70} color={LAMP.amber} k={0.5 * Math.sin(Math.PI * phase(t, tickAt(id), 700, 'linear'))} />
-          <Tick x={ticks[i].x} y={ticks[i].y} s={TICK_S} t={t} at={tickAt(id)} dur={400} />
-        </g> : null
-      })}
-      {/* a soft dark under the label, so it reads over the street's cars (on press 7 it sat over the map) */}
-      {cap > 0 && <ellipse cx={1450} cy={860} rx={230} ry={52} fill={`url(#${uid}-cl-cap)`} opacity={cap} />}
-      {cap > 0 && <Words x={1580} y={870} text={W.caption} size={PT.min} tone="quiet" anchor="end" pace="off" o={cap} />}
-      <Glow x={CHIEF.x} y={CHIEF.y - 40} r={150} color={LAMP.amber} k={0.55 * pulse} />
-      <Table t={t} />
-      <Curve t={t} />
-      {IDS.map((id, i) => {
-        const at = slipAt(i, t, ticks)
-        if (!at) return null
-        return <Slip key={id} id={id} x={at.x} y={at.y} s={at.s} o={at.o} />
-      })}
-      {/* Home: the loop closes, one settle of light at Report. */}
-      {t >= HOME - 100 && <Glow x={RING_STAGE.x} y={RING_STAGE.y - 120} r={180} color={LAMP.amber} k={0.6 * Math.sin(Math.PI * phase(t, HOME - 100, 900, 'linear'))} />}
-      <Words x={RING_STAGE.x} y={716} text={W.closed} size={PT.title} weight={900} tone="bright" anchor="middle" o={closed} />
+      <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={NIGHT} />
+      <Glow x={CX} y={CY} r={420} color={RC.violetDim} k={0.35 * phase(t, 0, 600, 'out')} />
+      <Ring t={t} />
+      {[0, 1, 2, 3, 4].map((i) => <Station key={i} i={i} t={t} />)}
+      <ReportCard t={t} />
+      <SignalsCard t={t} />
+      <HistoryCard t={t} />
+      <ModelsCard t={t} />
+      <ForecastCard t={t} />
+      {/* the middle stays empty until the loop has closed */}
+      {words > 0 && (
+        <g opacity={words} transform={`translate(0 ${(8 * (1 - words)).toFixed(1)})`}>
+          <Glow x={CX} y={CY} r={130} color={C.accent} k={0.35} />
+          {closed.map((ln, j) => <Words key={j} x={CX} y={CY + (closed.length === 1 ? 14 : -8 + j * 48)} text={ln} size={44} weight={900} tone="bright" anchor="middle" />)}
+        </g>
+      )}
     </g>
   )
 }
 
 export const part: Part = {
-  id: 'closes',
+  id: IDS[0],
   len: LEN,
-  keys: KEYS,
-  figureAt: FIGURE_AT,
-  ring: { large: true, at: T.ring.at, dur: T.ring.dur, years: false, react: { pops: POPS } },
+  blocks: IDS.map((id, i) => ({ id, end: ENDS[i] })),
+  // the thumbnail by the title steps out on this screen (a quiet of 1 hides it, ring/index.tsx): one loop in the frame
+  ring: { large: false, quiet: { at: 0, dur: 300, k: 1 } },
   Scene,
 }
