@@ -43,11 +43,6 @@ Builder, Opus 5.5 xhigh, harness worktree `.claude/worktrees/agent-a948fdf58625b
 - Anthropic: no public balance endpoint for an API key (the Admin API needs an admin key we do not have). Not readable.
 - **The two dashboard links for REPORT.md** (checked on the web 13 Dec): Anthropic `https://platform.claude.com/settings/billing` (credit balance on the Billing page; Admin or Billing role) and fal `https://fal.ai/dashboard/billing` (current balance and expiry; an account under its lock threshold is refused).
 
-## Calls
-
-- [D] Reached the protected preview with the OIDC header under `vercel env run -e preview`, as the smoke does; no bypass secret made or changed.
-- [D] Turn 1's live note was n03 (English, the bins at BCC Food Court), the story's own report.
-- [D] Linked the worktree to Vercel by copying `.vercel/project.json` (gitignored), so no `vercel link` ran.
 
 ## Turn 2: the cost measurement
 
@@ -63,12 +58,15 @@ Builder, Opus 5.5 xhigh, harness worktree `.claude/worktrees/agent-a948fdf58625b
 - At the stage rate 92.7024 (C107): **₹1.3226 → ₹1.32**; parts ₹0.9038, ₹0.0655, ₹0.3532 → by largest remainder to the paisa **₹0.90 + ₹0.07 + ₹0.35 = ₹1.32** (no part moved; figs.py does the rounding, this is the check).
 - **Median time to pin 3.3 s** (3,292 ms; server `to_pin_ms`, over the 26 pins, as `run.py` takes it). 27 Nov's figure was 2.6 s.
 - The check (only): the characters spoken (2,324) at the voice price come to 0.003099 USD a report, 0.00071 under the measured "speaks". Likely cause, from the code: when the written-ahead reply is late, `turn.ts` lets both reply lines race, and "the other one's cost is counted, its voice unused" (two voice clips charged, one in the trace). The measurement keeps the ledger's figure, as the brief says.
-- Against 27 Nov (0.0132 USD, ₹1.22 at that day's rate): 0.0011 USD more a report. Hearing now runs through fal at 0.48 USD an hour against 0.20 before.
+- Against 27 Nov (0.0132 USD, ₹1.22 at that day's rate): 0.0011 USD (about 10 paise) more a report. About 0.0004 USD (4 paise) of it is the Scribe price (through fal at 0.48 USD an hour against 0.20 then, on 5.3 s of audio a note); the rest cannot be split, since the 27 Nov run kept no parts (C106).
+- `/api/health` reads the ledger fresh (`readSpend`, not the 60 s cached read), so the after-read holds every turn's spend.
 
 ## Turn 2: the presenter's live check (`/presenter`)
 
 - **What landed** (`web/src/pages/PresenterPage.tsx`, `presenter.css`; client only): a "Live check" panel under the three health lights. One button, "Run the live check", fetches the committed note `web/content/test-notes/audio/n03.mp3` (bundled by Vite as an asset, 41 KB) and posts it to `/api/turn` as `run.py` does (multipart audio, `voice=1`, a fresh `u-*` user) in a fresh room `bench-live-MMDD-HHMMSS` per press, so it always makes a new pin with the AI's own reply. Four lights, Heard, Understood, Replied, Spoken, each lit by its trace step (transcribe, understand, reply, voice): green "at N s" from the press, with the model and the step's own time; red with the reason (the spend cap is named). Under them: "All four answered. Pin stored at N s, the whole turn N s, N KB of voice." and the words heard with the room. Never a fixture: under `?mock=1` or plain Vite it still calls the live route and says when the API is not reached. 45 s timeout. Re-reads `/api/health` after the turn, so the Spend light shows the turn.
 - **Tested once on the preview's API, 22:58 IST** (one paid turn, about 0.014 USD): the worktree's page on `localhost:5701` with `/api` proxied to `https://indore-saathi-git-polish-hrizzup.vercel.app` (OIDC header, scratch config `$OUT5/cost/vite.presenter.config.mjs`, its own Vite cache). All four green: Heard at 3.3 s (Scribe v2, 1.8 s), Understood at 4.9 s (Claude Sonnet 5.5, 1.5 s), Replied at 5.2 s (1.8 s), Spoken at 9.1 s (Eleven v4 Turbo, 3.9 s); pin at 4.9 s, whole turn 10.0 s, 51 KB of voice; room `bench-live-1213-225802`.
+- Red paths replayed free (Playwright answering `/api/turn`): a 503 with JSON lights all four red "Not reached"; the voice step at the cap lights Spoken red "stopped at the spend cap"; a turn with no pin keeps four green but fails with "no pin was stored". Each ends on one red line naming the reason, and the button comes back as "Run it again". Frames `$OUT5/cost/presenter-livecheck-red-*.png`.
+- Not done: a press on a deployed build of this branch (only the local page against the preview's API). One press on the polish preview after the merge is the lead's, one paid turn.
 - Layout checked with the turn's events replayed (free) at 1440x900 and 390x844: no sideways scroll, four lights in a row on a desk, two by two on a phone. `node scripts/gate/smoke.mjs http://localhost:5701 --only /presenter`: pass at both sizes.
 - Frames: `$OUT5/cost/presenter-livecheck-1440x900-pressed.png` (the live press), `presenter-livecheck-1440x900-mockpressed.png`, `presenter-livecheck-390x844-mockpressed.png`, `presenter-livecheck-1440x900.png`, `presenter-livecheck-390x844.png`.
 - Every commit builds: `cd web && npm run build && npx tsc --noEmit -p api`.
@@ -76,6 +74,9 @@ Builder, Opus 5.5 xhigh, harness worktree `.claude/worktrees/agent-a948fdf58625b
 
 ## Calls
 
+- [D] Reached the protected preview with the OIDC header under `vercel env run -e preview`, as the smoke does; no bypass secret made or changed.
+- [D] Turn 1's live note was n03 (English, the bins at BCC Food Court), the story's own report.
+- [D] Linked the worktree to Vercel by copying `.vercel/project.json` (gitignored), so no `vercel link` ran.
 - [D] The measurement's script is `scripts/bench/cost_split.py` (uv, like `run.py`; reuses `run.py`'s `digest()` and `secs()` so the time to pin is taken the same way). It never writes `numbers.json`.
 - [D] "Any note failed" = a transport or HTTP error, an `error` or `cap` event, no `done`, no transcribe step, or any of transcribe, understand, reply, voice with `ok` false. Code steps (place, merge) are not counted: notes n23 and n24 are meant to ask for a pin.
 - [D] The Scribe price is chosen by the trace's transcribe model (`scribe_v2` is the fal path, so `scribe_v2_fal`), mirroring `scribeCost` in `spend.ts`, since the preview's `SAATHI_ELEVEN_VIA` value cannot be read.
