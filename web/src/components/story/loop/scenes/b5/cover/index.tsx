@@ -29,10 +29,10 @@ import { AHEAD, BLOCKS, CITIZEN, CREW_T, FADE, FOLD, LAND, LEN, MAP_IN, TRAVEL }
 // ---- the layout (safe-area units) ----------------------------------------------------------------------------------------
 
 /** The list's right edge once folded; the crews' column (tick, then the task over "time · hours to fix"). */
-const RIGHT = 1326
-const CREW = { mark: 942, text: 968 }
+const RIGHT = 1252
+const CREW = { mark: 878, text: 904 }
 /** The map's box on the right; the chief stands under it. */
-const MAP = { x0: 1375, x1: 1590, y0: 150, y1: 560, clip: 1336 }
+const MAP = { x0: 1335, x1: 1560, y0: 200, y1: 600, clip: 1262 }
 const CHIEF_AT = { x: 1462, y: 850, s: 0.46 }
 
 const CREWS = round5.crews
@@ -49,8 +49,9 @@ const GAP = 46
 const placeId = (name: string) => figs.places.find((p) => p.name === name)?.id ?? 'bcc'
 const rowPlace = (i: number) => (ROWS[i]?.centre ? 'bcc' : placeId(ROWS[i]?.place ?? ''))
 const PLACES = [...new Set(ROWS.map((_, i) => rowPlace(i)))]
+/** The map is fitted to the places the crews go to (so they stand apart); the other rows' places light where they fall. */
 const FIT = (() => {
-  const P = PLACES.map((id) => CITY_ANCHORS[id] ?? CITY_ANCHORS.bcc)
+  const P = [...new Set(round5.crews.map((c) => rowPlace(c.row)))].map((id) => CITY_ANCHORS[id] ?? CITY_ANCHORS.bcc)
   const xs = P.map((p) => p.x), ys = P.map((p) => p.y)
   const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys)
   const s = Math.min((MAP.x1 - MAP.x0) / Math.max(1, bx1 - bx0), (MAP.y1 - MAP.y0) / Math.max(1, by1 - by0))
@@ -63,7 +64,8 @@ const STAND = CREWS.map((c, j) => {
   const close = (d: R5Crew) => { const q = onMap(rowPlace(d.row)); return Math.hypot(q.x - p.x, q.y - p.y) < 50 }
   const before = CREWS.slice(0, j).filter(close).length
   const after = CREWS.slice(j + 1).some(close)
-  return { x: p.x + (before ? 24 + 20 * before : after ? -22 : 0), y: p.y + 6 }
+  // two crews at one place stand well apart, one each side of it, so each figure and its line read alone
+  return { x: p.x + (before ? 46 * before : after ? -46 : 0), y: p.y + 6 + (before ? 18 : 0) }
 })
 const PIECE: Partial<Record<AgentId, (p: PersonProps) => ReactElement | null>> = {
   traffic: TrafficPolice, event_ops: Volunteer, sanitation: SanitationCrew, women_safety: Patrol, streetlights: Electrician,
