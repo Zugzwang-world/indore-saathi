@@ -66,8 +66,9 @@ const STAND = CREWS.map((c, j) => {
   const close = (d: R5Crew) => { const q = onMap(rowPlace(d.row)); return Math.hypot(q.x - p.x, q.y - p.y) < 50 }
   const before = CREWS.slice(0, j).filter(close).length
   const after = CREWS.slice(j + 1).some(close)
-  // two crews at one place stand well apart, one each side of it, so each figure and its line read alone
-  return { x: p.x + (before ? 84 * before : after ? -84 : 0), y: p.y + 6 + (before ? 22 : 0) }
+  // two crews at one place stand well apart, so each figure, its name and its line read alone: the first to the left, the
+  // second a little right and lower (its name whole inside the map's side: the overlap check)
+  return { x: p.x + (before ? 44 * before : after ? -100 : 0), y: p.y + 6 + (before ? 40 : 0) }
 })
 const PIECE: Partial<Record<AgentId, (p: PersonProps) => ReactElement | null>> = {
   traffic: TrafficPolice, event_ops: Volunteer, sanitation: SanitationCrew, women_safety: Patrol, streetlights: Electrician,

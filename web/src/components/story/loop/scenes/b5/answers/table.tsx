@@ -37,8 +37,9 @@ export const COL = { fig: 58, dept: 96, place: 346, reports: 800, fix: 966, prio
 export const BARW = { reports: 130, fix: 120, prio: 330 }
 /** Inside a row: line 1 and line 2 baselines, the numbers' baseline, the bars' centre. */
 export const LINE = { one: 32, two: 63, num: 36, bar: 55, barH: 12 }
-/** The part under a centre row's name: smaller than the name (C114), still over 18 px at 1280x720. */
-export const PART_SIZE = 28
+/** The part under a centre row's name (C114): at the floor (28 drew 17.8 px at 1280x720, under 18), so it steps back from
+ *  the name by weight and colour instead of size: the body weight, the soft ink (the red rows: a softer red). */
+export const PART_SIZE = PT.min
 export const EM_Y = rowTop(N) + 46
 
 const num = (s: string) => Number(s) || 0
@@ -149,7 +150,7 @@ export function TableRow({ r, y, s, i, fold = 0, fade = fold, plate = 0, right =
         <Words x={COL.dept} y={y + LINE.one} text={r.dept} size={PT.min} weight={WEIGHT.head} tone="plain" pace="row" />
         <Words x={COL.dept} y={y + LINE.two} text={r.slot} size={PT.min} fill={INK.soft} pace="row" />
         <Words x={COL.place} y={y + LINE.one} text={r.place} size={PT.min} weight={WEIGHT.head} fill={nameFill} pace="row" />
-        {r.part && <Small x={partX} y={y + LINE.two} text={r.part} size={PART_SIZE} fill={partFill} weight={WEIGHT.head} />}
+        {r.part && <Small x={partX} y={y + LINE.two} text={r.part} size={PART_SIZE} fill={partFill} weight={WEIGHT.body} />}
         {/* open here: one slip for the report already open at this place; ours, the citizen's, with the doubt check */}
         {openHere(r) && <KitSlip x={slipX} y={y + LINE.two + 4} size={28} bright={false} />}
         {openHere(r) && r.ours && kr > 0 && <KitSlip x={slipX} y={y + LINE.two + 4} size={28} bright o={kr} />}
