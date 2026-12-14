@@ -2,10 +2,10 @@
 
 Lead: main Claude Code session, Opus 5.5 xhigh, worktree `.claude/worktrees/polish`, branch `polish`. Brief: `docs/briefs/B18-final-polish.md`. Advisor: Fable 5.2 (Claude Code's advisor tool, set by the founder before the run line).
 
-## Summary (written 14 Dec, 08:40)
+## Summary (written 14 Dec, 08:40; updated 09:40)
 
 - **Shipped:** the live path, on production since 00:18 (main `4c1f6b47`, tag `polish-stage`): Reset (rail, Shift+R), the recorded run (Shift+F), the stall line, the presenter's live check, C108. Reviewed at max, one fix, smoke and one live turn on production.
-- **Built, not shipped:** chapter 6's round 5 on branch `polish` (tip `7f7c3a0d`), ten screens in 43 presses, all ten lanes' rounds merged to 00:31, checked to 00:34.
+- **Shipped on his word at 09:26:** chapter 6's round 5, ten screens in 43 presses (main `a85c5872`, tag `polish-live`), after the freeze, gate U, the reviewer at max and its one fix (DECISIONS 309).
 - **Stopped by an outage:** from about 00:35 every agent failed on "can't reach the API server"; the session resumed after the 02:33 hard stop (its clock read 02:36, then 08:31). No freeze, no gate U, no production push of chapter 6, no film (DECISIONS 308).
 - **Spend:** the cost measurement (30 notes, about 0.43 USD) and about 20 live turns on the previews; one live turn on production; no fal image call.
 
@@ -71,3 +71,12 @@ Lead: main Claude Code session, Opus 5.5 xhigh, worktree `.claude/worktrees/poli
 - About 00:35 The outage: GATE, SORT, TABLES and the "his questions" and press readers all stopped on "API Error: Can't reach the API server (ENOTFOUND)". SORT had committed its round 5 on its branch (4645aa53, the centre's second line at 19.1 px; 0b134f35, the right-hand "sweeper" inside the map); GATE's rehearsal and TABLES's header did not finish.
 - 02:36 The session back, three minutes past the hard stop. By the brief (never extend a cut-off; nothing ships without gate U), no freeze, no gate U, no production push of chapter 6; code stops. `h_week` put back to "Reports, last 7 days" (7f7c3a0d) so the branch ends on its last checked layout; the build and `figs.py --check` pass. Dev servers on 5700 and 5710 stopped.
 - 08:31 The clock jumped (the machine stopped again). Production `/api/health`: ok, the store ok, not capped. Pack written (`out/polish/pack/`, copied to ~/Desktop/indore-saathi-polish/); paperwork.
+- 08:50 The founder: "Ship round 5". SORT's round 5 (4645aa53, 0b134f35) and GATE's script merged into `polish`; build, `tsc -p api`, figs current, check, pace (43 presses, 72.6 s of motion), words (0 under 18 px), overlap (0 at an end frame), rows_read all pass.
+- 08:58 Frozen: tag `polish-rc` (6b9ac8ed); its preview ready at 08:59 (`indore-saathi-o3eh943t2`). Health ok; one live turn pinned BCC Food Court at 6.1 s; the smoke passes.
+- 08:59 Gate U, first walk: U6, the phone and "Do it for me" pass; U1 and U3 fail in a run, the walk one block out of step after its mid-block press 200 ms into history-more (0.6 s, inside the engine's 500 ms landing rule, where a press starts the next block by design). The mid-block test moved to tree-q2 (1.7 s); walked again.
+- About 09:10 The reviewer at max on `polish-rc`: SHIP WITH FIX, the crews map's right-hand "sweeper" cut at 1440x900 (16:10 with the rail). Also: the stage card's "let a block settle", the paperwork after the push.
+- 09:14 The fix: the crews map 75 scene units left (100 put the marshal on the table's edge; moving only the second crew left the sweepers' names touching). Overlap 0 at 1440x900, 1280x720 and 1920x1080 through 5.5 to 5.7; pace 5.9 s; build. Committed (17faa9b4), frozen again as `polish-rc2`. Gate U's second walk on `polish-rc`: 1,231 of 1,233, the two fails this very "sweeper".
+- 09:20 Gate U on `polish-rc2`'s preview (`indore-saathi-pt0xaiz76`) at 1440x900 and WebKit: 560 of 560; the smoke passes. Advisor (4, before production): look at the 16:10 frame, walk chapter 4 and Reset mid-chapter 6, then push. Walked free on `polish-rc2`: Reset mid-chapter 6 returns to the arrival on the same page and → starts the summit; Shift+F there and back stays on chapter 6; chapter 4's joins (with the example reports) reach 10 in 3.9 s; no page errors.
+- 09:25 gitleaks: only the known false positive. Merged into main as a merge commit (`a85c5872`, web tree byte for byte `polish-rc2`); build and `tsc -p api`; pushed. Production served the new build at 09:26.
+- 09:28 Production: `/api/health` ok (Anthropic 10.63 of 30, voice 3.55 of 10, not capped); the smoke passes; gate U at 1440x900, 1920x1080, 1280x720 and WebKit, 1,236 of 1,236. The presenter's live check pressed once: four green, heard at 2.1 s, pin at 3.9 s, spoken at 8.1 s, 8.2 s in all. Tag `polish-live`.
+- 09:33 The pack rewritten for round 5 live (STAGE-CARD, REPORT, LINKS; end frames and before-after refilmed from the shipped code); the final "his questions" reader at max on the shipped 1920 frames.
