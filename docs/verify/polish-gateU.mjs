@@ -81,7 +81,7 @@ const BRIEF_COUNTS = { summit: 2, signals: 7, history: 4, tree: 6, list: 4, answ
 const STAGE = LOOP.stage || {};
 const FOOTER = LOOP.footer ?? 'history';
 const BACK_AT = ['signals-time', 'tree-q4', 'econ-thinks'];
-const LAND_AT = ['history-more', 'answers-sort', 'loop-closed'];
+const LAND_AT = ['tree-q2', 'answers-sort', 'loop-closed']; // history-more (0.6 s) ends inside the engine's LAND_MS (500): a press 200 ms in starts the next block by design
 
 // ------------------------------------------------------------------ round5 (data.ts's merge of loop.figs.json over its stubs)
 async function loadRound5() {
