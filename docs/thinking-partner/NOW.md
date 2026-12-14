@@ -2,47 +2,27 @@
 
 <!-- Rewritten by the Coordinator after every merge and at the end of every session, then pushed. The thinking partner reads this first. -->
 
-Updated: 11 Dec 2026, about 03:50 IST. **Finals mode, B16 (the loop, round 4) done: round 4 is live, and press 8 draws right in Safari since 03:44 (DECISIONS 301).**
-- On 14 Dec the founder presents in person: **5 minutes of demo, then 2 minutes of questions** (DECISIONS 248).
-- The site is his stage: he speaks, the site shows.
-- Until 13 Dec only flow, look, words, infographics and the presentation change.
+Updated: 14 Dec 2026, about 08:40 IST. **Demo Day. B18 (the final polish) ended early: the live path is on production; chapter 6's round 5 is not.**
+- Today the founder presents in person: **5 minutes of demo, then 2 minutes of questions** (DECISIONS 248).
 
 ## Where it stands
 
-- **Live:** https://indore-saathi.vercel.app serves round 4 since 11 Dec 03:02 IST (main `282b34a`, tag `loop4-live`), with press 8's Safari fix since 03:44 (main `cf8cb39`).
-  - Main `282b34a` merged `loop4` at the frozen build `loop4-rc` (`8428bf5`); after it, docs only and the press 8 fix (`cf8cb39`, a merge commit; one file in web/, `loop/scenes/b6/closes/index.tsx`).
-  - Fallback: the fix alone, `git revert -m 1 cf8cb39`; round 3 (tag `loop3`), that first, then `git revert -m 1 282b34a`; then push.
-- **Press 8 in Safari, fixed** (DECISIONS 301): the night over the street is two plain SVG rects again, so Safari's engine draws press 8 as Chrome does (checked on production in WebKit and Chromium). Chrome or Safari both work on stage. Gate Q at 1440x900 on the fix's preview: 147 of 147; production's smoke passed.
-- **B16:** brief `docs/briefs/B16-loop-round-4.md`, log `docs/loop4/LOG.md`, DECISIONS 278 to 300.
-  - One unattended run, 23:43 (10 Dec) to 03:43 IST: the lead and eight lanes (KIT, FIGS, TREE, ANSWER, CREWS, CLOSE, RESULT, EDGE), every agent on Opus 5.5 xhigh, the reviewer's last read at max.
-  - It answers the founder's notes R72 to R82: gauges on the tree screen; the chief's list reorders as an animation; every number is born on screen from what made it; the 17-models table goes for "the answer"; crews by priority, then the cover; the loop closes on screen; sentences off; a bold numeric result with the cost per query and its sum, then 2036; slower and readable.
-  - **The presses.** 11 presses from the arrival to the closing page: the summit's three reports, the bins report's signals, its history, one tree with gauges, the climb on the chief's list, the answer (eight rows: reports tonight and hours to fix, then a priority), the crews, the loop closed with the history curve, the result (2.6 s, 222 against 174, 4.41 h → 4.01 h, ₹1.22 per query and its month), 2036, the closing page. 163.9 s at rate 1, under the 165 s cap.
-  - **The pace.** Every step meets the pacing rule as written (900 ms + 300 ms a word, rows of a table 1.4 s, travel at least 0.9 s, the last landing 2 s before the end), read by `node scripts/loop/pace.mjs`; the rule alone gave about 260 s, so each lane got a budget and met it by cutting words and landing things together (DECISIONS 279). At 140 s: pace 1.171, and 10 of the 11 steps would then show something before it can be read; fitting 140 s means cutting what shows.
-  - **Numbers.** Every figure comes from `web/content/story/loop.figs.json` (`uv run scripts/loop/figs.py`); the words are in `web/content/story/loop.json`; every sum on screen multiplies out (`node scripts/loop/check.mjs --words`).
-- **Gate Q** (folded into DEMO.md above gate N): passed on `loop4-rc`: 1440x900 147 of 147, 390x844 14 of 14, 1280x720 147 of 147 on a rerun, 1920x1080 146 of 147 on a rerun; every fail was a timing read under the machine's load, the same on live round 3 (DECISIONS 298). The reviewer at max: SHIP. On production, the smoke and the walk at 1440x900 (147 of 147) passed.
-- **Reads** (fresh Opus agents shown only images: a stranger at 1920, the back row at 640x360, a number check with a 1 s contact sheet): the strangers pass on all seven rebuilt presses (4 to 10) on the final frames; the back row read every word; the number checks traced every sum, leaving only stated origins (DECISIONS 288, 293).
-- **The pack** for the founder: ~/Desktop/indore-saathi-loop-4/, copied in out/loop-4/pack/: REPORT.md, `frames/` (end frames at 1920x1080 in press order), `before-after/` (round 3's frames beside the new ones), LINKS.txt, `safari/` (press 8 in Safari's engine and in Chrome's, before the fix and, `-fixed`, on production after it), and the chapter's film (`loop.mp4`, 200 s with each end frame held 2 s).
-- **Spend:** no Anthropic call on the preview (every walk on fixtures), no voice, no fal.
-- **The README, the deck, the video and his script still describe round 1's chapter 6.**
+- **Live:** https://indore-saathi.vercel.app serves main `4c1f6b47` (tag `polish-stage`) since 14 Dec 00:18 IST: round 4's chapter 6 (11 presses) plus B18's live path: Reset on the left rail and Shift+R (clears his reports and the chat, keeps the chapter), the recorded run on Shift+F and in the mark's menu, a stall line after 12 s, the presenter's live check on `/presenter` (four lights), 300 tour turns a day (C108). Reviewed at max before the push; one fix (6445ee59) checked on stubbed routes; on production the smoke passed and one live voice note pinned BCC Food Court in 4.0 s. `/api/health` at 08:31: ok, Anthropic 10.63 of 30 USD, ElevenLabs 3.55 of 10. Fallback: `git revert -m 1 4c1f6b47` (round 4 alone, tag `loop4-live`).
+- **Round 5 of chapter 6, not live:** branch `polish` (tip `7f7c3a0d`): ten screens in 43 presses, one block a press (every block's motion under 4 s, `pace.mjs`), one written form per figure, ₹1.32 a voice query measured again on 13 Dec with its three parts (C106), the red rows keyed "Red: Brilliant Convention Centre", the list's "before the report" line. Checked up to 00:34 (figs, check, words, build, 18 px, overlaps); gate U never ran.
+- **Why:** at about 00:35 the network went down (every agent stopped on "can't reach the API server") and the machine came back only after the 02:33 hard stop; by the brief's rule nothing ships without gate U (DECISIONS 308).
+- **B18:** brief `docs/briefs/B18-final-polish.md`, log `docs/polish/LOG.md`, DECISIONS 302 to 308, gate U in `docs/polish/DEMO-U.md`. The pack: ~/Desktop/indore-saathi-polish/ (also `out/polish/pack/`): REPORT.md, STAGE-CARD.md (for production as it is), round 5's end frames, before-after, the reads.
+- **The README, the deck, the video and his script still describe round 1's chapter 6** (C116) and quote 27 Nov's ₹1.22.
 
 ## Next
 
-- The founder's look at the pack: REPORT.md lists the calls he may want to overrule.
-- His script: chapter 6 is now 11 presses, about 163.9 s.
-- One quiet-machine reading of the frame budget (DECISIONS 297). Since the Safari fix, 6.1's 0.6 s step back repaints the street while the night fades (28 to 45 ms a frame under load; the step's median still inside 12 ms, DECISIONS 301).
-- From B13 and earlier, still open:
-  - A rail jump from chapter 3 to 6 passes chapter 5, which opens the chief's brief, a paid call.
-  - Chapter 3 speaks its reply after Do it for me.
-  - Chapter 3's pin can show a dark photo until the photo loads.
-  - After a click on the rail, its highlight can stay on chapter 6 when ← has moved to chapter 5.
-- The README and the deck: refresh them for round 4's chapter 6 once the founder settles it.
-- Still waiting on the founder: IMC's pages and screenshots for the landing; the real Rajwada photo; the vendor; logos; voice speed on stage; his script and the trim to 5 minutes.
+- **Before the stage:** the stage card: `/presenter`'s live check (warms the server; the first note on a cold server takes about 19 s), Start over once in the story, Reset only after Saathi has answered.
+- **Round 5, only if there is an hour before the stage** (a fresh session): merge SORT's round 5 (`worktree-agent-a0b3570875f744234`: the centre's second line at 19 px, the crews map's "sweeper" inside its edge), freeze, gate U on the frozen build (`docs/verify/polish-gateU.mjs`, about 30 min, about six live turns), the reviewer at max, a merge commit into main, the smoke, one live turn. Otherwise present round 4.
 
 ## Founder asks
 
-- Look at the pack on the Desktop: REPORT.md first.
-- Before every run on stage: the mark's menu, Start over.
+- Decide whether round 5 ships before the stage (an hour of a session) or round 4 stays.
+- Look at the two balances: https://platform.claude.com/settings/billing and https://fal.ai/dashboard/billing.
 
 ## Blockers
 
-- None.
+- None on production.

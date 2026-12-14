@@ -2,6 +2,13 @@
 
 Lead: main Claude Code session, Opus 5.5 xhigh, worktree `.claude/worktrees/polish`, branch `polish`. Brief: `docs/briefs/B18-final-polish.md`. Advisor: Fable 5.2 (Claude Code's advisor tool, set by the founder before the run line).
 
+## Summary (written 14 Dec, 08:40)
+
+- **Shipped:** the live path, on production since 00:18 (main `4c1f6b47`, tag `polish-stage`): Reset (rail, Shift+R), the recorded run (Shift+F), the stall line, the presenter's live check, C108. Reviewed at max, one fix, smoke and one live turn on production.
+- **Built, not shipped:** chapter 6's round 5 on branch `polish` (tip `7f7c3a0d`), ten screens in 43 presses, all ten lanes' rounds merged to 00:31, checked to 00:34.
+- **Stopped by an outage:** from about 00:35 every agent failed on "can't reach the API server"; the session resumed after the 02:33 hard stop (its clock read 02:36, then 08:31). No freeze, no gate U, no production push of chapter 6, no film (DECISIONS 308).
+- **Spend:** the cost measurement (30 notes, about 0.43 USD) and about 20 live turns on the previews; one live turn on production; no fal image call.
+
 ## Timeline (IST)
 
 - 22:32 Brief branch `claude/project-thread-1als0f` fetched; main fast-forwarded to origin (press 8 fix), then to the brief (`82bcc3c`); pushed.
@@ -60,3 +67,7 @@ Lead: main Claude Code session, Opus 5.5 xhigh, worktree `.claude/worktrees/poli
 - 00:25 Round 3's reads started on `out/polish/r3/` (fresh Opus 5.5 agents, images only): the stranger, his questions (at max, the final round), the number check, the back row (640 wide), the press read (43 sheets). 00:27 `capture.mjs words` and `mp4 --chapter` walk all 43 blocks (both stopped at round 4's 15 screens). `capture.mjs words` at 1280x720: 21 words under 18 px, all on 5.1 to 5.7: the centre's second line ("food court", "parking road") at 17.8 px: sent to SORT. `capture.mjs overlap` at 1280 and 1920: 6 findings at an end frame: 1.2's "Sample reports" on a card (FIGS had it) and 5.7's right-hand "sweeper" cut off at the map's edge (sent to SORT); the rest mid-motion (a 60 ms handoff at 2.7→3.1, the climb's rows passing).
 - 00:28 Round 3's back row: every word and number read on all ten screens at half scale (only the marks inside small icons not). The stranger: the three least understood are the tree (0.203 "expected tonight" after a report has come in), the crews (why the top three and the citizen's), the list (where the chief's crews stop): all three are the brief's own presenter lines, on the stage card.
 - 00:31 FIGS merged: in 1.2 "The chief" shows once at a time (out left, then in right; the label under him gone), "Sample reports" keeps 1.1's place to the end [D, FIGS]; the T+115 cleanup: appendix A's deletion list and round 4's unread `cost_reports` and `simulated` gone from loop.json, history's `legend` kept (its fallback reads it); `figs.py --check`, `check.mjs` (round 4 words kept: 0) and the build pass. `gitleaks` on `origin/main..polish`: one finding, `generic-api-key` in `web/content/cost_split.json`: the two price-table names from `spend.ts`'s `PRICES` (13 and 15 lowercase letters, digits and underscores), not keys: a false positive.
+- 00:34 `h_week` set to "Reports, same hours, last 7 days" (round 3's number reader took history's 1 for the tree's question 3, "at any hour": 2); TABLES asked to lay it on three lines.
+- About 00:35 The outage: GATE, SORT, TABLES and the "his questions" and press readers all stopped on "API Error: Can't reach the API server (ENOTFOUND)". SORT had committed its round 5 on its branch (4645aa53, the centre's second line at 19.1 px; 0b134f35, the right-hand "sweeper" inside the map); GATE's rehearsal and TABLES's header did not finish.
+- 02:36 The session back, three minutes past the hard stop. By the brief (never extend a cut-off; nothing ships without gate U), no freeze, no gate U, no production push of chapter 6; code stops. `h_week` put back to "Reports, last 7 days" (7f7c3a0d) so the branch ends on its last checked layout; the build and `figs.py --check` pass. Dev servers on 5700 and 5710 stopped.
+- 08:31 The clock jumped (the machine stopped again). Production `/api/health`: ok, the store ok, not capped. Pack written (`out/polish/pack/`, copied to ~/Desktop/indore-saathi-polish/); paperwork.
