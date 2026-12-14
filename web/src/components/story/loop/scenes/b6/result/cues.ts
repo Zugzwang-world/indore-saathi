@@ -1,126 +1,47 @@
-// Press 9's cue sheet, "The result, today" (B16 RESULT; beat 6 step 2, `result`). Written before the scene (C79): every
-// landing and every travel in order. The times are not typed: `lay` places each cue after the one before has had its
-// read time (0.9 s + 0.3 s a word, numbers count; kit/info.tsx readMs), so paceOf() passes by construction and the
-// scene reads every time from here (one source). The words are the screen's own strings (loop.json beat 6 through
-// say(), round4.result from data.ts), so the read times follow the file when a word changes.
-import { PACE, readMs, type Cue, type CueSheet } from '../../../kit/info'
-import { round4 } from '../../../data'
-import { say } from '../../../figs'
+// "The economics of the model" (B18 ECON; beat 6's second screen; docs/briefs/B18-final-polish.md, "The economics of the
+// model", R100). The cue sheet, written before the scene: four blocks, one press each (R99), every time in ms from the
+// screen's start. The scene reads every time from here (one source); the lane file (docs/polish/lanes/ECON.md) prints it.
+//
+//   1 econ-figure  0 .. 1700     the figure: "₹X" rises in at the centre, "per query" under it, then the small print
+//                                (what it is, what it was measured on) and the sum (U USD × R ₹ per USD (13 Dec))
+//   2 econ-hears   1700 .. 3950  the Hears part comes on large at the centre, holds, goes back to its place on the left,
+//                                and a thin line joins it to the figure
+//   3 econ-thinks  .. 6200       the same, "Understands and replies", to its place above the figure
+//   4 econ-speaks  .. 8450       the same, "Speaks", to its place on the right
+import type { Block } from '../../../engine/parts'
 
-/** One cue with an id the scene looks it up by. `gap`: extra rest before it (ms). */
-export interface Item extends Cue { id: string; gap?: number }
-type Draft = Omit<Item, 'at'>
-
-/** Room for the probe's 100 ms frames and its 95%-opacity landing (pace.mjs measures the drawn thing). */
-const MARGIN = 200
-
-/** Lays cues end to end under the pacing rule as kit/info.tsx's paceOf reads it: gaps are landing to landing (a cue lands
- *  at at + dur); each cue starts once the one before has landed (one thing at a time) and lands once that one has had its
- *  read time (rows of one table: the first row its read time, later rows 1.4 s; a travel carries, it starts none). */
-export function lay(start: number, drafts: Draft[], margin = MARGIN): Item[] {
-  const out: Item[] = []
-  const seen = new Set<string>()
-  let land = start, need = 0
-  for (const d of drafts) {
-    const at = Math.max(land, land + need - d.dur) + (d.gap ?? 0)
-    out.push({ ...d, at })
-    land = at + d.dur
-    const laterRow = d.kind === 'row' && !!d.table && seen.has(d.table)
-    need = d.off || d.kind === 'travel' ? 0 : (laterRow ? PACE.row : readMs(bare(d.words))) + margin
-    if (d.kind === 'row' && d.table) seen.add(d.table)
-  }
-  return out
-}
-/** Signs are not words (the probe since 00:25, KIT's readMs from 01:05): × = · → ÷ + − are read with their numbers. */
-export const bare = (w: string) => w.replace(/[×=·→÷+−]/g, ' ')
-/** When the last arrival ends (ms). */
-export const lastOf = (cues: Cue[]) => cues.reduce((m, c) => Math.max(m, c.at + c.dur), 0)
-
-const safe = (f: () => string) => { try { return f() } catch { return '' } }
-const s6 = (k: string) => safe(() => say(6, k))
-
-// ---- the bars' names and the rate's words (loop.json beat 6; RESULT owns them this round, lead 00:53) --------------------
-export const BAR_MODEL = s6('bar_model')
-export const BAR_RULE = s6('bar_rule')
-export const BAR_FCFS = s6('bar_fcfs')
-export const BAR_CHIEF = s6('bar_chief')
-export const COST_RATE = s6('cost_rate')
-
-const R = round4.result
-/** The three tiles as the screen writes them: the figure from round4.result.tiles (FIGS's string, a pair as "222 against
- *  174"), the label, origin and mark from loop.json beat 6 (say). `bars`: the pair's two bars in the figure's order, each
- *  its value (in proportion), its name and whether it is ours (the model, the chief's plan). */
-export interface TileBar { value: number; name: string; ours: boolean; who: 'model' | 'chief' | 'rule' }
-export interface TileWords { id: 'pin' | 'named' | 'fix'; figure: string; label: string; origin: string; mark: string; bars?: [TileBar, TileBar] }
-const mk = (m: string | undefined) => (m === 'Measured' ? s6('measured') : s6('simulated'))
-export const TILES: TileWords[] = (['pin', 'named', 'fix'] as const).flatMap((id): TileWords[] => {
-  const x = R.tiles.find((y) => y.id === id)
-  if (!x) return []
-  const base = { id, figure: x.figure, label: s6(`tile_${id}`) || x.label, origin: s6(`tile_${id}_origin`) || x.origin, mark: mk(x.mark) }
-  if (id === 'pin' || !x.values) return [base]
-  // the figure's order: the model's 222, then the best simple rule's 174; first come first served's 4.41 h, then the chief's plan's 4.01 h
-  const bars: [TileBar, TileBar] = id === 'named'
-    ? [{ value: x.values[0], name: BAR_MODEL, ours: true, who: 'model' }, { value: x.values[1], name: BAR_RULE, ours: false, who: 'rule' }]
-    : [{ value: x.values[0], name: BAR_FCFS, ours: false, who: 'rule' }, { value: x.values[1], name: BAR_CHIEF, ours: true, who: 'chief' }]
-  return [{ ...base, bars }]
-})
-const tileWords = (id: TileWords['id']) => {
-  const x = TILES.find((y) => y.id === id)
-  return x ? [x.mark, x.figure, x.label, ...(x.bars ?? []).map((b) => b.name), x.origin].join(' ') : ''
-}
-const c = R.cost.s
-
-/** Every string the step lands, as the screen writes it (the scene draws these, the sheet times them). */
-export const W = {
-  basis: s6('basis'),
-  pin: tileWords('pin'),
-  named: tileWords('named'),
-  fix: tileWords('fix'),
-  reports: `${c.n_reports} ${s6('cost_reports')}`,
-  ledger: s6('cost_ledger'),
-  /** the ledger's own reading once the 30 slips are in (lead 00:53: no ÷ 30 of a total that never appears) */
-  usd: `${s6('cost_average')} ${c.per_report_usd} ${s6('cost_usd')}`,
-  /** line 2, as it lands: the carried 0.0132, × the rate, = ₹1.22 per query (the rate's date and the note under ₹1.22
-   *  land with the last line, on the hold) */
-  inr: `${c.per_report_usd} × ${c.rate} = ₹${c.per_report_inr} ${s6('cost_per_query')}`,
-  rate: `${COST_RATE}, ${R.cost.rate_date}`,
-  under: s6('cost_under'),
-  month: `₹${c.per_report_inr} × ${c.volume} ${s6('cost_month')} = ${s6('cost_about')} ₹${c.monthly_inr} ${s6('cost_a_month')}`,
+/** Block 1's landings (ms from the screen's start). */
+export const FIGURE = {
+  /** the figure rises 14 units and fades in */
+  at: 400, dur: 700,
+  /** "per query" writes in under it */
+  perAt: 800, perDur: 450,
+  /** the small print and the sum write in together */
+  smallAt: 1100, smallDur: 450,
+  end: 1700,
 }
 
-/** A tile's drawing first (the voice note travels phone to pin; the two bars grow), then KIT's Tile lands whole over its
- *  last 500 ms (figure, label, mark and origin together: Tile with dur 0), so its words are one landing at at + dur. */
-export const TILE_PRE = 900
-export const TILE_DUR = TILE_PRE + 500
-
-/** The step's cues, in order (budget, lead 00:28: 6.2 at most 17 s at rate 1). The three tiles are rows of one table
- *  (lead 00:34): tile 1 is read in full, tiles 2 and 3 land 1.4 s apart. Each line of the cost sum has its full read time;
- *  the strip, the rate's date and the note under ₹1.22 land with the last line, so the 2 s rest follows them. */
-export const ITEMS: Item[] = lay(0, [
-  // the calm street comes up behind, dimmed (a shape; tile 1's drawing starts with it)
-  { id: 'street', kind: 'shape', dur: 0, words: '' },
-  // tile 1: a voice note travels from the phone along the line to the pin; the tile lands whole as it arrives
-  { id: 'pin', kind: 'row', table: 'tiles', dur: TILE_DUR, words: W.pin },
-  // tile 2: two bars grow in proportion, then the tile lands
-  { id: 'named', kind: 'row', table: 'tiles', dur: TILE_DUR, words: W.named },
-  // tile 3: the same, first come first served against the chief's plan
-  { id: 'fix', kind: 'row', table: 'tiles', dur: TILE_DUR, words: W.fix },
-  // cost line 1: thirty slips stream through the three marks into the ledger (a 900 ms travel inside the cue), then
-  // "30 test reports", "spend ledger" and its reading, "average 0.0132 USD", land together
-  { id: 'usd', kind: 'number', dur: 1600, words: `${W.reports} ${W.ledger} ${W.usd}` },
-  // cost line 2: 0.0132 × 92.48 = ₹1.22 per query, the largest figure on the screen
-  { id: 'inr', kind: 'number', dur: 800, words: W.inr },
-  // cost line 3 with the hold's small print: the month, the rate's date, the note under ₹1.22, the strip
-  { id: 'month', kind: 'number', dur: 700, words: [W.month, W.rate, W.under, W.basis].join(' ') },
-])
-
-export const AT: Record<string, number> = Object.fromEntries(ITEMS.map((x) => [x.id, x.at]))
-export const DUR: Record<string, number> = Object.fromEntries(ITEMS.map((x) => [x.id, x.dur]))
-
-/** The sheet: its length is the last arrival plus the 2 s rest (rounded up to 100 ms). */
-export const SHEET: CueSheet = {
-  id: 'result',
-  len: Math.ceil((lastOf(ITEMS) + 2000) / 100) * 100,
-  // the words as the rule reads them: signs are not words (bare), so paceOf agrees with pace.mjs before KIT matches it
-  cues: ITEMS.map(({ id: _id, gap: _gap, ...cue }) => ({ ...cue, words: bare(cue.words).replace(/\s+/g, " ").trim(), note: _id })),
+/** One part's block, in ms from the block's start: it comes on large (in), is held, goes back to its place (back), and
+ *  its line to the figure draws (line). The block ends 100 ms after the line lands. */
+export const PART = {
+  in: 450,
+  backAt: 1400, backDur: 650,
+  lineAt: 1850, lineDur: 300,
+  len: 2250,
 }
+
+/** The three parts in the order they land, each with its block id (loop.json) and its block's start. */
+export const PART_IDS = ['hear', 'think', 'speak'] as const
+export type PartId = (typeof PART_IDS)[number]
+export const BLOCK_OF: Record<PartId, string> = { hear: 'econ-hears', think: 'econ-thinks', speak: 'econ-speaks' }
+export const START: Record<PartId, number> = {
+  hear: FIGURE.end,
+  think: FIGURE.end + PART.len,
+  speak: FIGURE.end + 2 * PART.len,
+}
+
+export const BLOCKS: Block[] = [
+  { id: 'econ-figure', end: FIGURE.end },
+  ...PART_IDS.map((p) => ({ id: BLOCK_OF[p], end: START[p] + PART.len })),
+]
+export const LEN = BLOCKS[BLOCKS.length - 1].end

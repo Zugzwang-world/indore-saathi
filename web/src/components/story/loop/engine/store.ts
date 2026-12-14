@@ -31,17 +31,20 @@ export const CLOSING = 7
 export const FUTURE = CLOSING
 /** A press with more than this many ms of the step left (wall ms) lands on its end. */
 const LAND_MS = 500
-/** "Do it for me": how long each end frame stays up. */
-const HOLD_MS = 1200
+/** "Do it for me": how long each end frame stays up. B18: 43 short blocks where round 4 had 11 long steps; held a little
+ *  longer each so the chapter plays in about round 4's time (docs/polish/LOG.md has the measured figure). */
+const HOLD_MS = 1600
 const MAX_STEP = 64
 /** The ring's move between the thumbnail and the large loop, when a step does not say. */
 export const RING_MS = 900
 
 // ---- words: loop.json's beats[].steps[] (FIGS), read defensively ---------------------------------------------------------
 
-interface StepWords { id?: string; title?: string; line?: string; rate?: number; hold?: boolean }
+interface StepWords { id?: string; title?: string; line?: string; rate?: number; hold?: boolean; screen?: string; name?: string }
 interface BeatWords { title?: string; line?: string; rate?: number; steps?: StepWords[] }
-const W = words as unknown as { beats?: BeatWords[]; pace?: number }
+const W = words as unknown as { beats?: BeatWords[]; pace?: number; footer?: string }
+/** B18 (C99): where the model's footer line shows: 'history' (that screen only, the default), 'all' or 'none'. */
+export const FOOTER: 'history' | 'all' | 'none' = W.footer === 'all' || W.footer === 'none' ? W.footer : 'history'
 /** B16: loop.json's `pace`, one number that multiplies every step's rate on stage (0.85 plays the chapter 15% slower). */
 export const PACE = (() => { const p = Number(W.pace ?? 1); return p > 0 ? p : 1 })()
 
@@ -60,10 +63,37 @@ export const holdsAt = (at: number, step: number): boolean => stepWords(at, step
 const filled = (s: string) => {
   try { return fill(s) } catch { return s.replace(/\{\{(\w+)\}\}/g, '') }
 }
-/** The band's title: the step's own `title` (B16) over the beat's. */
-export const titleOf = (at: number, step = 0) => filled(stepWords(at, step).title ?? W.beats?.[at - 1]?.title ?? '')
-/** The step's line; a beat with no steps in loop.json yet shows its own line. */
-export const lineOf = (at: number, step = 0) => filled(stepWords(at, step).line ?? (step === 0 ? W.beats?.[at - 1]?.line ?? '' : ''))
+/** B18: the screen a step (one block, one press) belongs to: loop.json's `screen`, else the step's own id. */
+export const screenOf = (at: number, step: number): string => stepWords(at, step).screen ?? stepsOf(at)[step]?.id ?? `${at}.${step}`
+/** B18: the steps (blocks) of the screen that step `step` of beat `at` is on, in order. */
+export function screenSteps(at: number, step: number): number[] {
+  const n = stepsOf(at).length
+  if (!n) return []
+  const me = screenOf(at, step)
+  return Array.from({ length: n }, (_, i) => i).filter((i) => screenOf(at, i) === me)
+}
+/** B18: the screens of beat `at`, each as its steps in order. */
+export function screensOf(at: number): number[][] {
+  const out: number[][] = []
+  const n = stepsOf(at).length
+  for (let i = 0; i < n; i++) {
+    const last = out[out.length - 1]
+    if (last && screenOf(at, last[0]) === screenOf(at, i)) last.push(i)
+    else out.push([i])
+  }
+  return out
+}
+/** A field of the step, else of the first step of its screen that has it (B18: a screen's blocks share its title and line). */
+function screenWord(at: number, step: number, key: 'title' | 'line'): string | undefined {
+  const own = stepWords(at, step)[key]
+  if (own !== undefined) return own
+  for (const i of screenSteps(at, step)) { const w = stepWords(at, i)[key]; if (w !== undefined) return w }
+  return undefined
+}
+/** The band's title: the step's own `title` (B16), else its screen's, over the beat's. */
+export const titleOf = (at: number, step = 0) => filled(screenWord(at, step, 'title') ?? W.beats?.[at - 1]?.title ?? '')
+/** The step's line, else its screen's; a beat with no steps in loop.json yet shows its own line. */
+export const lineOf = (at: number, step = 0) => filled(screenWord(at, step, 'line') ?? (step === 0 ? W.beats?.[at - 1]?.line ?? '' : ''))
 /** Where step `step` of beat `at` starts and ends, in the beat's ms. */
 export function spanOf(at: number, step: number): [number, number] {
   const s = stepsOf(at)
@@ -298,6 +328,8 @@ export function ringQuiet(s: LoopSnap): number {
   const own = q ? q.k * ease((s.t - start - q.at) / (q.dur ?? 600)) : 0
   const before = s.step > 0 ? stepsOf(s.at)[s.step - 1] : s.at > 1 ? stepsOf(s.at - 1)[stepsOf(s.at - 1).length - 1] : undefined
   const was = before?.ring?.quiet?.k ?? 0
+  // B18: a screen's later blocks repeat its quiet; the same k as the block before holds still (no re-ease each press).
+  if (q && was === q.k) return q.k
   const out = was * (1 - ease((s.t - start) / QUIET_OUT))
   return Math.max(own, out)
 }

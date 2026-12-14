@@ -1,29 +1,29 @@
-// Beat 4's tree, as drawn (B15 TREE, kept by B16: "The tree stays as drawn: whole and faint, the true path lighting box by
-// box"). The bundle's first Sanitation tree (figs.tree.nodes, 29 nodes) laid out top-down: leaves in order, Yes on the
-// left and No on the right, a split over its two children; boxes for questions, flat bars for leaves, elbow lines. B16
-// moves it down under the taller strip and spaces the levels so each check's gauge sits level with its box.
-// Geometry only, and the faint tree; press 4 (one.tsx) lights the path. A picture of t.
+// Beat 4's tree, B18 (TREE; docs/briefs/B18-final-polish.md, the tree screen, R93, C109): tree 0 of the Sanitation model
+// (figs.tree.nodes, 29 boxes), whole, tidy and quiet. Laid out so nothing reads as placed at random: six levels at one equal
+// pitch; every leaf on the last level, evenly spaced, in order (Yes on the left, No on the right); every question box
+// centred over its two children, so each fork is symmetric; every fork's bar on one line per level. No number, no
+// threshold, no word inside it. Geometry and the quiet tree only; one.tsx lights tonight's path. A picture of t.
 import { memo } from 'react'
 import { alpha } from '../../art'
-import { round3 } from '../../data'
+import { round5 } from '../../data'
 import { C } from '../../engine/kit'
 import { figs, type FigNode } from '../../figs'
 
-// ---- the layout (safe-area units, 1600 x 900) ---------------------------------------------------------------------
-export const TREE_X = [48, 560] as const
-/** Level l's centre line: the strip above, five check levels 122 apart (a gauge's tick words above and its value under
- *  never meet the next gauge's), the leaf level (6) closer, at the foot. */
-export const LEVEL_Y = (l: number) => (l <= 5 ? 248 + (l - 1) * 122 : 248 + 4 * 122 + 78)
-/** The gauges' column: each check's gauge on its box's line. */
-export const GAUGE = { x: 720, w: 600 } as const
-/** Where a leader from a box on the path ends: just short of its gauge's value, which sits at the gauge's left end. */
-export const QX = GAUGE.x - 74
-export const BOX = { w: 30, h: 22 }, LEAF = { w: 24, h: 10 }
+// ---- the layout (safe-area units, 1600 x 900) ----------------------------------------------------------------------------
+export const TREE = { x0: 20, x1: 740, y0: 76, pitch: 154 } as const
+/** Level l's centre line (1 = the root, 6 = the leaves). */
+export const LEVEL_Y = (l: number) => TREE.y0 + (l - 1) * TREE.pitch
+export const LEAF_LEVEL = 6
+/** A question box, and a leaf (the end of a path). */
+export const BOX = { w: 48, h: 36, r: 8 } as const
+export const LEAF = { w: 22, h: 14, r: 5 } as const
 
 export const NODES = figs.tree.nodes
 const BY = new Map<number, FigNode>(NODES.map((n) => [n.id, n]))
+export const nodeOf = (id: number) => BY.get(id)
 export const isLeaf = (n: FigNode) => n.yes === undefined || n.no === undefined
-/** A tidy top-down tree: leaves take even slots in order, Yes on the left and No on the right; a split sits over its two. */
+
+/** Leaves take even slots in order (Yes before No); a box sits at the middle of its two children. */
 export const POS: Map<number, { x: number; y: number }> = (() => {
   const slot = new Map<number, number>()
   let k = 0
@@ -37,65 +37,56 @@ export const POS: Map<number, { x: number; y: number }> = (() => {
   }
   walk(NODES[0]?.id ?? 0)
   const span = Math.max(1, k - 1), out = new Map<number, { x: number; y: number }>()
-  for (const n of NODES) out.set(n.id, { x: TREE_X[0] + ((slot.get(n.id) ?? 0) / span) * (TREE_X[1] - TREE_X[0]), y: LEVEL_Y(n.level) })
+  for (const n of NODES) {
+    const level = isLeaf(n) ? LEAF_LEVEL : n.level
+    out.set(n.id, { x: TREE.x0 + ((slot.get(n.id) ?? 0) / span) * (TREE.x1 - TREE.x0), y: LEVEL_Y(level) })
+  }
   return out
 })()
-const half = (n?: FigNode) => (n && isLeaf(n) ? LEAF.h / 2 : BOX.h / 2)
-/** The elbow from a split to one child, and its length (for drawing it in). */
-export function elbow(p: FigNode, c: FigNode) {
-  const a = POS.get(p.id)!, b = POS.get(c.id)!
-  const y0 = a.y + half(p), y1 = b.y - half(c), ym = (a.y + b.y) / 2
-  return { d: `M${a.x.toFixed(1)} ${y0} V${ym} H${b.x.toFixed(1)} V${y1}`, len: ym - y0 + Math.abs(b.x - a.x) + (y1 - ym) }
+export const at = (id: number) => POS.get(id) ?? { x: 0, y: 0 }
+
+/** The bar under a box: half a pitch below its centre. */
+const barY = (p: FigNode) => at(p.id).y + TREE.pitch / 2
+const topOf = (n: FigNode) => at(n.id).y - (isLeaf(n) ? LEAF.h : BOX.h) / 2
+
+/** The taken branch from box p to its child c: down the stem, along the bar, down to c; and its length. */
+export function branch(p: FigNode, c: FigNode) {
+  const a = at(p.id), b = at(c.id)
+  const y0 = a.y + BOX.h / 2, ym = barY(p), y1 = topOf(c)
+  return { d: `M${a.x.toFixed(1)} ${y0} V${ym} H${b.x.toFixed(1)} V${y1}`, len: ym - y0 + Math.abs(b.x - a.x) + (y1 - ym), side: b.x >= a.x ? 1 : -1, stemX: a.x, barY: ym }
 }
-const EDGES = NODES.flatMap((n) => (isLeaf(n) ? [] : [n.yes!, n.no!].map((c) => ({ p: n, c: BY.get(c)! })).filter((e) => e.c)))
 
-/** The true path: each check's node and the node it goes to; then the leaf. */
-const STEPS = round3.path.steps
-export const PATH = STEPS.map((s, i) => ({ s, n: BY.get(s.node), next: BY.get(i + 1 < STEPS.length ? STEPS[i + 1].node : round3.path.leaf.node) }))
-export const LEAF_NODE = BY.get(round3.path.leaf.node)
+/** Tonight's path (round5.tree.path: the five question boxes, then the leaf). */
+export const PATH_IDS = round5.tree.path
+export const PATH = PATH_IDS.map((id) => BY.get(id)).filter((n): n is FigNode => !!n)
+export const LEAF_ID = round5.tree.leaf
 
-/**
- * The leader from a box on the path to its gauge. It leaves its own box at full amber for a short run (`stub`), then goes
- * on as a thin line (`d`). Straight when no other box stands between it and the gauge at its level; else it slants under
- * that level's boxes, runs to the gutter, and rises to the box's height. The leaf's neighbours sit too close for a run
- * from its side, so its leader leaves from its foot.
- */
-export const STUB = 14
-function hair(n: FigNode) {
-  const p = POS.get(n.id)!, leaf = isLeaf(n), x1 = QX, gx = QX - 34
-  const blocked = NODES.some((m) => m.id !== n.id && m.level === n.level && POS.get(m.id)!.x > p.x)
-  if (leaf && blocked) {
-    const y0 = p.y + LEAF.h / 2, y1 = y0 + STUB + 6
-    return { stub: `M${p.x} ${y0} V${y0 + STUB}`, d: `M${p.x} ${y0 + STUB} V${y1} H${gx - 18} L${gx} ${p.y} H${x1}`, len: 6 + (gx - 18 - p.x) + Math.hypot(18, y1 - p.y) + (x1 - gx) }
-  }
-  const x0 = p.x + (leaf ? LEAF.w : BOX.w) / 2 + 1.5, xs = x0 + STUB
-  if (!blocked) return { stub: `M${x0} ${p.y} H${xs}`, d: `M${xs} ${p.y} H${x1}`, len: x1 - xs }
-  const dy = 30, run = 12
-  return { stub: `M${x0} ${p.y} H${xs}`, d: `M${xs} ${p.y} L${xs + run} ${p.y + dy} H${gx - 18} L${gx} ${p.y} H${x1}`, len: Math.hypot(run, dy) + (gx - 18 - xs - run) + Math.hypot(18, dy) + (x1 - gx) }
-}
-/** One leader per check, then the leaf's. */
-export const HAIRS = [...PATH.map(({ n }) => n), LEAF_NODE].map((n) => (n ? hair(n) : null))
-/** The grey boxes a leader passes under (its level, right of the path) step back, so the leader reads as its own box's. */
-const UNDER = new Set(
-  [...PATH.map(({ n }) => n), LEAF_NODE].flatMap((n) => {
-    if (!n) return []
-    const x = POS.get(n.id)!.x
-    return NODES.filter((m) => m.id !== n.id && m.level === n.level && POS.get(m.id)!.x > x).map((m) => m.id)
-  }),
-)
-
-/** The faint tree, whole: drawn level by level up to `lv`, then still (memo: it never changes after). */
-export const FaintTree = memo(function FaintTree({ lv }: { lv: number }) {
+/** The quiet tree, whole: drawn in level by level as `lv` (0..6, fractional) grows, then still. */
+export const QuietTree = memo(function QuietTree({ lv }: { lv: number }) {
+  const stroke = alpha(C.fg, 0.24)
   return (
     <g>
-      {EDGES.map(({ p, c }) => (c.level <= lv ? <path key={`${p.id}-${c.id}`} d={elbow(p, c).d} fill="none" stroke={alpha(C.fg, 0.2)} strokeWidth={2} /> : null))}
       {NODES.map((n) => {
-        if (n.level > lv) return null
-        const q = POS.get(n.id)!, dim = UNDER.has(n.id) ? 0.4 : 1
+        if (isLeaf(n)) return null
+        const y = yes(n), no = nope(n)
+        if (!y || !no) return null
+        const k = Math.max(0, Math.min(1, lv - n.level + 0.5))
+        if (k <= 0) return null
+        const a = at(n.id), ay = at(y.id), an = at(no.id), ym = barY(n)
+        const d = `M${a.x.toFixed(1)} ${a.y + BOX.h / 2} V${ym} M${ay.x.toFixed(1)} ${ym} H${an.x.toFixed(1)} M${ay.x.toFixed(1)} ${ym} V${topOf(y)} M${an.x.toFixed(1)} ${ym} V${topOf(no)}`
+        return <path key={n.id} d={d} fill="none" stroke={stroke} strokeWidth={2.5} strokeLinecap="round" opacity={k} />
+      })}
+      {NODES.map((n) => {
+        const level = isLeaf(n) ? LEAF_LEVEL : n.level
+        const k = Math.max(0, Math.min(1, lv - level + 1))
+        if (k <= 0) return null
+        const q = at(n.id)
         return isLeaf(n)
-          ? <rect key={n.id} x={q.x - LEAF.w / 2} y={q.y - LEAF.h / 2} width={LEAF.w} height={LEAF.h} rx={2} fill={alpha(C.fg, 0.22 * dim)} />
-          : <rect key={n.id} x={q.x - BOX.w / 2} y={q.y - BOX.h / 2} width={BOX.w} height={BOX.h} rx={5} fill="#141017" stroke={alpha(C.fg, 0.3 * dim)} strokeWidth={2} />
+          ? <rect key={n.id} x={q.x - LEAF.w / 2} y={q.y - LEAF.h / 2} width={LEAF.w} height={LEAF.h} rx={LEAF.r} fill={alpha(C.fg, 0.26)} opacity={k} />
+          : <rect key={n.id} x={q.x - BOX.w / 2} y={q.y - BOX.h / 2} width={BOX.w} height={BOX.h} rx={BOX.r} fill="#1E1733" stroke={alpha(C.fg, 0.36)} strokeWidth={2} opacity={k} />
       })}
     </g>
   )
 })
+function yes(n: FigNode) { return n.yes === undefined ? undefined : BY.get(n.yes) }
+function nope(n: FigNode) { return n.no === undefined ? undefined : BY.get(n.no) }

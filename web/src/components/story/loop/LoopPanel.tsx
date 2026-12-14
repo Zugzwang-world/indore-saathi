@@ -22,7 +22,7 @@ import { ringBox } from './engine/flight'
 import {
   CLOSING, HANDOFF_MS, WORDS_OUT_MS, beatOf, handoffOf, holdLife, ringReact, preOf, PRE_AFTER_MS, closingDue, LifeHold, useLifeWhile, ringWords, ringYearsLit, ringQuiet, ringScale, ringStop, ringYears, yearsOf, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
   useLoopFact, useRingK, useRingMove,
-  holdsAt,
+  holdsAt, FOOTER, screenOf, screenSteps,
 } from './engine/store'
 import type { View } from './engine/kit'
 import { RING_STAGE } from './engine/types'
@@ -194,7 +194,9 @@ function Marks({ at }: { at: number }) {
   if (!b) return null
   const [start, end] = spanOf(at, s.step)
   const left = s.state === 'playing' && end > start ? Math.max(0, Math.min(1, (end - s.t) / (end - start))) : 0
-  const presses = b.steps.map((_, i) => i).filter((i) => holdsAt(at, i) || i === b.steps.length - 1)
+  // B18: the dots are the blocks of the screen on stage (one press each), not the whole beat's steps.
+  const mine = screenSteps(at, s.step)
+  const presses = mine.filter((i) => holdsAt(at, i) || i === mine[mine.length - 1])
   const cur = Math.max(0, presses.findIndex((p) => p >= s.step))
   return (
     <>
@@ -313,7 +315,7 @@ export default function LoopPanel(p: { head?: LoopHead }) {
     return (
       <div ref={setRoot} className="lp-root lp-narrow">
         {p.head && <Head head={p.head} />}
-        <p className="lp-sim">{MODEL_LABEL}</p>
+        {FOOTER !== 'none' && <p className="lp-sim">{MODEL_LABEL}</p>}
         <Posters />
         <div className="lp-narrow-future"><Future arrived={false} still /></div>
       </div>
@@ -374,7 +376,7 @@ export default function LoopPanel(p: { head?: LoopHead }) {
       )}
       <ClosingBox at={at} boxRef={futRef} again={again} reduced={reduced} />
       <FloatingRing thumb={thumb} large={large} at={at} own={own} />
-      <p className="lp-foot">{MODEL_LABEL}</p>
+      {(FOOTER === 'all' || (FOOTER === 'history' && beat && screenOf(at, step) === 'history')) && <p className="lp-foot">{MODEL_LABEL}</p>}
     </div>
   )
 }
@@ -393,8 +395,8 @@ function BandLine({ at, step }: { at: number; step: number }) {
   const p = prev.current
   return (
     <div className="lp-lines">
-      {p && <p className="lp-line lp-line-out" key={`o${p.step}`} aria-hidden="true">{lineOf(p.at, p.step)}</p>}
-      <p className="lp-line lp-line-in" key={`i${step}`}>{lineOf(at, step)}</p>
+      {p && lineOf(p.at, p.step) !== lineOf(at, step) && <p className="lp-line lp-line-out" key={`o${lineOf(p.at, p.step)}`} aria-hidden="true">{lineOf(p.at, p.step)}</p>}
+      <p className="lp-line lp-line-in" key={`i${lineOf(at, step)}`}>{lineOf(at, step)}</p>
     </div>
   )
 }

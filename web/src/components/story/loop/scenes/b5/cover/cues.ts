@@ -1,90 +1,58 @@
-// Press 7, "The crews" (B16 CREWS; beat 5 step 2): the cue sheet, written before the scene (C79). Every landing and every
-// travel in order, ms from the step's start at rate 1. The scene reads its times from here (one source); `paceOf(CUES)`
-// returns [] (KIT's rule, landing to landing: after words land, their read time; a table's first row its read time, later
-// rows 1.4 s; a travel carries and starts no read time; one thing at a time; the last arrival 2 s before the end).
-// The step opens on press 6's end frame: its rows, "Priority" and "expected × severity × open here" are carried, not new.
-// The crews' words come from round4.bins.crews (short, from, fix_s) and loop.json beat 5 (fix_tag, ahead, citizen), so a
-// change in the files moves the times with it. Budget (the lead, 00:28): at most 16 s at rate 1.
-import { round4, type CrewRow } from '../../../data'
-import { say } from '../../../figs'
-import { readMs, type Cue, type CueSheet } from '../../../kit/info'
+// "Crews go out before the complaints" (B18 SORT; docs/briefs/B18-final-polish.md, R97 [F]: "This gets created by the
+// motion of the first slide, and then the screen appears... And hence this become coherent"): the cue sheet, written before
+// the scene. One screen, three blocks, one press each (R99). Times are ms from the SCREEN's start at rate 1. At t = 0 the
+// scene draws the answers screen's end frame exactly (../answers/table.tsx at fold 0): nothing cut or redrawn.
+//
+//   crews-room     the sorted, red-marked table narrows to the left: the two answer columns fold away under the
+//                  priority, which slides left beside the places (each row keeps its product and its bar; the factors
+//                  leave); the column heads and Emergency's line leave with them; the city of lights comes in on the right,
+//                  the chief under it, "Crews simulated" at its foot. The band changes the title (loop.json).
+//   crews-ahead    the three crews placed ahead (round5.crews, not the citizen's) go out in order, each from the chief to
+//                  its place; as each lands, its row ticks: the task, the time, the hours to fix; a line runs from the row
+//                  to the crew. Then a gap opens under the last of them and "Placed ahead" lands with its bracket.
+//   crews-citizen  the citizen's crew goes out the same way to the food court; its row ticks; a gap opens under that row
+//                  and "A citizen reported" lands.
+import type { Block } from '../../../engine/parts'
+import { round5 } from '../../../data'
 
-const W = (k: string) => say(5, k)
+/** Block 1, in two moves so nothing passes over text (the press read): the two answers, the sums' factors, the questions,
+ *  the formula and Emergency fade in place (FADE_OUT); only then the priority slides left and the list narrows (FOLD). The
+ *  city of lights comes in on the right meanwhile. */
+export const FADE_OUT = { at: 0, dur: 400 }
+export const FOLD = { at: FADE_OUT.at + FADE_OUT.dur, dur: 750 }
+/** The city comes in once the sliding priorities have cleared its side (about two thirds into the slide), so nothing of the
+ *  list passes over it. */
+export const MAP_IN = { at: FOLD.at + Math.round(FOLD.dur * 0.7), dur: 700 }
+export const C1 = Math.max(FOLD.at + FOLD.dur, MAP_IN.at + MAP_IN.dur) + 200
 
-/** Press 6's end frame holds (carried whole; nothing new lands). */
-export const OPEN = 500
-/** The table makes room: the two answer columns fold away under the priority, which slides left beside the places (each
- *  row's sum carried, so the priority is seen to come from press 6's sums); the aside and "Called up tonight" leave; the
- *  dimmed rows light up again. At least 0.9 s (the lead, 00:41). */
-export const COMPACT = { at: OPEN, dur: 1000 }
-/** Then our slip goes back from Sanitation's raised hand to our row, and the arm comes down (one travel). */
-export const SLIP = { at: COMPACT.at + COMPACT.dur, dur: 900 }
-/** The city of lights arrives beside the list: each row's place lit as bright as its priority. */
-export const MAP_IN = { at: SLIP.at + SLIP.dur, dur: 700 }
-/** The sort: the rows fly into priority order, largest first, each keeping its bar. */
-export const SORT = { at: MAP_IN.at + MAP_IN.dur, dur: 1500 }
-
-/** One crew: it travels from the chief to its place (TRAVEL ms), then its row's tick and words land (LAND ms). */
+/** A crew travels from the chief to its place (TRAVEL), then its row's tick and words land (LAND); the route fades (FADE). */
 export const TRAVEL = 900
 export const LAND = 300
-/** The words a crew's row lands: the task, the time, the crew's tag (and, for the citizen's report, its label). */
-export const crewWords = (c: CrewRow): string =>
-  [c.short, c.from, tagOf(c), c.yours ? W('citizen') : ''].filter(Boolean).join(' ')
-/** The crew's tag in press 6's own question words ("Hours to fix?"): "7.2 h to fix". */
-export const tagOf = (c: CrewRow): string => `${c.fix_s} h ${W('fix_tag')}`
+export const FADE = 400
 
-const crews = round4.bins.crews
-/** The crews placed ahead of any complaint (every crew but the citizen's). */
-const ahead = crews.filter((c) => !c.yours)
+const crews = round5.crews
+const ahead = crews.map((c, i) => ({ c, i })).filter(({ c }) => !c.citizen)
+const citizen = crews.map((c, i) => ({ c, i })).filter(({ c }) => c.citizen)
 
-export interface CrewTimes { at: number; land: number; end: number; words: string }
-/** A later crew's row lands this long after the one before (the row rule's 1.4 s, and a breath for the presenter). */
-const ROW_GAP = 1600
-/** The probe steps t by 100 ms: a margin on the gaps that are exactly their read time. */
-const MARGIN = 100
-/** When each crew goes, in round4.bins.crews' order (C69). The rule counts landing to landing: a crew may set out while
- *  the row before is read, and its row lands once that read time is over. The first row has its full read time; the next
- *  crews placed ahead follow the row rule; "Placed ahead" lands after the last of them; the citizen's crew last. */
-export const CREW_T: CrewTimes[] = []
-let aheadAt = 0
-crews.forEach((c, i) => {
-  const words = crewWords(c)
-  let end: number
-  if (i === 0) end = SORT.at + SORT.dur + TRAVEL + LAND
-  else {
-    const prev = CREW_T[i - 1]
-    if (!crews[i - 1].yours && c.yours) {
-      aheadAt = prev.end + ROW_GAP - LAND
-      end = aheadAt + LAND + readMs(W('ahead')) + MARGIN
-    } else end = prev.end + (i === 1 ? readMs(prev.words) + MARGIN : ROW_GAP)
-  }
-  const at = end - TRAVEL - LAND
-  CREW_T.push({ at, land: at + TRAVEL, end, words })
-})
-/** The thin line under the last crew placed ahead, and its label (when no crew is the citizen's: after the last crew). */
-export const AHEAD = { at: aheadAt || CREW_T[CREW_T.length - 1].end + ROW_GAP - LAND, dur: LAND, n: ahead.length, words: W('ahead') }
+/** Block 2: the crews placed ahead, 450 ms apart. */
+const STAGGER = 450
+export interface CrewTime { at: number; land: number }
+export const CREW_T: CrewTime[] = crews.map(() => ({ at: Number.POSITIVE_INFINITY, land: Number.POSITIVE_INFINITY }))
+ahead.forEach(({ i }, j) => { const at = C1 + 100 + STAGGER * j; CREW_T[i] = { at, land: at + TRAVEL } })
+const lastAheadLand = ahead.length ? Math.max(...ahead.map(({ i }) => CREW_T[i].land)) : C1
+/** "Placed ahead": the gap under the last crew placed ahead opens, then the bracket and the label land. */
+export const AHEAD = { gap: { at: lastAheadLand, dur: 400 }, at: lastAheadLand + 100, dur: LAND }
+export const C2 = Math.max(lastAheadLand + Math.max(LAND, FADE), AHEAD.at + AHEAD.dur, AHEAD.gap.at + AHEAD.gap.dur) + 200
 
-const lastEnd = Math.max(CREW_T[CREW_T.length - 1].end, AHEAD.at + AHEAD.dur)
-/** The step's length: the last arrival, then 2 s of rest before the hold. */
-export const LEN = Math.ceil((lastEnd + 2000) / 100) * 100
+/** Block 3: the citizen's crew; the gap under its row and "A citizen reported". */
+citizen.forEach(({ i }, j) => { const at = C2 + 100 + STAGGER * j; CREW_T[i] = { at, land: at + TRAVEL } })
+const citizenLand = citizen.length ? Math.max(...citizen.map(({ i }) => CREW_T[i].land)) : C2
+export const CITIZEN = { gap: { at: citizenLand, dur: 400 }, at: citizenLand + 100, dur: LAND }
+export const C3 = Math.max(citizenLand + Math.max(LAND, FADE), CITIZEN.at + CITIZEN.dur, CITIZEN.gap.at + CITIZEN.gap.dur) + 200
 
-export const CUES: CueSheet = {
-  id: 'crews',
-  len: LEN,
-  cues: ([
-    { at: COMPACT.at, dur: COMPACT.dur, words: '', kind: 'travel', note: 'the table makes room: the answers fold under the priority, which slides beside the places' },
-    { at: SLIP.at, dur: SLIP.dur, words: '', kind: 'travel', note: "our slip goes back from Sanitation's hand to our row" },
-    { at: MAP_IN.at, dur: MAP_IN.dur, words: '', kind: 'shape', note: 'the city of lights beside the list, each place as bright as its priority' },
-    { at: SORT.at, dur: SORT.dur, words: '', kind: 'travel', note: 'the rows fly into priority order, each keeping its bar' },
-    ...CREW_T.map((c, i): Cue => ({
-      at: c.at, dur: TRAVEL + LAND, words: c.words, kind: 'row', table: 'crews',
-      note: `crew ${i + 1}: from the chief to ${crews[i].place} (${TRAVEL} ms travel), then its row's tick and words`,
-    })),
-    ...(aheadAt ? [{ at: AHEAD.at, dur: AHEAD.dur, words: AHEAD.words, kind: 'text' as const, note: 'the thin line under the crews placed ahead' }] : []),
-    { at: MAP_IN.at, dur: MAP_IN.dur, words: W('crews_label'), kind: 'text', off: true, note: 'the honest label, quiet, with the map (not read as it lands)' },
-  ] as Cue[]).sort((a, b) => a.at - b.at),
-}
-
-/** The step's storyboard moments and the frame its figure has landed. */
-export const KEYS = [SORT.at + SORT.dur, CREW_T[Math.min(1, CREW_T.length - 1)].end, LEN]
-export const FIGURE_AT = lastEnd
+export const BLOCKS: Block[] = [
+  { id: 'crews-room', end: C1 },
+  { id: 'crews-ahead', end: C2 },
+  { id: 'crews-citizen', end: C3 },
+]
+export const LEN = C3

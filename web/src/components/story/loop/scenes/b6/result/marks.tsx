@@ -106,3 +106,19 @@ export function Ledger({ x, y, s = 1, o = 1, lit = 0, fill = 0, color = C.accent
     </g>
   )
 }
+
+/** B18 ECON: understands and replies. A speech bubble with three dots of a reply being written. Centre (x, y). */
+export function Bubble({ x, y, s = 1, o = 1, lit = 0, color = C.accent }: M): ReactElement | null {
+  if (o <= 0) return null
+  const c = ink(lit, color)
+  const w = 52 * s, h = 36 * s
+  const l = x - w / 2, tp = y - h / 2 - 4 * s
+  return (
+    <g opacity={o}>
+      {glow(x, y, 40 * s, lit, color)}
+      <path d={`M${l + 8 * s} ${tp} H${l + w - 8 * s} Q${l + w} ${tp} ${l + w} ${tp + 8 * s} V${tp + h - 8 * s} Q${l + w} ${tp + h} ${l + w - 8 * s} ${tp + h} H${l + 20 * s} L${l + 8 * s} ${tp + h + 10 * s} V${tp + h} Q${l} ${tp + h} ${l} ${tp + h - 8 * s} V${tp + 8 * s} Q${l} ${tp} ${l + 8 * s} ${tp} Z`}
+        fill={lit > 0.5 ? alpha(color, 0.4) : 'none'} stroke={c} strokeWidth={3} strokeLinejoin="round" />
+      {[-1, 0, 1].map((i) => <rect key={i} x={x + i * 13 * s - 3.5 * s} y={tp + h / 2 - 3.5 * s} width={7 * s} height={7 * s} rx={3.5 * s} fill={c} />)}
+    </g>
+  )
+}

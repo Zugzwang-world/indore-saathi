@@ -805,7 +805,7 @@ def verify_round3(disk: dict, model: dict, words3: dict) -> list[str]:
     # 3. tonight
     tn = disk["history"]["tonight"]
     want = {"date": disk["summit"]["evening"]["date"], "time": rep0["at"], "slot": rep0["slot"], "place_id": rep0["place_id"],
-            "week": int(row["c7"]["before"]), "monsoon": bool(row["monsoon"]["x"]), "rain_1d": bool(row["rain_1d"]["x"]), "night": None,
+            "week": int(row["c7"]["x"]), "monsoon": bool(row["monsoon"]["x"]), "rain_1d": bool(row["rain_1d"]["x"]), "night": None,
             "event": SIZE_WORD.get(int(disk["summit"]["evening"]["size"])) if row["event"]["x"] else None}
     for r_ in disk["summit"]["reports"]:  # the crowd is written as a word, never as a number that reads as people
         c_ = next(c for c in r_["row"] if c["key"] == "crowd")
@@ -872,14 +872,8 @@ def sum_words(e: float, sev: int, factor: float, prio: float, de: int, dp: int) 
     return w if ok else None
 
 
-def pick_precision(rows: list[tuple[float, int, float, float]], des=(2, 3, 4), dps=(1, 2)) -> tuple[int, int]:
-    """The first (expected decimals, priority decimals) at which every row's sum multiplies out (priority's first: the brief
-    names one decimal on presses 6 and 7 and two on press 5)."""
-    for dp in dps:
-        for de in des:
-            if all(sum_words(*r, de, dp) for r in rows):
-                return de, dp
-    sys.exit(f"figs: no precision makes these sums multiply out: {rows}")
+# B18 (C101): one written form for every figure, on every screen; no screen picks its own precision (pick_precision went).
+DE, DF, DP, DH, DR = 3, 1, 2, 1, 2  # reports expected, open-here factor, priority, hours to fix, rupees
 
 
 def round4_block(room: dict, numbers: dict, ev: dict, agent_order: list[str], words: dict, path: dict,
@@ -897,8 +891,7 @@ def round4_block(room: dict, numbers: dict, ev: dict, agent_order: list[str], wo
     cb, ca = B["cell"]["before"], B["cell"]["after"]
 
     # press 5's two sums: the priority to two decimals (as the list writes it), the expected count as few decimals as work
-    de5, dp5 = pick_precision([(cb["expected"], cb["severity"], cb["factor"], cb["priority"]),
-                               (ca["expected"], ca["severity"], ca["factor"], ca["priority"])], des=(2, 3, 4), dps=(2,))
+    de5, dp5 = DE, DP
     sums = {"before": sum_words(cb["expected"], cb["severity"], cb["factor"], cb["priority"], de5, dp5),
             "after": sum_words(ca["expected"], ca["severity"], ca["factor"], ca["priority"], de5, dp5)}
     log.append(f"press 5: expected at {de5} decimals, priority at {dp5}: {sums['before']} and {sums['after']}")
@@ -908,7 +901,7 @@ def round4_block(room: dict, numbers: dict, ev: dict, agent_order: list[str], wo
         "severity": ca["severity"], "open": {"before": cb["open"], "after": ca["open"]},
         "factor": {"before": cb["factor"], "after": ca["factor"]}, "priority": {"before": cb["priority"], "after": ca["priority"]},
         "rank": {"before": cb["rank"], "after": ca["rank"]},
-        "s": {"expected": {"before": dstr(cb["expected"], 2), "after": dstr(ca["expected"], 2)},
+        "s": {"expected": {"before": dstr(cb["expected"], DE), "after": dstr(ca["expected"], DE)},
               "fix_h": {"before": dstr(cb["fix_h"], 1), "after": dstr(ca["fix_h"], 1)},
               "priority": {"before": dstr(cb["priority"], dp5), "after": dstr(ca["priority"], dp5)},
               "factor": {"before": dstr(cb["factor"], 1), "after": dstr(ca["factor"], 1)},
@@ -941,7 +934,9 @@ def round4_block(room: dict, numbers: dict, ev: dict, agent_order: list[str], wo
         if a == ca["agent"] and c["key"] != B["ours"]:
             order.append(ca)
     rows6 = [(c["expected"], c["severity"], c["factor"], c["priority"]) for c in order]
-    de6, dp6 = pick_precision(rows6, des=(2, 3), dps=(1, 2))
+    de6, dp6 = DE, DP
+    if not all(sum_words(*r, de6, dp6) for r in rows6):
+        sys.exit(f"figs: a press 6 sum does not multiply out at the one written form (C101): {rows6}")
     log.append(f"press 6: expected at {de6} decimals, priority at {dp6}")
     top3 = sorted(order, key=lambda c: (-c["priority"], c["key"]))[:3]
     answers = []
@@ -972,7 +967,7 @@ def round4_block(room: dict, numbers: dict, ev: dict, agent_order: list[str], wo
         sys.exit(f"figs: PARITY FAIL: the fourth crew is not the food court's with the citizen's report: {crews}")
     log.append("crews: " + " | ".join(f"{c['short']} at {c['place']} from {c['from']} (#{c['rank']}, fix {c['fix_s']} h){' yours' if c['yours'] else ''}" for c in crews))
 
-    counts = [{"key": c["key"], "name": b4[f"count_{c['key']}"], "before": int(c["before"]), "after": int(c["after"])} for c in B["counts"]]
+    counts = [{"key": c["key"], "name": b4.get(f"count_{c['key']}", ""), "before": int(c["before"]), "after": int(c["after"])} for c in B["counts"]]
     doubt = None
     if B.get("doubt"):
         p = float(B["doubt"]["p_false"])
@@ -1000,17 +995,17 @@ def round4_block(room: dict, numbers: dict, ev: dict, agent_order: list[str], wo
     n = numbers
     tiles = [
         {"id": "pin", "keys": ["TIME_TO_PIN_MEDIAN_S", "BENCH_N"], "figure": f"{n['TIME_TO_PIN_MEDIAN_S']} s",
-         "label": b6["tile_pin"], "origin": tmpl(b6["tile_pin_origin"]), "mark": "Measured"},
+         "label": b6.get("tile_pin", ""), "origin": tmpl(b6.get("tile_pin_origin", "")), "mark": "Measured"},
         {"id": "named", "keys": ["MODEL_DAY90_HITS_N", "MODEL_DAY90_BASELINE_HITS_N", "MODEL_DAY90_HITS_M", "MODEL_TEST_DAYS"],
          "figure": f"{n['MODEL_DAY90_HITS_N']} against {n['MODEL_DAY90_BASELINE_HITS_N']}",
          "pair": [n["MODEL_DAY90_HITS_N"], n["MODEL_DAY90_BASELINE_HITS_N"]],
          "values": [int(n["MODEL_DAY90_HITS_N"]), int(n["MODEL_DAY90_BASELINE_HITS_N"])],
-         "label": b6["tile_named"], "origin": tmpl(b6["tile_named_origin"]), "mark": "Simulated"},
+         "label": b6.get("tile_named", ""), "origin": tmpl(b6.get("tile_named_origin", "")), "mark": "Simulated"},
         {"id": "fix", "keys": ["REPLAY_DAY90_FCFS_TTF_H", "REPLAY_DAY90_CHIEF_TTF_H", "REPLAY_TEST_DAYS", "REPLAY_CREWS_N"],
          "figure": f"{n['REPLAY_DAY90_FCFS_TTF_H']} h → {n['REPLAY_DAY90_CHIEF_TTF_H']} h",
          "pair": [f"{n['REPLAY_DAY90_FCFS_TTF_H']} h", f"{n['REPLAY_DAY90_CHIEF_TTF_H']} h"],
          "values": [float(n["REPLAY_DAY90_FCFS_TTF_H"]), float(n["REPLAY_DAY90_CHIEF_TTF_H"])],
-         "label": b6["tile_fix"], "origin": tmpl(b6["tile_fix_origin"]), "mark": "Simulated"},
+         "label": b6.get("tile_fix", ""), "origin": tmpl(b6.get("tile_fix_origin", "")), "mark": "Simulated"},
     ]
     h = ev["history"]
     basis = {"days": int(n["MODEL_HISTORY_DAYS"]), "places": int(n["MODEL_PLACES_N"]), "reports": int(n["MODEL_REPORTS_N"])}
@@ -1060,6 +1055,452 @@ def round4_block(room: dict, numbers: dict, ev: dict, agent_order: list[str], wo
         "result": {"tiles": tiles, "basis": basis, "cost": cost},
     }
     return block, log, new_keys
+
+
+# ---- B18 (docs/briefs/B18-final-polish.md, "Data and words", C100 to C114, appendix B): `round5`, the one room for the tree,
+# the list, the answers and the crews (C102: the summit on the calendar, the bins report alone), the loop's five cards and
+# the economics. Every figure is written here once, in the one form of C101, and carried as a string (`s`); a scene draws
+# the string and never formats a number. Folded in from docs/briefs/B18/rows_read.mjs through room.mjs's `bins`.
+COST_SPLIT = CONTENT / "cost_split.json"
+BCC_PART = {"bcc-food-court": "part_food_court", "bcc-parking-road": "part_parking_road", "bcc-gate-2": "part_gate_2", "bcc": None}
+# The tech behind each part of one query, as /api/health's `models` names it (web/api/health.ts): stt, understand, reply,
+# tts_live. In the fallback (no measurement) they are read from the code that sets them (DECISIONS 246: the voice runs
+# through fal, so Scribe v2).
+PARTS = [("hear", ["stt"]), ("think", ["understand", "reply"]), ("speak", ["tts_live"])]
+
+
+def weekday_of(iso: str) -> str:
+    return DOW[date.fromisoformat(iso).weekday()]
+
+
+def models_in_code() -> dict:
+    claude = re.search(r"CLAUDE_MODEL\s*=\s*'([^']+)'", (ROOT / "web/server/claude.ts").read_text())
+    stt = re.search(r"STT_MODEL\s*=\s*VIA_FAL\s*\?\s*'([^']+)'", (ROOT / "web/server/eleven.ts").read_text())
+    voice = load(CONTENT / "voice.json")
+    if not (claude and stt and voice.get("model_live")):
+        sys.exit("figs: the models could not be read from web/server/claude.ts, eleven.ts and web/content/voice.json")
+    return {"understand": claude.group(1), "reply": claude.group(1), "stt": stt.group(1), "tts_live": voice["model_live"]}
+
+
+def split_paise(total_s: str, parts: list[Decimal]) -> list[str]:
+    """Largest-remainder rounding to the paisa: the parts add up to the figure as written; no part moves by more than one
+    paisa from its own rounding (refused otherwise)."""
+    tot = int(Decimal(total_s) * 100)
+    floor = [int((p * 100).to_integral_value(rounding="ROUND_FLOOR")) for p in parts]
+    rem = sorted(range(len(parts)), key=lambda i: -((parts[i] * 100) - floor[i]))
+    left = tot - sum(floor)
+    if not 0 <= left <= len(parts):
+        sys.exit(f"figs: the parts {parts} cannot add up to ₹{total_s} to the paisa")
+    got = floor[:]
+    for i in rem[:left]:
+        got[i] += 1
+    for i, p in enumerate(parts):
+        if abs(got[i] - int((p * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP))) > 1:
+            sys.exit(f"figs: part {i} moves by more than one paisa ({p} -> {got[i]})")
+    return [f"{g // 100}.{g % 100:02d}" for g in got]
+
+
+def cost_block(numbers: dict, log: list[str]) -> tuple[dict, dict]:
+    """The economics (C106, C107): tonight's measurement (web/content/cost_split.json, COST's) at the stage's rate, or the
+    fallback: ₹1.22 and 2.6 s from numbers.json, the three parts named with their tech and no amounts."""
+    rate = numbers.get("COST_USD_INR_RATE_STAGE")
+    rate_date = numbers.get("COST_USD_INR_RATE_STAGE_DATE")
+    if not rate or not rate_date:
+        sys.exit("figs: numbers.json has no COST_USD_INR_RATE_STAGE (run uv run scripts/deck/cost.py)")
+    rate_s = dstr(float(rate), 2)
+    date_short = " ".join(rate_date.split()[:2])  # "13 Dec 2026" -> "13 Dec"
+    split = load(COST_SPLIT) if COST_SPLIT.is_file() else None
+    why = "no web/content/cost_split.json" if split is None else (None if split.get("ok") is True else f"cost_split.json is not ok: {split.get('reason', split.get('why', '?'))}")
+    models = (split or {}).get("models") or models_in_code()
+    parts_out = [{"id": pid, "models": [models.get(k) for k in ks], "model": models.get(ks[0])} for pid, ks in PARTS]
+    if why is None:
+        # cost_split.json (scripts/bench/cost_split.py, COST, 13 Dec 22:51): per_report_usd {claude, hears, speaks, total},
+        # count, time_to_pin.median_s, models
+        pr = split.get("per_report_usd") or split.get("per_report") or {}
+        get = lambda *ks: next((pr[k] for k in ks if pr.get(k) is not None), None)  # noqa: E731
+        usd = {"hear": get("hears", "hears_usd", "hear_usd"), "think": get("claude", "claude_usd"), "speak": get("speaks", "speaks_usd", "speak_usd")}
+        total = get("total", "total_usd")
+        n = split.get("count") or split.get("n")
+        tp = split.get("time_to_pin") or {}
+        pin = tp.get("median_s") if isinstance(tp, dict) else None
+        pin = pin if pin is not None else (tp.get("median_ms") / 1000 if isinstance(tp, dict) and tp.get("median_ms") else split.get("time_to_pin_median_s"))
+        if None in usd.values() or total is None or not n or pin is None:
+            # "ok": true with a field this script cannot read is a contract break, never a quiet fallback
+            sys.exit(f"figs: cost_split.json is ok but lacks per_report_usd.hears, claude, speaks, total, count or "
+                     f"time_to_pin.median_s: per_report_usd has {sorted(pr)}, the file {sorted(split)}")
+        if abs(sum(float(v) for v in usd.values()) - float(total)) > 1e-6:
+            sys.exit(f"figs: cost_split.json's parts {usd} do not add up to its total {total}")
+    if why is None:
+        rate_full = Decimal(str(rate))
+        inr_s = dstr(Decimal(repr(float(total))) * rate_full, DR)  # the figure: the measured USD at the stage's rate, to the paisa
+        # The sum on screen, "U USD × 92.70 ₹ per USD", must multiply out to the figure as written: U takes the fewest
+        # decimals (4 to 6) that do (C101's rupees two decimals; the USD as few as work)
+        usd_s = next((u for u in (dstr(float(total), d) for d in (4, 5, 6)) if multiplies([u, rate_s], inr_s)), None)
+        if usd_s is None:
+            sys.exit(f"figs: no written form of {total} USD × {rate_s} gives ₹{inr_s}")
+        if len(usd_s.split(".")[1]) > 4:
+            log.append(f"cost: the USD is written {usd_s}: at four decimals {dstr(float(total), 4)} × {rate_s} would give "
+                       f"₹{dstr(Decimal(dstr(float(total), 4)) * Decimal(rate_s), DR)}, not ₹{inr_s}")
+        raw_parts = [Decimal(repr(float(usd[p]))) * rate_full for p, _ in PARTS]
+        parts_inr = split_paise(inr_s, raw_parts)
+        for (pid, _), raw, got in zip(PARTS, raw_parts, parts_inr):
+            own = str(raw.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+            if own != got:
+                log.append(f"cost: part {pid} moved one paisa by largest remainder: {own} -> {got}")
+        for po, s_ in zip(parts_out, parts_inr):
+            po["usd"] = float(usd[po["id"]])
+            po["s"] = s_
+        pin_s = dstr(float(pin), 1)
+        cost = {"measured": True, "date": split.get("date"), "n": int(n), "usd": float(total), "rate": float(rate),
+                "s": {"per_query": inr_s, "usd": usd_s, "rate": rate_s, "rate_date": date_short, "n": str(int(n)), "to_pin": pin_s},
+                "parts": parts_out}
+        log.append(f"cost: measured {split.get('date')}: {total} USD × {rate} = ₹{inr_s}; on screen {usd_s} USD × {rate_s} = ₹{inr_s} = "
+                   + " + ".join(f"{p['id']} {p['s']}" for p in parts_out) + f"; to pin {pin_s} s")
+    else:
+        usd_s, n = numbers["COST_PER_REPORT_USD"], numbers["BENCH_N"]
+        inr_s = dstr(Decimal(usd_s) * Decimal(rate_s), DR)
+        if not multiplies([usd_s, rate_s], inr_s):
+            sys.exit(f"figs: {usd_s} × {rate_s} does not give ₹{inr_s}")
+        for po in parts_out:
+            po["s"] = None
+        cost = {"measured": False, "why": why, "n": int(n), "usd": float(usd_s), "rate": float(rate),
+                "s": {"per_query": inr_s, "usd": usd_s, "rate": rate_s, "rate_date": date_short, "n": str(n), "to_pin": numbers["TIME_TO_PIN_MEDIAN_S"]},
+                "parts": parts_out}
+        log.append(f"cost: fallback (C106: {why}): {usd_s} USD × {rate_s} = ₹{inr_s}; parts named, no amounts; to pin {numbers['TIME_TO_PIN_MEDIAN_S']} s")
+    keys = {"COST_STAGE_INR": cost["s"]["per_query"], "COST_STAGE_USD": cost["s"]["usd"], "COST_STAGE_RATE": rate_s,
+            "COST_STAGE_RATE_DATE": date_short, "COST_STAGE_N": cost["s"]["n"], "COST_STAGE_TO_PIN_S": cost["s"]["to_pin"]}
+    return cost, keys
+
+
+def round5_block(room: dict, numbers: dict, agents: dict, words: dict, path: dict, bins_report: dict, samples: list[dict],
+                 tonight_row: dict, n_trees: int) -> tuple[dict, list[str], dict]:
+    B = room["bins"]
+    log: list[str] = []
+    if not B["parity"]["rank_ok"]:
+        sys.exit(f"figs: PARITY FAIL: the list ranks our cell {B['parity']['rank']['list']}, computeForecast {B['parity']['rank']['forecast']}")
+    mode = str(words.get("bcc_rows") or (words.get("stage") or {}).get("bcc_rows") or "model_top")
+    if mode not in ("model_top", "three_queries"):
+        sys.exit(f"figs: loop.json bcc_rows is {mode!r}: model_top or three_queries")
+    names = words.get("place_names") or (words.get("stage") or {}).get("place_names") or {}
+    rows_agents = [a for a in agents["agents"] if a["id"] != "emergency"]
+    order = [a["id"] for a in agents["agents"]]
+    bcc = set(B["bcc_places"])
+    ca, cb = B["cell"]["after"], B["cell"]["before"]
+    labels5 = words["beats"][4]["labels"]
+
+    def written(c: dict) -> dict:
+        w = sum_words(c["expected"], c["severity"], c["factor"], c["priority"], DE, DP)
+        if w is None:
+            sys.exit(f"figs: {c['key']} does not multiply out at the one written form (C101)")
+        return w
+
+    def row(c: dict) -> dict:
+        w = written(c)
+        centre = c["place_id"] in bcc
+        part_key = BCC_PART.get(c["place_id"]) if centre else None
+        nm = names.get(c["place_id"]) if isinstance(names.get(c["place_id"]), str) else None
+        r = {"key": c["key"], "agent": c["agent"], "place_id": c["place_id"], "place": c["place"], "slot": c["slot"],
+             "hours": hours(c["slot"]), "centre": centre, "name": nm or ("Brilliant Convention Centre" if centre and not names else c["place"]),
+             "part_key": part_key, "rank": c["rank"], "expected": c["expected"], "fix_h": c["fix_h"], "severity": c["severity"],
+             "open": c["open"], "factor": c["factor"], "priority": c["priority"],
+             "s": {**w, "fix_h": dstr(c["fix_h"], DH), "open": str(int(c["open"])), "rank": thousands(c["rank"]),
+                   "sum": f"{w['expected']} × {w['severity']} × {w['factor']} = {w['priority']}"}}
+        if centre and names.get(part_key or ""):
+            r["part"] = names[part_key]
+        elif centre and part_key:
+            r["part"] = (words.get("stage") or {}).get(part_key) or {"part_food_court": "food court", "part_parking_road": "parking road", "part_gate_2": "Gate 2"}[part_key]
+        if c["key"] == B["ours"]:
+            r["ours"] = True
+        return r
+
+    # the rows, before the sort: department order (agents.json's), a centre row under its department's own top row (C100)
+    tops, bt = B["top"], B["bcc_top"]
+    picked: list[dict] = []
+    for a in [x["id"] for x in rows_agents]:
+        t = tops[a]
+        extra = []
+        if a == ca["agent"]:
+            extra.append(ca)
+        if a in ("women_safety", "traffic"):
+            extra.append(bt[a])
+        if mode == "three_queries" and t["place_id"] in bcc and t["key"] != B["ours"] and a not in ("women_safety", "traffic"):
+            t = None  # the Event ops row at the centre leaves (his words, literally)
+        for c in ([t] if t else []) + extra:
+            if c and all(c["key"] != p["key"] for p in picked):
+                picked.append(c)
+    rows = [row(c) for c in picked]
+    srt = sorted(rows, key=lambda r: (-r["priority"], r["key"]))
+    sorted_keys = [r["key"] for r in srt]
+    for i, r in enumerate(srt):
+        r["at"] = i  # its place after the sort (0 is the top)
+    log.append(f"rows ({mode}): " + " | ".join(f"{r['s']['sum']} {r['agent']} {r['place']}{' RED' if r['centre'] else ''} #{r['rank']}" for r in srt))
+
+    # our cell, its two sums and the note (C, appendix A: "(0.36 before the report: up 24 places, rank 69 → 45)")
+    wb, wa = written(cb), written(ca)
+    ours = {"key": B["ours"], "agent": ca["agent"], "place_id": ca["place_id"], "place": ca["place"], "slot": ca["slot"], "hours": hours(ca["slot"]),
+            "expected": {"before": cb["expected"], "after": ca["expected"]}, "priority": {"before": cb["priority"], "after": ca["priority"]},
+            "rank": {"before": cb["rank"], "after": ca["rank"], "of": B["rows"]},
+            "s": {"expected": {"before": wb["expected"], "after": wa["expected"]}, "severity": wa["severity"],
+                  "factor": {"before": wb["factor"], "after": wa["factor"]}, "priority": {"before": wb["priority"], "after": wa["priority"]},
+                  "fix_h": {"before": dstr(cb["fix_h"], DH), "after": dstr(ca["fix_h"], DH)},
+                  "open": {"before": str(int(cb["open"])), "after": str(int(ca["open"]))},
+                  "rank": {"before": str(cb["rank"]), "after": str(ca["rank"]), "of": thousands(B["rows"])},
+                  "sum": {"before": f"{wb['expected']} × {wb['severity']} × {wb['factor']} = {wb['priority']}",
+                          "after": f"{wa['expected']} × {wa['severity']} × {wa['factor']} = {wa['priority']}"}}}
+    up = cb["rank"] - ca["rank"]
+    note = {"priority_before": cb["priority"], "rank_before": cb["rank"], "rank_after": ca["rank"], "places_up": up,
+            "s": {"priority_before": wb["priority"], "rank_before": str(cb["rank"]), "rank_after": str(ca["rank"]), "places_up": str(up)}}
+
+    # the severity branch (C103): all eight, most severe first, ties in agents.json's order; icon and colour read from it
+    sev = {a: int(v) for a, v in B["severity"].items()}
+    severity_of = []
+    for a in sorted(agents["agents"], key=lambda x: (-sev.get(x["id"], 2), order.index(x["id"]))):
+        severity_of.append({"agent": a["id"], "name": a["name_en"], "icon": a["icon"], "color": a["color"],
+                            "severity": sev.get(a["id"], 2), "s": str(sev.get(a["id"], 2)),
+                            **({"officials_only": True} if a["id"] == "emergency" else {}),
+                            **({"ours": True} if a["id"] == ca["agent"] else {})})
+
+    # the crews: computeForecast's own four decisions (parity 2: the citizen's crew is the product's fourth)
+    crews = []
+    for d in B["decisions"]:
+        short = SHORT[d["agent"]]
+        bad = [w for w in re.findall(r"[a-z]+", short.lower()) if w not in d["what"].lower()]
+        if bad:
+            sys.exit(f"figs: crew short {short!r} is not cut from {d['what']!r}")
+        centre = d["place_id"] in bcc
+        rk = next((r for r in rows if r["rank"] == d["rank"] and r["agent"] == d["agent"]), None)
+        crews.append({"agent": d["agent"], "place_id": d["place_id"], "place": d["place"], "centre": centre,
+                      "part_key": BCC_PART.get(d["place_id"]) if centre else None, "slot": d["slot"], "what": d["what"],
+                      "short": short, "from": d["from"], "crew": d["crew"], "unit": d["unit"], "yours": bool(d["yours"]),
+                      "rank": d["rank"], "row": rk["key"] if rk else None,
+                      "show": not (mode == "three_queries" and rk is None),
+                      "s": {"rank": thousands(d["rank"]), "fix_h": dstr(d["fix_h"], DH) if d["fix_h"] is not None else "",
+                            "crew": str(d["crew"])}})
+    if len(crews) != 4 or crews[3]["place_id"] != ca["place_id"] or not crews[3]["yours"] or any(c["yours"] for c in crews[:3]):
+        sys.exit(f"figs: PARITY FAIL: the fourth crew is not the food court's with the citizen's report: {crews}")
+    log.append("crews: " + " | ".join(f"{c['short']} at {c['place']} from {c['from']} #{c['rank']}{' yours' if c['yours'] else ''}{'' if c['show'] else ' (not shown)'}" for c in crews))
+
+    # the tree (C109): tree 0's five questions on tonight's path, each with tonight's value and its answer; the answer is the
+    # model's (all its trees), never the leaf's
+    tree = {"model": "demand:sanitation", "index": 0, "trees": n_trees, "nodes": [st["node"] for st in path["steps"]],
+            "leaf": path["leaf"]["node"],
+            "steps": [{"n": i + 1, "node": st["node"], "key": st["key"], "q": st["q"], "value": st["value"], "answer": st["answer"]}
+                      for i, st in enumerate(path["steps"])],
+            "answer": {"expected": ca["expected"], "before": cb["expected"],
+                       "s": {"expected": wa["expected"], "before": wb["expected"], "trees": str(n_trees)}},
+            "meaning": {"what": bins_report["kind"], "place": bins_report["place"], "hours": hours(bins_report["slot"])}}
+
+    # the history table (R92): three example rows (an event night at the centre, a festival, the latest), each with a short
+    # Report cell from loop.json beat 3 (`ex_<n>`, at most six words) and tonight's row with the report's own sentence
+    b3 = words["beats"][2]["labels"]
+    want = []
+    for test in (lambda x: x.get("event"), lambda x: x.get("festival"), lambda x: True):
+        for i, x in enumerate(samples):
+            if i not in want and test(x):
+                want.append(i)
+                break
+    want.sort()
+    examples = []
+    for i in want:
+        x = samples[i]
+        short = b3.get(f"ex_{i + 1}") or x["words"]
+        examples.append({**{k: x[k] for k in ("date", "day", "time", "slot", "place_id", "place", "event", "festival", "monsoon", "rain_1d", "week", "night", "real", "fix_h", "fix_s")},
+                         "sample": i + 1, "words": short, "words_key": f"ex_{i + 1}" if b3.get(f"ex_{i + 1}") else f"words_{i + 1}"})
+        if len(short.split()) > 6:
+            log.append(f"history: WARNING sample {i + 1}'s Report cell has {len(short.split())} words (at most 6): add ex_{i + 1} to loop.json beat 3")
+    history = {"examples": examples, "tonight": {k: tonight_row[k] for k in ("date", "day", "time", "slot", "place_id", "place", "event", "festival", "monsoon", "rain_1d", "week", "real", "words")}}
+
+    # the loop's five cards (R98)
+    top3 = srt[:3]
+    fc_rows = top3 + ([r for r in srt if r.get("ours")] if not any(r.get("ours") for r in top3) else [])
+    recap = {
+        "report": {"report": "garbage", "text": bins_report["text"], "at": bins_report["at"], "place": bins_report["place"]},
+        "signals": {"where": bins_report["place"], "day": tonight_row["day"], "time": bins_report["at"], "hours": hours(bins_report["slot"]),
+                    "kind": bins_report["kind"], "agent": bins_report["agents"][0]},
+        "history": {"fixed": ["garbage", "traffic", "dark"]},
+        "models": {"nodes": tree["nodes"], "leaf": tree["leaf"], "s": {"expected": wa["expected"]}},
+        "forecast": {"rows": [{"key": r["key"], "agent": r["agent"], "place": r["place"], "name": r["name"], "part_key": r["part_key"],
+                               **({"part": r["part"]} if r.get("part") else {}), "centre": r["centre"], "ours": bool(r.get("ours")),
+                               "priority": r["priority"], "s": {"priority": r["s"]["priority"]}} for r in fc_rows]},
+    }
+    cost, cost_keys = cost_block(numbers, log)
+
+    # ---- the shape the lead laid down in loop/data.ts (Round5; B18, 22:55): every figure a string in its one form ----
+    stage = words.get("stage") or {}
+    pn = words.get("place_names") or {}
+    tech = words.get("tech_names") or {}
+    b1 = words["beats"][0]["labels"]
+    b4l = words["beats"][3]["labels"]
+    sev_show = str(words.get("severity_show") or "all")
+    dept = lambda a: labels5.get(f"dept_{a}") or next(x["name_en"] for x in agents["agents"] if x["id"] == a)  # noqa: E731
+
+    def r5row(r: dict) -> dict:
+        centre = r["centre"]
+        out = {"key": r["key"], "agent": r["agent"], "dept": dept(r["agent"]),
+               "place": (pn.get("centre") or "Brilliant Convention Centre") if centre else r["place"],
+               **({"part": pn.get(r["part_key"]) or r.get("part")} if centre and r["part_key"] else {}),
+               "slot": r["hours"], "reports": r["s"]["expected"], "fix": r["s"]["fix_h"], "priority": r["s"]["priority"],
+               "sum": {"expected": r["s"]["expected"], "severity": r["s"]["severity"], "open": r["s"]["factor"], "priority": r["s"]["priority"]},
+               "p": r["priority"], "rank": r["rank"], "rank_s": r["s"]["rank"], "centre": centre, "ours": bool(r.get("ours")),
+               # FIGS's own (optional): the model's names and the row as the history and the tree write it
+               "place_id": r["place_id"], "place_name": r["place"], "slot_id": r["slot"], "at": r["at"]}
+        return out
+
+    rows5 = [r5row(r) for r in rows]
+    idx = {r["key"]: i for i, r in enumerate(rows5)}
+    sorted5 = [idx[k] for k in sorted_keys]
+    sev5 = [{"agent": x["agent"], "name": dept(x["agent"]), "weight": x["s"], "weight_n": x["severity"], "icon": x["icon"],
+             "color": x["color"], "officials_only": bool(x.get("officials_only")), **({"ours": True} if x.get("ours") else {})}
+            for x in severity_of if sev_show != "public" or not x.get("officials_only")]
+
+    def what_of(c: dict) -> str:
+        """The decision's own words with its place taken out: "Volunteers at Brilliant Convention Centre for the crowd" ->
+        "volunteers for the crowd" (web/server/model/words.ts PREP, read through computeForecast)."""
+        w = c["what"].replace(f" at {c['place']}", "")
+        return w[:1].lower() + w[1:]
+
+    crews5 = []
+    for c in crews:
+        if not c["show"]:
+            continue
+        row_i = idx.get(c["row"]) if c["row"] else None
+        if row_i is None:
+            sys.exit(f"figs: crew {c['what']!r} has no row among the {len(rows5)} (bcc_rows {mode})")
+        crews5.append({"agent": c["agent"], "place": (pn.get("centre") or "Brilliant Convention Centre") if c["centre"] else c["place"],
+                       **({"part": pn.get(c["part_key"]) or c["part_key"]} if c["centre"] and c["part_key"] else {}),
+                       "what": what_of(c), "from": c["from"], "fix": c["s"]["fix_h"], "row": row_i, "citizen": c["yours"],
+                       "what_en": c["what"], "rank": c["rank"], "rank_s": c["s"]["rank"], "crew": c["crew"], "unit": c["unit"]})
+    meaning_t = b4l.get("meaning") or "bins · BCC Food Court · {slot}"
+    bins5 = {"after": wa["expected"], "before": wb["expected"], "p_after": wa["priority"], "p_before": wb["priority"],
+             "severity": wa["severity"], "open_after": wa["factor"], "open_before": wb["factor"],
+             "rank_before": str(cb["rank"]), "rank_after": str(ca["rank"]), "up": str(up),
+             "fix_before": dstr(cb["fix_h"], DH), "fix_after": dstr(ca["fix_h"], DH), "slot": hours(ca["slot"]), "place": ca["place"],
+             "meaning": meaning_t.replace("{slot}", hours(ca["slot"])), "trees": str(n_trees),
+             "of": thousands(B["rows"]), "sum_before": ours["s"]["sum"]["before"], "sum_after": ours["s"]["sum"]["after"]}
+    tree5 = {"questions": [{"n": st["n"], "q": st["q"], "value": st["value"], "yes": st["answer"] == "yes", "node": st["node"]} for st in tree["steps"]],
+             "path": tree["nodes"] + [tree["leaf"]], "leaf": tree["leaf"]}
+    word = lambda k: b1.get(f"word_{k}") or {"garbage": "Bins overflowing", "traffic": "Jam at Gate 2", "dark": "Dark road"}[k]  # noqa: E731
+    recap5 = {"report": {"time": bins_report["at"], "words": bins_report["text"]},
+              "signals": {"where": bins_report["place"], "when": f"{hours(bins_report['slot'])}, {weekday_of(room['date'])}", "what": word("garbage")},
+              "history": [word(k) for k in ("garbage", "traffic", "dark")],
+              "models": wa["expected"],
+              "forecast": [idx[r["key"]] for r in fc_rows]}
+    cost5 = {"ok": bool(cost["measured"]), "figure": cost["s"]["per_query"], "usd": cost["s"]["usd"], "rate": cost["s"]["rate"],
+             "rate_date": cost["s"]["rate_date"], "n": cost["s"]["n"], "to_pin": cost["s"]["to_pin"],
+             "parts": [{"id": p["id"], "tech": tech.get(p["model"]) or p["model"], "rupees": p["s"], "model": p["model"]} for p in cost["parts"]],
+             **({"why": cost["why"]} if cost.get("why") else {})}
+    missing_tech = [p["model"] for p in cost["parts"] if p["model"] not in tech]
+    if tech and missing_tech:
+        sys.exit(f"figs: loop.json tech_names has no name for {missing_tech}")
+    # the chief's list (LIST's climb; the lead 23:15): the rows shown before (around 69) and after (around 45), and every
+    # row whose place lies in the window before or after (`moves`), from room.mjs's list read; C114 names; parity kept
+    def named(c: dict) -> dict:
+        centre = c["place_id"] in bcc
+        pk = BCC_PART.get(c["place_id"]) if centre else None
+        return {"place": (pn.get("centre") or "Brilliant Convention Centre") if centre else c["place"],
+                **({"part": pn.get(pk) or pk} if pk else {}), "centre": centre}
+
+    def climb_row(c: dict) -> dict:
+        return {"key": c["key"], "rank": c["rank"], "rank_s": thousands(c["rank"]), "agent": c["agent"], "dept": dept(c["agent"]),
+                **named(c), "slot": hours(c["slot"]), "priority": dstr(c["priority"], DP), "p": c["priority"],
+                "ours": c["key"] == B["ours"]}
+
+    cl = B["climb"]
+    moves5 = []
+    for m in B["moves"]:
+        moves5.append({"key": m["key"], "agent": m["agent"], "dept": dept(m["agent"]), **named(m), "slot": hours(m["slot"]),
+                       "rank": {"before": m["rank"]["before"], "after": m["rank"]["after"]},
+                       "rank_s": {"before": thousands(m["rank"]["before"]), "after": thousands(m["rank"]["after"])},
+                       "priority": {"before": dstr(m["priority"]["before"], DP), "after": dstr(m["priority"]["after"], DP)},
+                       "p": {"before": m["priority"]["before"], "after": m["priority"]["after"]}, "ours": m["key"] == B["ours"]})
+    om = next(m for m in moves5 if m["ours"])
+    if (om["rank"]["before"], om["rank"]["after"]) != (cb["rank"], ca["rank"]) or (om["priority"]["before"], om["priority"]["after"]) != (wb["priority"], wa["priority"]):
+        sys.exit(f"figs: PARITY FAIL: the climb's own row {om['rank']} {om['priority']} is not our cell's")
+    climb5 = {"before": [climb_row(c) for c in cl["before"]], "after": [climb_row(c) for c in cl["after"]], "moves": moves5}
+    log.append("climb: before " + ", ".join(f"#{r['rank']} {r['dept']} {r['place']}{' ' + r['part'] if r.get('part') else ''} {r['priority']}{' OURS' if r['ours'] else ''}" for r in climb5["before"]))
+    log.append("climb: after " + ", ".join(f"#{r['rank']} {r['dept']} {r['place']}{' ' + r['part'] if r.get('part') else ''} {r['priority']}{' OURS' if r['ours'] else ''}" for r in climb5["after"]))
+    block = {"bins": bins5, "rows": rows5, "sorted": sorted5, "climb": climb5, "severity": sev5, "crews": crews5, "tree": tree5, "recap": recap5,
+             "cost": cost5,
+             # FIGS's own (optional): the switches as built, the forms, the examples for the history table, the note's
+             # parts, and the parity read
+             "bcc_rows": mode, "severity_show": sev_show, "forms": {"expected": DE, "open": DF, "priority": DP, "fix": DH, "rupees": DR},
+             "note": note["s"], "history": history,
+             "parity": {"rank": B["parity"]["rank"], "fourth_crew_citizen": crews[3]["yours"], "crews_what": [c["what"] for c in crews]}}
+    return block, log, cost_keys
+
+
+def verify_round5(disk: dict, room: dict) -> list[str]:
+    """--check, B18: parity 1 and 2, every sum multiplies out as written and equals the code's score at that form, the
+    economics' parts add up to the figure, `sorted` is the priority order, and 0.203 and 0.180 are the cell's."""
+    fail: list[str] = []
+    out: list[str] = []
+    r5 = disk.get("round5")
+    if not r5:
+        sys.exit("figs: check failed: loop.figs.json has no round5")
+    # the lead's Round5 (loop/data.ts, 22:55): every required key present (data.ts casts the file, so drift would be silent)
+    need = {"": ["bins", "rows", "sorted", "severity", "crews", "tree", "recap", "cost"],
+            "bins": ["after", "before", "p_after", "p_before", "severity", "open_after", "open_before", "rank_before", "rank_after", "up",
+                     "fix_before", "fix_after", "slot", "place", "meaning", "trees"],
+            "rows[]": ["key", "agent", "dept", "place", "slot", "reports", "fix", "priority", "sum", "p", "rank", "rank_s", "centre", "ours"],
+            "severity[]": ["agent", "name", "weight", "weight_n", "icon", "color", "officials_only"],
+            "crews[]": ["agent", "place", "what", "from", "fix", "row", "citizen"],
+            "tree": ["questions", "path", "leaf"], "recap": ["report", "signals", "history", "models", "forecast"],
+            "cost": ["ok", "figure", "usd", "rate", "rate_date", "n", "parts", "to_pin"]}
+    for where, ks in need.items():
+        objs = [r5] if where == "" else (r5[where[:-2]] if where.endswith("[]") else [r5[where]])
+        for o in objs:
+            miss = [k for k in ks if k not in o]
+            if miss:
+                fail.append(f"shape: round5{('.' + where) if where else ''} lacks {miss}")
+                break
+    par = room["bins"]["parity"]
+    fc = par["rank"]["forecast"]
+    b = r5["bins"]
+    if not par["rank_ok"] or fc is None or (b["rank_before"], b["rank_after"]) != (str(fc["before"]), str(fc["after"])):
+        fail.append(f"PARITY 1: our cell {b['rank_before']} -> {b['rank_after']}, computeForecast {fc}")
+    else:
+        out.append(f"round5 parity 1: our cell {fc['before']} -> {fc['after']} equals computeForecast().update.rank")
+    dec = room["bins"]["decisions"]
+    whats = r5["parity"]["crews_what"]
+    cit = [c for c in r5["crews"] if c["citizen"]]
+    if not (len(dec) == 4 and dec[3]["yours"] and whats == [d["what"] for d in dec] and len(cit) == 1 and cit[0]["what_en"] == dec[3]["what"]):
+        fail.append(f"PARITY 2: the crews {whats} are not computeForecast's {[d['what'] for d in dec]}, or the citizen's is not its fourth")
+    else:
+        out.append(f"round5 parity 2: the citizen's crew is the product's fourth: {dec[3]['what']!r}")
+    sums = [(f"{r['agent']} {r['place']} {r.get('part', '')}".strip(), r["sum"], r["p"]) for r in r5["rows"]]
+    sums += [("ours before", {"expected": b["before"], "severity": b["severity"], "open": b["open_before"], "priority": b["p_before"]}, None),
+             ("ours after", {"expected": b["after"], "severity": b["severity"], "open": b["open_after"], "priority": b["p_after"]}, None)]
+    for name, w, raw in sums:
+        if not multiplies([w["expected"], w["severity"], w["open"]], w["priority"]):
+            fail.append(f"C101: {name}: {w['expected']} x {w['severity']} x {w['open']} != {w['priority']}")
+        if raw is not None and dstr(raw, DP) != w["priority"]:
+            fail.append(f"C101: {name}: shows {w['priority']}, the code's score is {dstr(raw, DP)}")
+    for r in r5["rows"]:
+        if (r["reports"], r["priority"]) != (r["sum"]["expected"], r["sum"]["priority"]):
+            fail.append(f"C101: {r['key']}: the row writes {r['reports']} and {r['priority']}, its sum {r['sum']}")
+    want = sorted(range(len(r5["rows"])), key=lambda i: (-r5["rows"][i]["p"], r5["rows"][i]["key"]))
+    if r5["sorted"] != want:
+        fail.append(f"sorted {r5['sorted']} is not the rows in priority order {want}")
+    if (b["after"], b["before"]) != (disk["keys"].get("BINS_EXPECTED_AFTER"), disk["keys"].get("BINS_EXPECTED_BEFORE")):
+        fail.append("BINS_EXPECTED_* differ from round5.bins")
+    ours = [r for r in r5["rows"] if r["ours"]]
+    if len(ours) != 1 or (ours[0]["reports"], ours[0]["priority"]) != (b["after"], b["p_after"]):
+        fail.append("our row does not write round5.bins' figures")
+    c = r5["cost"]
+    if not multiplies([c["usd"], c["rate"]], c["figure"]):
+        fail.append(f"cost: {c['usd']} x {c['rate']} != {c['figure']}")
+    if c["ok"]:
+        tot = sum(Decimal(p["rupees"]) for p in c["parts"])
+        if str(tot) != c["figure"]:
+            fail.append(f"cost: the parts add up to {tot}, the figure is {c['figure']}")
+    elif any(p.get("rupees") for p in c["parts"]):
+        fail.append("cost: the fallback carries an amount for a part")
+    if not any(f.startswith(("C101", "cost", "sorted", "BINS", "our row", "shape")) for f in fail):
+        out.append(f"round5: {len(sums)} sums multiply out as written and equal the code's scores; sorted is the priority order; the cost "
+                   + (f"₹{c['figure']} = " + " + ".join(p['rupees'] for p in c['parts']) if c["ok"] else f"₹{c['figure']} (fallback: {c.get('why')})"))
+    if fail:
+        sys.exit("figs: check failed:\n  " + "\n  ".join(fail))
+    return out
 
 
 def verify_round4(disk: dict, room: dict) -> list[str]:
@@ -1216,9 +1657,9 @@ def main() -> None:
         "event": SIZE_WORD.get(size) if cell["event"]["x"] else None,
         "festival": None if not cell["festival"]["x"] else "festival",
         "monsoon": bool(cell["monsoon"]["x"]), "rain_1d": bool(cell["rain_1d"]["x"]),
-        # c7 before the report (the lead, 17:46): "Reports here, the 7 days before" counts the 7 days before tonight, as a
-        # history row's c7 does; after the report live.ts adds the report itself (press 2 shows 0 -> 1).
-        "week": int(cell["c7"]["before"]), "night": None,
+        # c7 with the report (B18, the lead 23:42): tonight's row is the row with the report, so its "Reports, last 7 days"
+        # cell carries the value the tree's question 1 reads (c7 with the report, its x; live.ts counts the report itself): 1, not 0
+        "week": int(cell["c7"]["x"]), "night": None,
         "real": ["place", "date"] + (["venue"] if cell["event"]["x"] else []),
         "words": bins["text"],
         "fix_h": None,  # B16: tonight's hours to fix is the question press 3 ends on
@@ -1254,13 +1695,19 @@ def main() -> None:
     if dup:
         sys.exit(f"figs: round4 keys repeat: {dup}")
     keys.update(r4_keys)
+    # B18: round5 (C100 to C114)
+    round5, r5_log, r5_keys = round5_block(room, numbers, agents, words, path, bins, samples, tonight_row, len(san["trees"]))
+    dup = sorted(set(r5_keys) & set(keys))
+    if dup:
+        sys.exit(f"figs: round5 keys repeat: {dup}")
+    keys.update(r5_keys)
 
     clash = sorted(set(keys) & set(numbers))
     if clash:
         sys.exit(f"figs: keys already in numbers.json: {clash}")
 
     out = {
-        "_note": "B13 to B16 FIGS. Written by `uv run scripts/loop/figs.py`, never by hand. Simulated history, real model. `summit` is one offline run of the site's own forecast for a sample evening, and the checkpoint models asked about it.",
+        "_note": "B13 to B18 FIGS. Written by `uv run scripts/loop/figs.py`, never by hand. Simulated history, real model. `summit` is one offline run of the site's own forecast for a sample evening, and the checkpoint models asked about it.",
         "made_at": datetime.now(timezone(timedelta(hours=5, minutes=30))).isoformat(timespec="seconds"),
         "from": [rel(p) for p in paths.values()] + [rel(WORDS_TS), "model/sim.py", rel(ROOM_MJS), "model/evaluate.py run_checkpoint"],
         "keys": keys,
@@ -1272,6 +1719,7 @@ def main() -> None:
         "models": mlist,
         "summit": summit,
         "round4": round4,
+        "round5": round5,
     }
     if agent_ids:
         out["agents"] = agent_ids
@@ -1279,7 +1727,7 @@ def main() -> None:
     if check:
         old = load(OUT)
         old.pop("made_at", None)
-        lines = verify_round3(old, san, b3) + verify_round4(old, room)
+        lines = verify_round3(old, san, b3) + verify_round4(old, room) + verify_round5(old, room)
         for ln in lines:
             print(f"figs: check: {ln}")
         new = json.loads(text)
@@ -1344,6 +1792,8 @@ def main() -> None:
     print("  b16 rows  " + " | ".join(f"{a['agent']} {a['place']} {a['slot']} {a['s']['expected']}×{a['s']['severity']}×{a['s']['factor']}={a['s']['priority']} #{a['rank']}{' ours' if a.get('ours') else ''}{' called' if a.get('called') else ''}" for a in round4["bins"]["answers"]))
     print("  b16 hist  fix_h " + ", ".join(f"{x['day']} {x['fix_s'] or '-'}" for x in samples))
     print(f"  b16 doubt {round4['bins']['doubt']}")
+    for ln in r5_log:
+        print(f"  b18       {ln}")
     print(f"  keys      {len(keys)}: " + ", ".join(f"{k}={v}" for k, v in keys.items()))
 
 

@@ -12,7 +12,7 @@
 //   node scripts/loop/capture.mjs sitting --steps 1.1,4.3,... [--out DIR]   for each step: the 12-frame sheet with words
 //                                                                          (b{n}s{k}-W-sheet.png), without (-sheet-nowords.png)
 //                                                                          and the ghost (-ghost.png), in one browser session
-//   node scripts/loop/capture.mjs still --beat N [--step K] | --arrival | --closing | (nothing: all 16 screens)   end frames
+//   node scripts/loop/capture.mjs still --beat N [--step K] | --arrival | --closing | (nothing: every block and the closing page)   end frames
 //   node scripts/loop/capture.mjs perf [--beat N] [--step K] [--handoffs]  each step's work per frame (median, p95, worst) and
 //                                                                          the gaps between frames, at 1920x1080 (KIT's measure)
 //   node scripts/loop/capture.mjs mp4 --beat N --step K | --beat N | --chapter [--hold 2000]   30 fps, silent; each screen
@@ -256,7 +256,8 @@ async function screens(w, h, fileOf) {
   let f = fileOf('00-arrival')
   await page.screenshot({ path: f })
   shots.push({ f, label: 'the arrival' })
-  for (let i = 1; i <= 15; i++) {
+  // B18: every block (43) then the closing page; was 15 steps.
+  for (let i = 1; i <= 60; i++) {
     await page.evaluate(() => window.__loop.next())
     const s = await page.evaluate(() => window.__loop.snap())
     if (s.at >= 1 && s.at <= 6) {
@@ -271,7 +272,7 @@ async function screens(w, h, fileOf) {
     await setAnimations(page, 60000)
     await page.waitForTimeout(40)
     const at = await page.evaluate(() => window.__loop.snap())
-    const name = at.at >= 7 ? '15-closing' : `${pad(i, 2)}-b${at.at}s${at.step + 1}`
+    const name = at.at >= 7 ? '99-closing' : `${pad(i, 2)}-b${at.at}s${at.step + 1}`
     f = fileOf(name)
     await page.screenshot({ path: f })
     shots.push({ f, label: at.at >= 7 ? 'the closing page' : `${at.at}.${at.step + 1}` })
@@ -605,7 +606,7 @@ async function mp4() {
     const { ctx, page, errors } = await open(w, h, 'chapter&capture')
     errs = errors
     i = await holdFor(page, dir, i, (built ?? 0) + holdMs, 0)
-    for (let guard = 0; guard < 16; guard++) {
+    for (let guard = 0; guard < 64; guard++) {
       await page.evaluate(() => window.__loop.next())
       const s = await page.evaluate(() => window.__loop.snap())
       if (s.at >= 7) {
@@ -759,7 +760,7 @@ async function words() {
     // The arrival, built (life well on).
     await page.evaluate(() => window.__seek(0, 8000))
     if (want('arrival')) await measure('arrival')
-    for (let i = 1; i <= 15; i++) {
+    for (let i = 1; i <= 60; i++) {
       await page.evaluate(() => window.__loop.next())
       const s0 = await page.evaluate(() => window.__loop.snap())
       if (s0.at >= 1 && s0.at <= 6) {

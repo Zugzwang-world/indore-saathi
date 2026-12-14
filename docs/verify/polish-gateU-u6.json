@@ -1,0 +1,75 @@
+{
+ "gate": "U",
+ "name": "u6",
+ "url": "https://indore-saathi-git-polish-hrizzup.vercel.app",
+ "size": "1440x900",
+ "started": "2026-12-13T18:09:04.821Z",
+ "checks": [
+  {
+   "line": "U6",
+   "id": "the rail's \"Reset\" button: the chat empties, the chapter stays (3), the page does not reload, under 2 s",
+   "status": "pass",
+   "detail": "button found; 1 citizen bubble(s) before; after: 0; chapter 3 at the window's middle true; url same; page not reloaded (a window marker survived); 37 ms",
+   "shot": "/Users/hrishikesh/code/indore-saathi/.claude/worktrees/polish/out/polish/gate/u6-u6-reset.jpg"
+  },
+  {
+   "line": "U6",
+   "id": "Shift+R (outside a field): the chat empties, the chapter stays (3), under 2 s",
+   "status": "pass",
+   "detail": "1 citizen bubble(s) before; after: 0; chapter 3 at the window's middle true; 6 ms",
+   "shot": "/Users/hrishikesh/code/indore-saathi/.claude/worktrees/polish/out/polish/gate/u6-u6-shift-r.jpg"
+  },
+  {
+   "line": "U6",
+   "id": "Shift+R typed in the chat field does not reset",
+   "status": "pass",
+   "detail": "1 -> 1 citizen bubble(s)"
+  },
+  {
+   "line": "U6",
+   "id": "Shift+F from the recorded run goes live (mock=1 leaves the URL, \"Recorded\" goes), on the same chapter",
+   "status": "pass",
+   "detail": "before: /?mock=1&chapter=3 tag true; after: /?chapter=3&room=t-dqabk8 tag false; chapter 3 at the window's middle true",
+   "shot": "/Users/hrishikesh/code/indore-saathi/.claude/worktrees/polish/out/polish/gate/u6-u6-shift-f-live.jpg"
+  },
+  {
+   "line": "U6",
+   "id": "Shift+F again comes back (mock=1 in the URL, the \"Recorded\" tag shows), on the same chapter",
+   "status": "FAIL",
+   "detail": "/?chapter=3&room=t-dqabk8; tag false; chapter 3 at the window's middle false",
+   "shot": "/Users/hrishikesh/code/indore-saathi/.claude/worktrees/polish/out/polish/gate/u6-u6-shift-f-recorded.jpg"
+  },
+  {
+   "line": "U5",
+   "id": "\"Recorded\" shows in a recorded run (?mock=1)",
+   "status": "pass",
+   "detail": "on load with mock=1: true; after coming back: false"
+  },
+  {
+   "line": "U6",
+   "id": "the stall line \"Slow connection. Shift+F plays the recorded run.\" shows when /api/turn is held 12 s (not before 6 s)",
+   "status": "pass",
+   "detail": "sent a text turn; /api/turn requests held: 2; at 6 s: not shown; shown at 12.1 s",
+   "shot": "/Users/hrishikesh/code/indore-saathi/.claude/worktrees/polish/out/polish/gate/u6-u6-stall.jpg"
+  },
+  {
+   "line": "U7",
+   "id": "calls refused during the live-path checks",
+   "status": "info",
+   "detail": "GET /api/turn"
+  },
+  {
+   "line": "U7",
+   "id": "page errors during the live-path checks",
+   "status": "pass",
+   "detail": "none"
+  }
+ ],
+ "notes": [],
+ "errors": [],
+ "blocks": [],
+ "refused": [
+  "GET /api/turn"
+ ],
+ "finished": "2026-12-13T18:10:35.545Z"
+}
