@@ -32,7 +32,7 @@ import { AHEAD, BLOCKS, CITIZEN, CREW_T, FADE, FADE_OUT, FOLD, LAND, LEN, MAP_IN
 const RIGHT = 1252
 const CREW = { mark: 878, text: 904 }
 /** The map's box on the right; the chief stands under it. */
-const MAP = { x0: 1335, x1: 1560, y0: 200, y1: 600, clip: 1262 }
+const MAP = { x0: 1260, x1: 1485, y0: 200, y1: 600, clip: 1262 } // 75 left of round 5's (the reviewer, 14 Dec): the right-hand names whole in a 16:10 frame with the rail
 const CHIEF_AT = { x: 1470, y: 840, s: 0.44 }
 
 const CREWS = round5.crews
